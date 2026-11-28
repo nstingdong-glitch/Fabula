@@ -1,0 +1,249 @@
+{
+  "mode": "observe",
+  "authorized_groups": [
+    "123000001"
+  ],
+  "bot_qq": "999000001",
+  "known_bot_ids": [],
+  "admin": {
+    "admin_qq": "100000001",
+    "control_qqs": [],
+    "pause_text": "示例暂停口令",
+    "resume_text": "示例继续口令",
+    "projects": {},
+    "tasks": {
+      "enabled": false,
+      "dsh_cmd": "",
+      "timeout_seconds": 600,
+      "max_requests": 20,
+      "max_tokens": 50000,
+      "max_usd_per_task": 0.05,
+      "queue_limit": 3,
+      "max_output_bytes": 65536,
+      "guard_required": true,
+      "dsh_asar_sha256": ""
+    }
+  },
+  "cloud_processing_approved": false,
+  "listener": {
+    "host": "127.0.0.1",
+    "port": 28791,
+    "event_token_env": "QQ_EVENT_TOKEN",
+    "max_body_bytes": 65536
+  },
+  "onebot": {
+    "base_url": "http://127.0.0.1:1",
+    "token_env": "ONEBOT_HTTP_TOKEN",
+    "timeout_seconds": 5
+  },
+  "model": {
+    "base_url": "https://disabled.invalid",
+    "name": "deepseek-flash",
+    "provider": "deepseek",
+    "key_env": "DEEPSEEK_API_KEY",
+    "timeout_seconds": 45,
+    "max_input_tokens": 16384,
+    "max_payload_bytes": 16384,
+    "max_context_tokens": 64000,
+    "reasoning_effort": "low",
+    "max_output_tokens": 4096,
+    "output_tokens_by_kind": {
+      "chat": 512,
+      "clarify": 1024,
+      "knowledge": 2048,
+      "discussion": 4096
+    },
+    "sampling": {
+      "chat": {"temperature": 0.9, "top_p": 0.9},
+      "discussion": {"temperature": 0.6, "top_p": 0.9},
+      "knowledge": {"temperature": 0.3, "top_p": 0.9},
+      "clarify": {"temperature": 0.7, "top_p": 0.9}
+    }
+  },
+  "unified_runtime": {
+    "enabled": true,
+    "base_url": "http://127.0.0.1:7860",
+    "name": "xiaofeiyu-controller",
+    "instance": "isolated-controller",
+    "real_transport": false,
+    "isolation_note": "真实发送仅在隔离环境且服务端声明 real_transport 后开启；默认 false 只产生 simulated=true 的网关回执。"
+  },
+  "persona_path": "tests/fixtures/persona.fake.md",
+  "memory_path": "tests/fixtures/memory.empty.json",
+  "behavior": {
+    "aliases": [
+      "Claude",
+      "小肥鱼"
+    ],
+    "interest_keywords": [
+      "人工智能",
+      "AI",
+      "DeepSeek",
+      "模型",
+      "编程",
+      "技术",
+      "文学",
+      "小说",
+      "哲学",
+      "历史",
+      "动漫",
+      "漫画",
+      "游戏",
+      "今天遇到",
+      "笑死",
+      "分享",
+      "思想实验",
+      "假如",
+      "如果"
+    ],
+    "private_keywords": [
+      "私聊",
+      "别插话",
+      "不要插话",
+      "我们俩",
+      "只有我们",
+      "隐私",
+      "密码",
+      "验证码",
+      "身份证",
+      "住址"
+    ],
+    "style_check": "log",
+    "proactive_probability": 0.15,
+    "proactive_cooldown_seconds": 5,
+    "proactive_per_day": 300,
+    "continuation_seconds": 180,
+    "max_wait_seconds": 10,
+    "content_dedup_seconds": 60,
+    "send_cooldown_seconds": 5,
+    "user_cooldown_seconds": 10,
+    "request_gap_seconds": 2,
+    "batch_seconds": 0.5,
+    "max_event_age_seconds": 30,
+    "context_messages": 30,
+    "context_extended_messages": 30,
+    "context_age_seconds": 600,
+    "message_chars": 240,
+    "current_message_chars": 2000,
+    "reply_chars": 500,
+    "segment_chat_replies": false,
+    "auto_mention": true,
+    "segment_chars": 300,
+    "segment_delay_seconds": 1.5,
+    "segment_max_parts": 3,
+    "queue_groups": 8,
+    "proactive_per_minute": 50,
+    "serious_reply_chars": 1000,
+    "topic_per_hour": 2,
+    "quiet_delay_min_seconds": 900,
+    "quiet_delay_max_seconds": 1800,
+    "active_messages": 3,
+    "active_window_seconds": 300,
+    "attention_enabled": true,
+    "attention_react_threshold": 0.32,
+    "attention_later_threshold": 0.26,
+    "attention_observe_threshold": 0.22,
+    "attention_later_seconds": 8,
+    "hobbies": [
+      "文学",
+      "哲学",
+      "动漫",
+      "游戏"
+    ],
+    "task_ack_model": true,
+    "source_links_chars": 1000
+  },
+  "budget": {
+    "requests_per_hour": 120,
+    "requests_per_day": 500,
+    "tokens_per_hour": 500000,
+    "tokens_per_day": 1000000,
+    "daily_usd": 5.0,
+    "input_usd_per_million_ceiling": 1.0,
+    "output_usd_per_million_ceiling": 4.0,
+    "price_safety_factor": 1.25
+  },
+  "search": {
+    "enabled": false,
+    "base_url": "http://127.0.0.1:1",
+    "per_hour": 10,
+    "per_day": 30,
+    "count": 3,
+    "need_content": false,
+    "timeout_seconds": 10,
+    "max_response_bytes": 1048576,
+    "max_summary_chars": 600,
+    "max_content_chars": 12000,
+    "max_query_chars": 120,
+    "price_usd_per_request": 0.00075,
+    "tools_path": "/v1/tools/search",
+    "fetch_path": "/v1/tools/fetch",
+    "max_model_rounds": 3,
+    "max_tool_calls": 3,
+    "max_search_calls": 2,
+    "max_fetch_calls": 1,
+    "media_transaction_seconds": 180,
+    "media_max_rounds": 8
+  },
+  "errors": {
+    "max_429_retries": 2,
+    "backoff_base_seconds": 2,
+    "backoff_cap_seconds": 8,
+    "consecutive_threshold": 3
+  },
+  "state_directory": "var/controller",
+  "stickers": {
+    "enabled": false,
+    "index_path": "var/controller/stickers.fake.json",
+    "max_candidates": 20,
+    "refresh_limit": 48,
+    "probability": 0.05,
+    "ban_meme": {
+      "enabled": true,
+      "tag": "你的账号已被封禁"
+    }
+  },
+  "personality": {
+    "timezone": "Asia/Shanghai",
+    "mood_weights": {
+      "平常": 35,
+      "兴致高": 20,
+      "戏精": 15,
+      "感伤": 12,
+      "小别扭": 10,
+      "发癫": 8
+    },
+    "mood_turns_min": 3,
+    "mood_turns_max": 6,
+    "topic_weights": {
+      "当前话题延伸": 50,
+      "近期未聊完内容": 20,
+      "固定爱好": 15,
+      "荒诞假设": 10,
+      "短感想": 5
+    },
+    "thunder_probabilities": {
+      "day": 0.03,
+      "evening": 0.12,
+      "midnight": 0.25
+    }
+  },
+  "recharge": {
+    "command": "小肥鱼起床",
+    "requests": 120,
+    "tokens": 200000,
+    "usd": 1.0,
+    "speeches": 300
+  },
+  "token_topup": {
+    "command": "追加100万",
+    "tokens": 1000000,
+    "usd": 5.0
+  },
+  "diagnostics": {
+    "max_turns": 20,
+    "ttl_seconds": 7200,
+    "max_bytes": 2097152,
+    "max_turn_bytes": 65536
+  }
+}

@@ -1,0 +1,20 @@
+Fabula 工作台实例
+版本：0.5.9-deepseek-life.10
+
+本地运行
+- 启动：双击本目录下的 Fabula.exe。
+- 首次启动：按页面引导填写模型 API 地址、模型名和 API Key；配置保存在本目录的 .env。
+- 数据目录：本目录下的 data，首次启动自动创建；聊天、记忆、世界存档等都在这里。
+- 版本与增量记录：product-build.json（公开仓库不提交该文件）。
+
+功能
+- 使用内置实时网关与托管 QQ 连接。
+- 已集成人设卡、记忆与成长管理、心流连续性及表达风格护栏。
+- 本地表情包、群日报和早报海报生成、外部 MCP 授权、诊断导出均保留。
+- 功能以页面配置、连接状态和工具回执为准；保存、发送等操作需有成功回执。
+
+公开仓库说明
+- 仓库只包含源码、页面资源、文档和静态素材。
+- 不包含 runtime、_internal、Fabula.exe、WebView2Loader.dll、components/snowluma、web/world-godot、data、.tmp、.cache、imports、releases 以及构建清单。
+- 托管 QQ 依赖第三方组件 SnowLuma，请按其 EULA 和许可单独安装；公开仓库不附带该组件。
+- 完整可运行包建议通过 Release 附件分发。

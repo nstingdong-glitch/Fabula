@@ -1,0 +1,238 @@
+/* Fabula · GPT 玻璃主题。仅表现层；导航、路由、业务状态与保存逻辑沿用原模块。 */
+html[data-theme-id="gpt-glass"] {
+  --theme-bg:#edf4fc;--theme-sidebar:rgba(248,252,255,.72);--theme-panel:rgba(252,254,255,.92);
+  --theme-input:rgba(255,255,255,.9);--theme-text:#293b59;--theme-muted:#647692;
+  --theme-border:rgba(143,166,211,.38);--theme-hover:rgba(229,239,255,.94);--theme-accent:#7185d8;
+  --theme-user:#e6eafb;--theme-surface:#edf3fc;--theme-ink:#263752;--theme-accent-hover:#596cc2;
+  --theme-console-bg:#eaf2fb;--theme-console-text:#293b59;--theme-console-muted:#647692;
+  --theme-console-panel:rgba(252,254,255,.94);--theme-console-glass:rgba(248,252,255,.68);
+  --theme-console-border:rgba(143,166,211,.38);--theme-radius:12px;--theme-card-radius:20px;
+  --theme-shadow:0 12px 34px rgba(70,94,145,.11);
+  color-scheme:light;
+}
+html[data-theme-id="gpt-glass"] body{color:var(--theme-text);background:#edf4fc}
+html[data-theme-id="gpt-glass"] .ah-shell{
+  --bg:#edf4fc;--sidebar:rgba(248,252,255,.7);--panel:rgba(252,254,255,.92);--input:rgba(255,255,255,.9);
+  --text:#293b59;--muted:#647692;--line:rgba(143,166,211,.38);--hover:rgba(229,239,255,.94);--accent:#7185d8;
+  background:linear-gradient(120deg,rgba(238,246,255,.18),rgba(237,234,255,.12)),url('/ui/gpt-background.png') center/cover no-repeat,#edf4fc;
+  color:var(--text);
+}
+html[data-theme-id="gpt-glass"] .ah-shell :is(button,input,select,textarea){font-family:var(--theme-font)}
+html[data-theme-id="gpt-glass"] .ah-shell :is(button,a,input,select,textarea,summary):focus-visible,
+html[data-theme-id="gpt-glass"] dialog :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid #7185d8;outline-offset:3px}
+
+/* 顶部品牌与真实状态 */
+html[data-theme-id="gpt-glass"] .ah-shell .ah-topbar{
+  min-height:58px;margin:10px 12px 0;padding:7px 12px;gap:10px;flex-wrap:nowrap;
+  background:rgba(249,252,255,.62);border:1px solid rgba(255,255,255,.74);border-radius:20px;
+  box-shadow:0 10px 28px rgba(65,90,140,.1),inset 0 1px rgba(255,255,255,.8);backdrop-filter:blur(18px) saturate(1.12);
+}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-brand>b{color:#293752;font-family:Georgia,'Times New Roman',serif;letter-spacing:-.4px}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-brand img{border-radius:50%;object-fit:cover;box-shadow:0 2px 9px rgba(80,94,160,.16)}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-theme-label{background:rgba(228,234,252,.72);color:#5d6592;border:1px solid rgba(255,255,255,.6)}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-back{color:#526988;background:rgba(255,255,255,.46);border-color:rgba(143,166,211,.32)}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-back:hover{background:rgba(237,244,255,.9)}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-status-strip{max-height:none;overflow:visible;flex:1;order:initial;min-width:0}
+html[data-theme-id="gpt-glass"] .ah-shell :is(.ah-status-chip,.ah-chip){background:rgba(255,255,255,.52);border-color:rgba(143,166,211,.3);color:#536a8c}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-chip b{color:#3d5376}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-actions{flex:none}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-estop{background:rgba(255,246,248,.84);color:#b83f61;border-color:rgba(190,75,105,.48);box-shadow:none}
+
+/* 固定六入口，只更换材质，不改变名称、顺序与路由。 */
+html[data-theme-id="gpt-glass"] .ah-shell .ah-nav{
+  display:flex;flex-direction:column;width:184px;margin:10px 0 12px 12px;padding:14px 10px 18px;
+  background:rgba(248,252,255,.64);border:1px solid rgba(255,255,255,.72);border-radius:22px;
+  box-shadow:0 12px 30px rgba(65,90,140,.09),inset 0 1px rgba(255,255,255,.82);backdrop-filter:blur(20px) saturate(1.08);
+}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-nav-item{flex:none;padding:12px 11px;margin:0 0 6px;border:1px solid transparent;border-radius:15px;color:#536987;background:transparent}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-nav-item b{color:inherit;font-weight:600}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-nav-item .ah-nav-label>span{display:none}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-nav-item:hover{background:rgba(237,244,255,.7);color:#4e62a1}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-nav-item[aria-current="page"]{color:#5965a7;background:linear-gradient(120deg,rgba(229,239,255,.88),rgba(236,232,252,.8));border-color:rgba(255,255,255,.8);box-shadow:0 5px 15px rgba(91,109,169,.09)}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-nav-icon{color:inherit}
+html[data-theme-id="gpt-glass"] .gpt-nav-foot{display:block;margin-top:auto;padding:24px 12px 4px;color:#71809c;line-height:1.75;font-size:12px}
+html[data-theme-id="gpt-glass"] .gpt-nav-foot b{display:block;margin-bottom:7px;color:#53617f;font:600 16px Georgia,serif}
+html[data-theme-id="gpt-glass"] .gpt-nav-foot span{display:block}
+html:not([data-theme-id="gpt-glass"]) .gpt-nav-foot{display:none}
+
+/* 中央静态人物舞台 */
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-center{overflow:hidden;padding-top:10px}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] #ah-main{flex:1;padding:0 8px 8px;overflow:hidden}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-page{max-width:none;height:100%;min-height:0}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-page>.ah-card{display:none}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .character-stage{height:100%;min-height:0;background:transparent;border-radius:26px;overflow:visible}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .stage-viewport{overflow:visible}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .stage-viewport>.stage-bg{display:none}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .stage-portrait{filter:drop-shadow(0 12px 18px rgba(82,84,139,.1))}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .stage-viewport>.ah-greeting{left:clamp(20px,4%,42px);top:clamp(22px,5vh,48px);max-width:48%;z-index:3}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-greeting h1{color:#344461;font-weight:500;font-size:clamp(27px,2.55vw,39px);letter-spacing:.04em;text-shadow:0 1px rgba(255,255,255,.55)}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-eyebrow{color:#6e6b9a;letter-spacing:3px;font-size:12px;margin-top:14px}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .stage-notice{right:16px;bottom:72px;max-width:70%;padding:6px 10px;border-radius:10px;background:rgba(250,253,255,.88);color:#596c8b}
+html[data-theme-id="gpt-glass"] .gpt-stage-footer{position:absolute;z-index:6;left:24px;right:24px;bottom:18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none}
+html[data-theme-id="gpt-glass"] .gpt-stage-footer :is(button){pointer-events:auto}
+html[data-theme-id="gpt-glass"] .gpt-stage-state{display:inline-flex;align-items:center;gap:9px;padding:10px 18px;border:1px solid rgba(255,255,255,.78);border-radius:18px;background:rgba(249,252,255,.68);box-shadow:0 7px 20px rgba(75,93,143,.08);backdrop-filter:blur(15px);color:#526486;font-size:12px;white-space:nowrap}
+html[data-theme-id="gpt-glass"] .gpt-stage-state-dot{width:7px;height:7px;border-radius:50%;background:#9aa9bd}
+html[data-theme-id="gpt-glass"] .gpt-stage-state[data-state="ready"] .gpt-stage-state-dot{background:#65a995}
+html[data-theme-id="gpt-glass"] .gpt-stage-state[data-state="paused"] .gpt-stage-state-dot{background:#bd8d60}
+html[data-theme-id="gpt-glass"] .gpt-stage-actions{display:flex;gap:8px;pointer-events:auto}
+html[data-theme-id="gpt-glass"] .gpt-stage-actions .ah-btn{margin:0;padding:8px 14px;background:rgba(249,252,255,.74);border-color:rgba(255,255,255,.76);color:#536584;box-shadow:0 6px 18px rgba(75,93,143,.07);backdrop-filter:blur(14px)}
+html:not([data-theme-id="gpt-glass"]) .gpt-stage-footer{display:none}
+
+/* 右侧真实 QQ / 模型 / 用量 / 活动摘要 */
+html[data-theme-id="gpt-glass"] .ah-shell .ah-aside{width:278px;margin:10px 12px 12px 0;padding:0;border:0;background:transparent;scrollbar-width:thin}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-summary{padding:15px 16px;margin:0 0 11px;border:1px solid rgba(255,255,255,.75);border-radius:19px;background:rgba(249,252,255,.68);box-shadow:0 10px 26px rgba(65,90,140,.09),inset 0 1px rgba(255,255,255,.72);backdrop-filter:blur(18px) saturate(1.08)}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-summary h4{margin:0 0 12px;color:#3f5374;font-size:15px}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-summary h4::before{width:18px;height:18px;border-radius:6px;background:rgba(220,229,250,.78);box-shadow:inset 0 0 0 1px rgba(126,145,195,.16)}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-summary-row{color:#586d8e}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-summary-row>strong{color:#3d5273;font-weight:600}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-token-total{color:#5e68a7;font-size:29px}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-act{border-color:rgba(143,166,211,.2)}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-act-title{color:#415675}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-badge{color:#607492;border-color:rgba(143,166,211,.32);background:rgba(237,244,253,.68)}
+
+/* 所有正式子页采用更实的阅读面，避免复杂背景影响表单。 */
+html[data-theme-id="gpt-glass"] .ah-shell:not([data-page="overview"]) .ah-main{padding:24px}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-page{max-width:1100px}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-page>h3{color:#304363}
+html[data-theme-id="gpt-glass"] .ah-shell :is(.ah-entry,.ah-card,.ah-stat),
+html[data-theme-id="gpt-glass"] .fp-custom,
+html[data-theme-id="gpt-glass"] .bh-panel{background:rgba(250,253,255,.9);border:1px solid rgba(151,171,211,.34);box-shadow:0 8px 24px rgba(63,86,133,.08);backdrop-filter:blur(16px)}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-entry{border-radius:17px}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-entry:hover{background:rgba(244,249,255,.97);border-color:rgba(115,137,199,.48)}
+html[data-theme-id="gpt-glass"] .ah-shell :is(.ah-entry b,.ah-card h4,.ah-stat-value){color:#354b6d}
+html[data-theme-id="gpt-glass"] .ah-shell :is(.ah-entry span,.ah-muted,.ah-stat-note,.ah-act-meta){color:#647692}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-btn,
+html[data-theme-id="gpt-glass"] dialog :is(.ah-btn,.quiet-button){color:#536a8f;background:rgba(249,252,255,.86);border-color:rgba(143,166,211,.4)}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-btn:hover,
+html[data-theme-id="gpt-glass"] dialog :is(.ah-btn,.quiet-button):hover{background:#edf4ff}
+html[data-theme-id="gpt-glass"] .ah-shell :is(.ah-btn.primary,.primary-button),
+html[data-theme-id="gpt-glass"] #ah-maintenance-host .primary-button,
+html[data-theme-id="gpt-glass"] #ah-maintenance-host .fp-editor .primary-button{background:#7185d8;color:#fff;border-color:#7185d8}
+html[data-theme-id="gpt-glass"] .ah-shell :is(.ah-btn.primary,.primary-button):hover{background:#6175cc}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-footbar{margin:0 12px 8px;padding:5px 12px;border:1px solid rgba(255,255,255,.65);border-radius:14px;background:rgba(249,252,255,.58);color:#667a99;backdrop-filter:blur(14px)}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-footnote{color:#72819a}
+
+/* 表单、表格、 tabs、弹窗及状态面。 */
+html[data-theme-id="gpt-glass"] :is(.ah-shell,dialog,.ob-dialog){--line:rgba(143,166,211,.38);--muted:#647692;--text:#293b59;--panel:#f8fbff}
+html[data-theme-id="gpt-glass"] dialog{color:#293b59;background:rgba(248,252,255,.97);border:1px solid rgba(151,171,211,.42);box-shadow:0 22px 70px rgba(52,72,118,.2)}
+html[data-theme-id="gpt-glass"] dialog::backdrop{background:rgba(38,51,79,.34);backdrop-filter:blur(4px)}
+html[data-theme-id="gpt-glass"] :is(.ah-shell,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){color:#304463;background:rgba(255,255,255,.88);border-color:rgba(143,166,211,.42)}
+html[data-theme-id="gpt-glass"] :is(.ah-shell,dialog) input[type=checkbox],
+html[data-theme-id="gpt-glass"] :is(.ah-shell,dialog) input[type=radio],
+html[data-theme-id="gpt-glass"] :is(.ah-shell,dialog) input[type=range]{accent-color:#7185d8}
+html[data-theme-id="gpt-glass"] :is(.ah-shell,dialog) :is(th,.us-table th){color:#5c7190;background:#edf3fb}
+html[data-theme-id="gpt-glass"] :is(.ah-shell,dialog) :is(td,.us-table td,.pm-table td){border-color:rgba(143,166,211,.25)}
+html[data-theme-id="gpt-glass"] :is(.fp-tabs [aria-current=page],.p2-tabs [aria-pressed=true]){background:#e2e9fb;color:#5969aa}
+html[data-theme-id="gpt-glass"] #ah-maintenance-host .fp-editor{background:rgba(250,253,255,.94)!important;color:#293b59;border:1px solid rgba(151,171,211,.32)!important;border-radius:18px!important}
+html[data-theme-id="gpt-glass"] #ah-maintenance-host .fp-editor :is(.dialog-head,.artifact-heading,.tulpa-head){background:rgba(239,245,253,.84)}
+html[data-theme-id="gpt-glass"] :is(.p2-budget,.bh-output,.bh-row,.fp-connect-stages,#trial-reply){background:#eef4fc;border-color:rgba(143,166,211,.34);color:#425875}
+html[data-theme-id="gpt-glass"] .bh-field input:not([type=checkbox]),html[data-theme-id="gpt-glass"] .bh-field select{border-color:rgba(143,166,211,.42);background:rgba(255,255,255,.88);color:#304463}
+html[data-theme-id="gpt-glass"] .bh-status{color:#596fa3}
+html[data-theme-id="gpt-glass"] .fp-note{color:#647692}
+html[data-theme-id="gpt-glass"] #ah-maintenance-host .p2-runtime.cs-dialog,
+html[data-theme-id="gpt-glass"] #ah-maintenance-host #console-dialog,
+html[data-theme-id="gpt-glass"] #console-dialog{--cs-primary:#7185d8;--cs-primary-soft:#e5ebfb;--cs-bg:#f3f7fc;--cs-card:#f9fcff;--cs-text:#293b59;--cs-text-2:#647692;--cs-line:#d9e3f2;--cs-border:#d9e3f2}
+html[data-theme-id="gpt-glass"] #ah-maintenance-host .p2-runtime.cs-dialog{background:transparent}
+html[data-theme-id="gpt-glass"] :is(.pm-card,.pm-conn,.pm-feature,.pm-chip,.us-bucket,.us-cover-item,.us-table-wrap){background:rgba(249,252,255,.72);border-color:rgba(143,166,211,.32)}
+html[data-theme-id="gpt-glass"] .pf-card.selected{background:#e4ebfb;border-color:#aab9e2}
+
+/* 最近新增页面也使用同一材质，不残留暖橙硬编码。 */
+html[data-theme-id="gpt-glass"] :is(.daily-message,.daily-sticker){background:rgba(249,252,255,.72);border-color:rgba(143,166,211,.32)}
+html[data-theme-id="gpt-glass"] .daily-filters input,html[data-theme-id="gpt-glass"] .daily-filters select{background:#fff;border-color:rgba(143,166,211,.4)}
+html[data-theme-id="gpt-glass"] .daily-page .fp-note{color:#647692}
+
+/* 五步引导共享同一组变量；仅补充玻璃质感。 */
+html[data-theme-id="gpt-glass"] .ob-dialog{background:rgba(244,249,255,.97);box-shadow:0 22px 70px rgba(52,72,118,.22)}
+html[data-theme-id="gpt-glass"] .ob-dialog::backdrop{background:rgba(38,51,79,.34)}
+html[data-theme-id="gpt-glass"] .ob-card{background:rgba(252,254,255,.9)}
+html[data-theme-id="gpt-glass"] .ob-foot{background:rgba(239,245,253,.94)}
+
+/* V2：更清透的玻璃材质；恢复舞台下方的真实群聊、用量、活动与运行控制。 */
+html[data-theme-id="gpt-glass"] .ah-shell .ah-topbar{
+  background:linear-gradient(115deg,rgba(255,255,255,.44),rgba(222,235,255,.27));
+  border-color:rgba(255,255,255,.88);
+  box-shadow:0 14px 36px rgba(65,90,140,.13),inset 0 1px rgba(255,255,255,.94),inset 1px 0 rgba(255,255,255,.5);
+  -webkit-backdrop-filter:blur(26px) saturate(1.35);backdrop-filter:blur(26px) saturate(1.35);
+}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-nav{
+  background:linear-gradient(145deg,rgba(252,254,255,.43),rgba(221,234,253,.29));
+  border-color:rgba(255,255,255,.86);
+  box-shadow:0 16px 38px rgba(65,90,140,.13),inset 0 1px rgba(255,255,255,.92),inset 1px 0 rgba(255,255,255,.44);
+  -webkit-backdrop-filter:blur(28px) saturate(1.35);backdrop-filter:blur(28px) saturate(1.35);
+}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-summary{
+  background:linear-gradient(135deg,rgba(252,254,255,.5),rgba(222,235,255,.32));
+  border-color:rgba(255,255,255,.88);
+  box-shadow:0 14px 34px rgba(65,90,140,.13),inset 0 1px rgba(255,255,255,.94),inset 1px 0 rgba(255,255,255,.42);
+  -webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);
+}
+html[data-theme-id="gpt-glass"] .ah-shell :is(.ah-back,.ah-chip,.ah-status-chip){background:rgba(248,252,255,.4);border-color:rgba(255,255,255,.6)}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-nav-item[aria-current="page"]{background:linear-gradient(120deg,rgba(230,240,255,.67),rgba(234,231,253,.48));box-shadow:0 7px 18px rgba(91,109,169,.12),inset 0 1px rgba(255,255,255,.76)}
+html[data-theme-id="gpt-glass"] .gpt-stage-state,
+html[data-theme-id="gpt-glass"] .gpt-stage-actions .ah-btn{background:rgba(246,251,255,.48);border-color:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3)}
+html[data-theme-id="gpt-glass"] .ah-shell .ah-footbar{background:rgba(244,250,255,.38);border-color:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3)}
+
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] #ah-main{overflow-x:hidden;overflow-y:auto;padding:0 8px 14px;scrollbar-width:thin;scrollbar-color:rgba(112,137,184,.45) transparent}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-page{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;height:auto;min-height:100%;max-width:none;align-items:start;
+}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .character-stage{grid-column:1/-1;height:clamp(360px,58vh,560px);min-height:360px;overflow:visible}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .stage-viewport{overflow:visible}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] #ah-daily-status{position:relative;z-index:5;margin-top:-14px}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-page>.ah-card{
+  display:block;min-width:0;margin:0;padding:20px;border:1px solid rgba(255,255,255,.84);border-radius:20px;
+  background:linear-gradient(135deg,rgba(252,254,255,.7),rgba(230,239,253,.52));
+  box-shadow:0 14px 34px rgba(65,90,140,.12),inset 0 1px rgba(255,255,255,.9);
+  -webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);
+}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-page>:is(#ah-daily-status,details.ah-card){grid-column:1/-1}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-page>.ah-card>h4{color:#354d70;font-size:16px;margin-bottom:12px}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-page>.ah-card>.ah-stat-value{font-size:25px;margin:7px 0 16px}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-page>.ah-card summary{cursor:pointer;color:#354d70;font-weight:650;padding:2px 0}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-page>.ah-card .storage-actions{margin-top:14px}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-page>.ah-card .ah-btn{background:rgba(248,252,255,.52);border-color:rgba(255,255,255,.76);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-page>.ah-card :is(.ah-kv,.ah-act,.ah-muted){overflow-wrap:anywhere}
+@media(max-width:760px){
+  html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-page{grid-template-columns:minmax(0,1fr)}
+  html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-page>.ah-card{grid-column:1/-1;padding:16px}
+  html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .character-stage{height:330px;min-height:330px}
+}
+@media(max-height:650px){
+  html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .character-stage{height:340px;min-height:340px}
+}
+
+/* 不支持模糊时仍使用高不透明度回退。 */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html[data-theme-id="gpt-glass"] .ah-shell .ah-topbar,html[data-theme-id="gpt-glass"] .ah-shell .ah-nav,html[data-theme-id="gpt-glass"] .ah-shell .ah-summary,html[data-theme-id="gpt-glass"] .gpt-stage-state,html[data-theme-id="gpt-glass"] .gpt-stage-actions .ah-btn{background:rgba(249,252,255,.94)}
+}
+@media(max-width:1200px){
+  html[data-theme-id="gpt-glass"] .ah-shell .ah-nav{width:164px}
+  html[data-theme-id="gpt-glass"] .ah-shell .ah-aside{width:250px}
+  html[data-theme-id="gpt-glass"] .ah-shell .ah-status-strip{display:none}
+}
+@media(max-width:1100px){
+  html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .stage-viewport>.ah-greeting{left:20px;top:24px;max-width:46%}
+  html[data-theme-id="gpt-glass"] .gpt-stage-footer{left:16px;right:16px;bottom:14px}
+}
+@media(max-width:760px){
+  html[data-theme-id="gpt-glass"] .ah-shell .ah-topbar{margin:7px 7px 0;min-height:52px;padding:6px 8px}
+  html[data-theme-id="gpt-glass"] .ah-shell .ah-nav{width:62px;margin:7px 0 8px 7px;padding:10px 5px}
+  html[data-theme-id="gpt-glass"] .ah-shell .ah-nav-item{justify-content:center;padding:12px 5px}
+  html[data-theme-id="gpt-glass"] .gpt-nav-foot{display:none}
+  html[data-theme-id="gpt-glass"] .ah-shell .ah-aside{margin-right:7px}
+  html[data-theme-id="gpt-glass"] .ah-shell .ah-footbar{margin:0 7px 6px}
+  html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .stage-viewport>.ah-greeting{left:15px;top:18px;max-width:52%}
+  html[data-theme-id="gpt-glass"] .gpt-stage-footer{align-items:stretch;flex-direction:column;gap:7px}
+  html[data-theme-id="gpt-glass"] .gpt-stage-state{align-self:flex-start;padding:7px 11px}
+  html[data-theme-id="gpt-glass"] .gpt-stage-actions .ah-btn{padding:6px 9px;font-size:11px}
+}
+@media(max-height:650px){
+  html[data-theme-id="gpt-glass"] .ah-shell .ah-topbar{min-height:48px;margin-top:6px}
+  html[data-theme-id="gpt-glass"] .ah-shell .ah-nav{margin-top:6px;margin-bottom:7px;padding-top:8px}
+  html[data-theme-id="gpt-glass"] .ah-shell .ah-nav-item{padding-top:8px;padding-bottom:8px;margin-bottom:3px}
+  html[data-theme-id="gpt-glass"] .gpt-nav-foot{display:none}
+  html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .ah-center{padding-top:6px}
+  html[data-theme-id="gpt-glass"] #admin-shell[data-page="overview"] .stage-viewport>.ah-greeting{top:14px}
+  html[data-theme-id="gpt-glass"] .gpt-stage-footer{bottom:10px}
+}
+@media(prefers-reduced-motion:reduce){html[data-theme-id="gpt-glass"] .ah-shell *{scroll-behavior:auto!important}}

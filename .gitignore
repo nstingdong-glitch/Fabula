@@ -1,0 +1,45 @@
+# 本地配置与密钥
+.env
+.env.local
+data-location.json
+*.dpapi
+
+# 运行时数据
+/data/
+/.tmp/
+/.cache/
+/imports/
+/releases/
+/.backups/
+/reports/
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+
+# 运行时与第三方组件（按各自许可单独获取）
+/runtime/
+/_internal/
+/Fabula.exe
+/Fabula.exe.config
+/WebView2Loader.dll
+/components/snowluma/
+/web/world-godot/
+
+# 构建记录（含本机路径）
+/product-build.json
+/release-manifest.json
+/workspace-update.json
+
+# 日志与临时文件
+*.log
+logs/
+__pycache__/
+*.py[cod]
+*.pyo
+node_modules/
+*.user
+*.suo
+.vs/
+Thumbs.db
+.DS_Store
+desktop.ini

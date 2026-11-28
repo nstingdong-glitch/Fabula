@@ -1,0 +1,52 @@
+.bh-panel{padding:20px;max-width:100%;color:var(--text,#46362e)}
+.bh-field{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;font-size:14px}.bh-field input:not([type=checkbox]),.bh-field select{min-width:100px;max-width:100%;padding:8px;border:1px solid #e7d7c7;border-radius:9px;background:#fffdf9;color:#4d352b}.bh-field input[type=range]{flex:1;padding:0;min-width:120px;accent-color:#bd5b31}.bh-field output{min-width:30px;font-variant-numeric:tabular-nums}.bh-panel button{margin:5px 8px 5px 0}.bh-status{color:#9c4928;white-space:pre-wrap}.bh-output{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;background:#f8f2e9;border-radius:12px;font:13px/1.7 system-ui;max-height:420px;overflow:auto}.bh-row{padding:12px;margin:10px 0;border:1px solid #eadfd4;border-radius:12px}
+/* Fixed half-body composition; old visual preferences remain untouched. */
+#admin-shell[data-page=overview] .ah-center{overflow:hidden}
+#admin-shell[data-page=overview] #ah-main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 14px 14px}
+#admin-shell[data-page=overview] .ah-page{position:relative;min-height:100%;display:flex;flex-direction:column}
+#admin-shell[data-page=overview] .stage-viewport>.ah-greeting{position:absolute;left:clamp(18px,4.2%,46px);top:clamp(12px,3vh,30px);max-width:min(46%,430px);max-height:calc(100% - 32px);overflow:hidden;z-index:3;pointer-events:none}
+#admin-shell[data-page=overview] .ah-greeting h1{font-family:'Noto Serif SC','Source Han Serif SC','Songti SC',STSong,SimSun,serif;font-size:clamp(28px,2.75vw,40px);font-weight:500;letter-spacing:-.35px;margin:3px 0 7px;line-height:1.34;color:#4d2d20}
+#admin-shell[data-page=overview] .ah-greeting p:last-child{display:none}
+.character-stage{flex:1 1 auto;min-height:clamp(280px,46vh,560px);position:relative;background:#fbf4e9;margin:0;border:0;border-radius:0;overflow:hidden}
+html[data-theme-id="azure-glass"] .character-stage{background:#e8f2fd}
+html[data-theme-id="paper"] .character-stage{background:#f4f2ec}
+.stage-viewport{position:absolute;inset:0;min-height:0;overflow:hidden;--bubble-hold:5000;--bubble-duration:6000;--bubble-width:300px;--bubble-lines:4}
+.stage-viewport>.stage-bg{position:absolute;left:-4%;top:-4%;width:108%;height:108%;object-fit:cover;object-position:center 44%;z-index:0;opacity:.94}
+.stage-viewport>img{position:absolute;max-width:none;user-select:none;pointer-events:none;object-fit:contain;z-index:1}
+.stage-notice{position:absolute;right:9px;bottom:2px;margin:0;font-size:11px;color:#8e705e;pointer-events:none;max-width:50%;text-align:right}
+#admin-shell .stage-bubble{position:absolute;left:var(--bubble-x,12px);top:var(--bubble-y,65%);z-index:4;max-width:min(var(--bubble-width),65%);padding:12px 15px;background:#fffdf8f5;border:1px solid #e5c2a4;border-radius:17px 17px 17px 5px;color:#513b2f;box-shadow:0 4px 18px #6d402014;font:14px/1.65 system-ui;text-align:left;cursor:pointer;overflow-wrap:anywhere;will-change:transform,opacity}
+.stage-bubble-text{display:-webkit-box;-webkit-line-clamp:var(--bubble-lines);-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.stage-bubble-link{display:block;font-size:11px;color:#a45734;margin-top:5px}
+.stage-overflow{position:absolute;left:12px;bottom:8px;z-index:5;font-size:11px;color:#984926;border:1px solid #dfc4ad;border-radius:12px;padding:5px 10px;background:#fffaf0}
+#admin-shell[data-page=overview] #ah-chat-host{flex:0 0 auto;min-height:0;padding:0 14px 8px}
+#admin-shell[data-page=overview] #ah-chat-host .workspace{height:auto;min-height:0}
+#admin-shell[data-page=overview]:not(.stage-full-chat) #messages-scroll,
+#admin-shell[data-page=overview]:not(.stage-full-chat) #ah-chat-host .topbar,
+#admin-shell[data-page=overview]:not(.stage-full-chat) .composer-footer{display:none}
+#admin-shell[data-page=overview] #ah-chat-host .chat-width{width:100%;max-width:100%}
+#admin-shell[data-page=overview] #ah-chat-host .composer-dock{padding:0;background:transparent}
+#admin-shell[data-page=overview] #ah-chat-host #question{min-height:38px!important;max-height:78px;padding:9px 16px 2px;font-size:14px}
+#admin-shell[data-page=overview] #ah-chat-host #composer{border-radius:20px}
+#admin-shell[data-page=overview] #ah-chat-host .composer-toolbar{min-height:33px;padding-top:0;padding-bottom:3px}
+#admin-shell[data-page=overview] #ah-chat-host .composer-chip{font-size:11px}
+#admin-shell[data-page=overview] #ah-chat-host #send-button,
+#admin-shell[data-page=overview] #ah-chat-host #stop-button{width:34px;height:34px;min-height:34px}
+#admin-shell[data-page=overview].stage-full-chat #ah-main{display:none}
+#admin-shell[data-page=overview].stage-full-chat #ah-chat-host{flex:1;min-height:0}
+#admin-shell[data-page=overview].stage-full-chat #ah-chat-host .workspace{height:100%;min-height:0}
+#admin-shell[data-page=overview].stage-full-chat #messages-scroll{display:block;flex:1;min-height:0;overflow:auto}
+.stage-return{display:none}
+#admin-shell[data-page=overview] .ah-aside{padding:12px}
+#admin-shell[data-page=overview] .ah-summary{padding:12px 15px;margin-bottom:10px}
+#admin-shell[data-page=overview] .ah-summary h4{font-size:16px;margin:0 0 9px}
+#admin-shell[data-page=overview] .ah-summary-row{margin:3px 0;line-height:1.45}
+#admin-shell[data-page=overview] .ah-summary .ah-btn{margin:5px 3px 0 0;padding:4px 8px;font-size:11px}
+#admin-shell[data-page=overview] .ah-summary details{margin-top:6px;line-height:1.4}
+#admin-shell[data-page=overview] .ah-summary>p{font-size:11px;line-height:1.45;margin:7px 0}
+#admin-shell.stage-full-chat .stage-return{display:block;font-size:12px}
+@media(max-width:1100px){#admin-shell[data-page=overview] .ah-aside{display:none}#admin-shell[data-page=overview] .stage-viewport>.ah-greeting{left:16px;max-width:min(48%,300px)}#admin-shell[data-page=overview] .ah-greeting h1{font-size:clamp(23px,3.3vw,31px)}.character-stage{min-height:clamp(240px,40vh,460px)}.bh-panel{padding:12px}}
+@media(max-height:720px){#admin-shell[data-page=overview] .stage-viewport>.ah-greeting{top:8px;left:12px;max-width:min(44%,280px)}#admin-shell[data-page=overview] .ah-greeting h1{font-size:clamp(20px,2.4vw,26px)}.character-stage{min-height:240px}}
+@media(max-height:650px){#admin-shell[data-page=overview] .stage-viewport>.ah-greeting{top:4px;left:9px;max-width:38%;max-height:calc(100% - 8px)}#admin-shell[data-page=overview] .ah-greeting h1{font-size:21px}#admin-shell[data-page=overview] .ah-eyebrow{display:none}#admin-shell[data-page=overview] #question{height:40px!important}#admin-shell[data-page=overview] .ah-nav-item{padding:10px 8px;margin-bottom:3px}.character-stage{min-height:190px}}
+@media(prefers-reduced-motion:reduce){.stage-bubble{will-change:opacity}}
+
+html[data-daily-product=true] #ah-chat-host{display:none!important}

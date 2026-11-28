@@ -1,0 +1,20 @@
+/* Shared usability rules; themes keep their own artwork and palette. */
+.ui-health-card{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border:1px solid var(--theme-border,#e9dfd4);border-radius:16px;background:var(--theme-panel,#fffdf9);color:var(--theme-text,#402c24);margin-bottom:12px;grid-column:1/-1}
+.ui-health-card strong{font-size:17px}.ui-health-card p{margin:4px 0 0;font-size:14px;line-height:1.6}.ui-health-card button{flex-shrink:0}
+html[data-theme-id] #admin-shell[data-page="overview"] .ah-page{height:auto;min-height:100%;display:flex;flex-direction:column;gap:12px}
+html[data-theme-id] #admin-shell[data-page="overview"] #ah-main{overflow-y:auto}
+html[data-theme-id] #admin-shell[data-page="overview"] .character-stage{flex:none;height:clamp(240px,43vh,390px);min-height:240px}
+html[data-theme-id] #admin-shell[data-page="overview"] .ui-health-card{flex:none;margin:0;background:var(--theme-panel,#fffdf9)}
+.daily-recovery{border:1px solid var(--theme-border,#d7e0ea);background:var(--theme-panel,#fffdf9);padding:18px;border-radius:14px;margin-bottom:18px}
+.daily-recovery button{margin:6px 8px 0 0}.daily-operation-result{white-space:pre-wrap;line-height:1.7;padding:10px 12px;background:var(--theme-hover,#f3e8dc);border-radius:8px}
+.daily-advanced,.daily-support{margin:16px 0;padding:14px;border:1px solid var(--theme-border,#d7e0ea);border-radius:10px}.daily-error-advice{padding:4px 0 12px;line-height:1.7}
+.ah-shell .cs-form-grid>label{display:grid;gap:7px;margin-bottom:14px}.ah-shell .cs-form-grid>label:has(input[type=checkbox]){display:flex;align-items:center}
+.ah-shell .cs-form-grid>button,.ah-shell .daily-page button,.ah-shell .ev-controls button,.ah-shell .fp-custom>button{min-height:36px;padding:7px 13px;border:1px solid var(--theme-border,#d7e0ea);border-radius:9px;background:var(--theme-panel,#fffdf9);color:inherit;cursor:pointer}
+.ah-shell .cs-form-grid>.primary,.ah-shell .daily-page .primary{background:var(--theme-accent,#bd552f);border-color:var(--theme-accent,#bd552f);color:#fff}
+.ah-shell button:disabled{cursor:not-allowed}.ev-controls label{white-space:nowrap;flex:none}.ev-controls select{min-width:110px;min-height:36px}.ev-controls{gap:12px}
+#ah-maintenance-host .fp-editor .ah-estop{display:none!important}
+#ui-help-repair{margin-left:8px;min-height:32px}
+@media(max-width:760px){.ui-health-card{align-items:stretch;flex-direction:column;padding:12px}.ui-health-card button{align-self:flex-start}.daily-recovery{padding:12px}.ev-controls label{flex-wrap:wrap}.ah-footbar{flex-wrap:wrap}}
+
+html[data-theme-id] #admin-shell[data-page="overview"] .ah-page{align-items:stretch}
+html[data-theme-id] #admin-shell[data-page="overview"] .ah-page>*{width:100%;box-sizing:border-box}

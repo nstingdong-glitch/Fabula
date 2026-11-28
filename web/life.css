@@ -1,0 +1,42 @@
+/* 生活连续性页面：只读展示，不覆盖现有正式页样式。 */
+.life-page { display: flex; flex-direction: column; gap: 14px; }
+.life-body { display: flex; flex-direction: column; gap: 12px; }
+.life-card { padding: 16px 18px; border: 1px solid var(--fp-line, #d7e0ea); border-radius: 14px; background: var(--fp-card, rgba(255,255,255,.72)); }
+.life-card h4 { margin: 0 0 10px; font-size: 15px; }
+.life-name { margin: 2px 0 10px; font-size: 26px; font-weight: 700; letter-spacing: .04em; }
+.life-field { display: grid; grid-template-columns: 96px 1fr; gap: 8px; padding: 4px 0; font-size: 13px; }
+.life-label { color: var(--fp-muted, #6d7d8e); }
+.life-value { color: inherit; word-break: break-word; }
+.life-subtitle { margin: 14px 0 6px; font-size: 13px; font-weight: 600; }
+.life-history { display: flex; flex-direction: column; gap: 4px; }
+.life-history-row { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+.life-history-name { font-weight: 600; }
+.life-memory { padding: 8px 0; border-bottom: 1px dashed var(--fp-line, #d7e0ea); }
+.life-memory:last-child { border-bottom: 0; }
+.life-memory b { font-size: 12px; color: var(--fp-accent, #2f6fed); }
+.life-memory p { margin: 4px 0; font-size: 13px; line-height: 1.5; }
+.life-relationship { padding: 8px 0; border-bottom: 1px dashed var(--fp-line, #d7e0ea); }
+.life-relationship:last-child { border-bottom: 0; }
+.life-relationship-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+.life-relationship p { margin: 4px 0; line-height: 1.5; }
+.life-events { display: flex; flex-direction: column; gap: 6px; }
+.life-event { display: grid; grid-template-columns: 78px 72px 1fr; gap: 8px; align-items: baseline; font-size: 13px; }
+.life-reminder { display: grid; grid-template-columns: 78px 1fr; gap: 8px; padding: 4px 0; font-size: 13px; }
+.life-time { color: var(--fp-muted, #6d7d8e); font-variant-numeric: tabular-nums; font-size: 12px; }
+.life-source { color: var(--fp-accent, #2f6fed); font-size: 12px; }
+.life-summary { word-break: break-word; }
+.life-muted { color: var(--fp-muted, #6d7d8e); font-size: 12px; }
+@media (max-width: 720px) {
+  .life-event { grid-template-columns: 1fr; gap: 2px; }
+  .life-field { grid-template-columns: 1fr; gap: 2px; }
+}
+/* Daily continuity uses the existing read-only life cards. */
+.life-slice-timeline { list-style:none; margin:18px 0; padding:0 0 0 16px; border-left:2px solid #cbd5df; }
+.life-slice { position:relative; padding:12px 16px; margin:0 0 12px 10px; border-radius:12px; background:rgba(130,145,162,.07); }
+.life-slice::before { content:''; position:absolute; left:-32px; top:19px; width:10px; height:10px; border:3px solid #fff; border-radius:50%; background:#aeb9c5; }
+.life-slice.is-current { background:rgba(97,159,138,.13); box-shadow:inset 0 0 0 1px rgba(68,133,112,.32); }
+.life-slice.is-current::before { background:#488f78; }
+.life-slice-heading { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+.life-slice-state { font-size:12px; color:#497a68; }
+.life-slice p { margin:8px 0 0; overflow-wrap:anywhere; }
+.life-slice-note { color:#517468; border-left:3px solid #9abcae; padding-left:9px; }

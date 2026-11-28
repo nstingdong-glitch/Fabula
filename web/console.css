@@ -1,0 +1,170 @@
+/* 运行控制台 / 总览 / 情绪与骰子 · 设计变量与样式（任务书附录 §14）
+   作用域限定 .cs-dialog，不影响已有页面样式。 */
+.cs-dialog {
+  /* §14.1 设计变量 */
+  --cs-bg: #F5F6FA;
+  --cs-card: #FFFFFF;
+  --cs-primary: #7870D8;
+  --cs-primary-soft: #EEECFC;
+  --cs-text: #252833;
+  --cs-text-2: #7C8290;
+  --cs-line: #E9ECF2;
+  --cs-ok: #3D9B6C;
+  --cs-warn: #D08A2E;
+  --cs-err: #D05A5A;
+  --cs-radius-card: 15px;
+  --cs-radius-ctl: 9px;
+
+  width: min(1180px, 96vw);
+  height: min(780px, 92vh);
+  max-width: 96vw;
+  max-height: 92vh;
+  border: 1px solid var(--cs-line);
+  border-radius: var(--cs-radius-card);
+  padding: 0;
+  background: var(--cs-bg);
+  color: var(--cs-text);
+  font-size: 14px;
+}
+.cs-dialog::backdrop { background: rgba(37, 40, 51, 0.35); }
+.cs-dialog button { font: inherit; }
+
+.cs-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 24px 12px;
+  background: var(--cs-card);
+  border-bottom: 1px solid var(--cs-line);
+  border-radius: var(--cs-radius-card) var(--cs-radius-card) 0 0;
+}
+.cs-head h2 { font-size: 20px; margin: 0; flex: 0 0 auto; }
+.cs-tabs { display: flex; gap: 4px; flex: 1 1 auto; }
+.cs-tab {
+  border: 0; background: transparent; color: var(--cs-text-2);
+  padding: 7px 14px; border-radius: var(--cs-radius-ctl); cursor: pointer;
+}
+.cs-tab:hover { background: var(--cs-primary-soft); }
+.cs-tab[aria-selected="true"] { background: var(--cs-primary-soft); color: var(--cs-primary); font-weight: 600; }
+.cs-head .cs-close {
+  border: 0; background: transparent; font-size: 20px; line-height: 1;
+  color: var(--cs-text-2); cursor: pointer; padding: 4px 8px; border-radius: var(--cs-radius-ctl);
+}
+.cs-head .cs-close:hover { background: var(--cs-primary-soft); }
+
+.cs-body { padding: 20px 24px 24px; height: calc(100% - 63px); overflow: auto; box-sizing: border-box; }
+.cs-page[hidden] { display: none; }
+.cs-page h3 { font-size: 16px; margin: 0 0 12px; }
+.cs-page .cs-sub { color: var(--cs-text-2); font-size: 13px; margin: -8px 0 14px; }
+
+.cs-card {
+  background: var(--cs-card); border: 1px solid var(--cs-line);
+  border-radius: var(--cs-radius-card); padding: 20px 22px;
+}
+.cs-card h4 { font-size: 15px; margin: 0 0 10px; }
+
+/* 状态徽标：语义统一 */
+.cs-badge {
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
+  font-size: 12px; line-height: 18px; white-space: nowrap;
+  background: var(--cs-primary-soft); color: var(--cs-primary);
+}
+.cs-badge-ok { background: #E4F4EB; color: var(--cs-ok); }
+.cs-badge-warn { background: #FaF0DE; color: var(--cs-warn); }
+.cs-badge-err { background: #FAE6E6; color: var(--cs-err); }
+.cs-badge-neutral { background: #EEF0F5; color: var(--cs-text-2); }
+
+.cs-btn {
+  border: 1px solid var(--cs-line); background: var(--cs-card); color: var(--cs-text);
+  padding: 7px 14px; border-radius: var(--cs-radius-ctl); cursor: pointer;
+}
+.cs-btn:hover:not(:disabled) { border-color: var(--cs-primary); color: var(--cs-primary); }
+.cs-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.cs-btn-primary { background: var(--cs-primary); border-color: var(--cs-primary); color: #fff; }
+.cs-btn-primary:hover:not(:disabled) { background: #6a62cf; color: #fff; }
+.cs-btn-danger { border-color: var(--cs-err); color: var(--cs-err); }
+.cs-btn-danger:hover:not(:disabled) { background: var(--cs-err); color: #fff; border-color: var(--cs-err); }
+
+.cs-muted { color: var(--cs-text-2); font-size: 13px; }
+.cs-banner {
+  border-radius: var(--cs-radius-ctl); padding: 10px 14px; margin-bottom: 14px; font-size: 13px;
+  background: #FAF0DE; color: var(--cs-warn); border: 1px solid #F0DFC2;
+}
+.cs-banner-err { background: #FAE6E6; color: var(--cs-err); border-color: #F0C9C9; }
+.cs-banner button { margin-left: 10px; }
+
+/* ---- 总览 ---- */
+.cs-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.cs-stat { background: var(--cs-card); border: 1px solid var(--cs-line); border-radius: var(--cs-radius-card); padding: 18px 20px; }
+.cs-stat .cs-stat-label { color: var(--cs-text-2); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.cs-stat .cs-stat-icon { width: 30px; height: 30px; border-radius: 8px; background: var(--cs-primary-soft); color: var(--cs-primary); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+.cs-stat .cs-stat-value { font-size: 30px; font-weight: 650; margin: 8px 0 4px; }
+.cs-stat .cs-stat-note { color: var(--cs-text-2); font-size: 12px; }
+
+.cs-overview-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
+.cs-overview-grid > div { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.cs-group-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--cs-line); }
+.cs-group-row:first-of-type { border-top: 0; }
+.cs-group-avatar { width: 34px; height: 34px; border-radius: 10px; background: var(--cs-primary-soft); color: var(--cs-primary); display: flex; align-items: center; justify-content: center; font-size: 14px; flex: 0 0 auto; }
+.cs-group-row .cs-group-main { flex: 1 1 auto; min-width: 0; }
+.cs-group-row .cs-group-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-group-row .cs-group-meta { color: var(--cs-text-2); font-size: 12px; }
+
+.cs-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cs-quick button { text-align: left; border: 1px solid var(--cs-line); background: var(--cs-card); border-radius: var(--cs-radius-ctl); padding: 10px 12px; cursor: pointer; }
+.cs-quick button:hover { border-color: var(--cs-primary); }
+.cs-quick .cs-quick-title { font-weight: 600; font-size: 13px; }
+.cs-quick .cs-quick-desc { color: var(--cs-text-2); font-size: 12px; margin-top: 2px; }
+
+.cs-chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; margin-top: 6px; }
+.cs-chart .cs-bar { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.cs-chart .cs-bar-fill { width: 100%; max-width: 34px; background: var(--cs-primary); border-radius: 6px 6px 0 0; min-height: 2px; }
+.cs-chart .cs-bar-fill.cs-bar-none { background: var(--cs-line); }
+.cs-chart .cs-bar-label { color: var(--cs-text-2); font-size: 11px; white-space: nowrap; }
+
+/* ---- 运行控制台 ---- */
+.cs-console-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+.cs-console-top .cs-card { padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
+.cs-console-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; align-items: start; }
+.cs-session-row { border-top: 1px solid var(--cs-line); padding: 12px 0; }
+.cs-session-row:first-of-type { border-top: 0; }
+.cs-session-head { display: flex; align-items: center; gap: 10px; }
+.cs-session-head .cs-group-main { flex: 1 1 auto; min-width: 0; }
+.cs-session-detail { margin-top: 8px; font-size: 13px; color: var(--cs-text-2); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+.cs-session-detail b { color: var(--cs-text); font-weight: 600; }
+.cs-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.cs-filters select, .cs-filters input {
+  font: inherit; padding: 6px 10px; border: 1px solid var(--cs-line);
+  border-radius: var(--cs-radius-ctl); background: var(--cs-card); color: var(--cs-text);
+}
+.cs-blocked { border: 1px dashed var(--cs-line); border-radius: var(--cs-radius-ctl); padding: 14px 16px; color: var(--cs-text-2); font-size: 13px; background: #FAFBFD; }
+.cs-blocked strong { color: var(--cs-text); }
+
+/* ---- 情绪与骰子 ---- */
+.cs-dice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.cs-kv { display: grid; grid-template-columns: 130px 1fr; gap: 6px 14px; font-size: 13px; }
+.cs-kv dt { color: var(--cs-text-2); }
+.cs-kv dd { margin: 0; }
+.cs-field { margin-bottom: 12px; }
+.cs-field label { display: block; font-size: 13px; color: var(--cs-text-2); margin-bottom: 4px; }
+.cs-field output { font-size: 13px; margin-left: 8px; }
+.cs-field input[type="range"] { width: 100%; accent-color: var(--cs-primary); }
+.cs-test-tag { display: inline-block; background: #FAF0DE; color: var(--cs-warn); border-radius: 6px; padding: 1px 8px; font-size: 12px; margin-left: 8px; }
+
+/* ---- 适配 §14.6 ---- */
+@media (max-width: 1400px) {
+  .cs-stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 1100px) {
+  .cs-overview-grid, .cs-console-grid, .cs-dice-grid { grid-template-columns: 1fr; }
+  .cs-dialog { width: 98vw; height: 94vh; }
+}
+@media (max-width: 640px) {
+  .cs-stats { grid-template-columns: 1fr; }
+  .cs-quick { grid-template-columns: 1fr; }
+}
+
+/* ---- 2026-10-21 增补：运行模式 / 人工批准 / 主人与指令 / 投骰动画 ---- */
+.cs-master-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .cs-master-grid { grid-template-columns: 1fr; } }
+.cs-roll-anim { font-size: 22px; padding: 14px 4px; color: var(--cs-primary); letter-spacing: 1px; animation: cs-roll-pulse .5s ease-in-out infinite alternate; }
+@keyframes cs-roll-pulse { from { opacity: .55; transform: translateY(0); } to { opacity: 1; transform: translateY(-2px); } }

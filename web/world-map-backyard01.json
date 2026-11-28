@@ -1,0 +1,7896 @@
+{
+  "zone_id": "backyard_01",
+  "title": "后院·星露谷农耕园",
+  "version": "8.0",
+  "tile_size": 32,
+  "width_tiles": 20,
+  "height_tiles": 15,
+  "spawn_tile": [
+    10,
+    8
+  ],
+  "assets": {
+    "tileset_cols": 8,
+    "character": "/ui/world-xingtang-sheet.png",
+    "character_frame_size": [
+      48,
+      48
+    ],
+    "character_anchor_px": [
+      24,
+      42
+    ],
+    "tile_foot_px": [
+      16,
+      26
+    ],
+    "character_poses": {
+      "idle_down": {
+        "row": 0,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "walk_down": {
+        "row": 4,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "idle_up": {
+        "row": 1,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "walk_up": {
+        "row": 5,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "idle_left": {
+        "row": 2,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "walk_left": {
+        "row": 6,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "idle_right": {
+        "row": 3,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "walk_right": {
+        "row": 7,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "sleeping": {
+        "row": 8,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "reading": {
+        "row": 10,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "drinking_tea": {
+        "row": 9,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 7
+      },
+      "eating_snack": {
+        "row": 9,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "typing_chat": {
+        "row": 11,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 7
+      },
+      "lurking_phone": {
+        "row": 12,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 7
+      },
+      "drawing_meme": {
+        "row": 12,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "writing_note": {
+        "row": 14,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 7
+      },
+      "leave_note": {
+        "row": 14,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "browsing_books": {
+        "row": 16,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 5
+      },
+      "baking": {
+        "row": 17,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 6
+      },
+      "stargazing": {
+        "row": 18,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 3
+      },
+      "sunning_quilt": {
+        "row": 19,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 5
+      },
+      "watering_plants": {
+        "row": 19,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 5
+      },
+      "petting_cat": {
+        "row": 20,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 6
+      },
+      "gazebo_tea": {
+        "row": 20,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 5
+      },
+      "listening_music": {
+        "row": 21,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 5
+      },
+      "idle_stretch": {
+        "row": 22,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 4
+      },
+      "react_happy": {
+        "row": 23,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 4
+      },
+      "react_shy": {
+        "row": 23,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 4
+      },
+      "react_smug": {
+        "row": 24,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 4
+      },
+      "react_confused": {
+        "row": 24,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 4
+      },
+      "craving_snack": {
+        "row": 25,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 4
+      },
+      "reading_reply": {
+        "row": 25,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 3
+      },
+      "pondering": {
+        "row": 26,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 3
+      },
+      "sitting_rest": {
+        "row": 26,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 3
+      },
+      "ringing_chime": {
+        "row": 27,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 5
+      },
+      "shaking_tree": {
+        "row": 27,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 5
+      },
+      "run_down": {
+        "row": 28,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 10
+      },
+      "run_up": {
+        "row": 29,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 10
+      },
+      "run_left": {
+        "row": 30,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 10
+      },
+      "run_right": {
+        "row": 31,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 10
+      },
+      "swinging": {
+        "row": 32,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 5
+      },
+      "warming_hands": {
+        "row": 33,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 4
+      },
+      "peeking_telescope": {
+        "row": 34,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 3
+      },
+      "primp_mirror": {
+        "row": 34,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 4
+      },
+      "reaction_star": {
+        "row": 13,
+        "cols": [
+          0
+        ],
+        "fps": 1
+      },
+      "reaction_pout": {
+        "row": 13,
+        "cols": [
+          1
+        ],
+        "fps": 1
+      },
+      "reaction_smug": {
+        "row": 13,
+        "cols": [
+          2
+        ],
+        "fps": 1
+      },
+      "reaction_confused": {
+        "row": 13,
+        "cols": [
+          3
+        ],
+        "fps": 1
+      },
+      "legacy_idle_down": {
+        "row": 15,
+        "cols": [
+          0
+        ],
+        "fps": 1
+      },
+      "legacy_react_happy": {
+        "row": 15,
+        "cols": [
+          1
+        ],
+        "fps": 1
+      },
+      "legacy_reading": {
+        "row": 15,
+        "cols": [
+          2
+        ],
+        "fps": 1
+      },
+      "legacy_react_confused": {
+        "row": 15,
+        "cols": [
+          3
+        ],
+        "fps": 1
+      }
+    },
+    "icons": "/ui/world-fx-icons.png",
+    "icon_frame_size": [
+      24,
+      24
+    ],
+    "icon_cells": {
+      "sleep": {
+        "row": 0,
+        "col": 0
+      },
+      "music": {
+        "row": 0,
+        "col": 1
+      },
+      "heart": {
+        "row": 0,
+        "col": 2
+      },
+      "steam": {
+        "row": 0,
+        "col": 3
+      },
+      "chat": {
+        "row": 0,
+        "col": 4
+      },
+      "star": {
+        "row": 0,
+        "col": 5
+      },
+      "confused": {
+        "row": 0,
+        "col": 6
+      },
+      "smug": {
+        "row": 0,
+        "col": 7
+      },
+      "hot_cocoa": {
+        "row": 1,
+        "col": 0
+      },
+      "black_tea": {
+        "row": 1,
+        "col": 1
+      },
+      "lemon_water": {
+        "row": 1,
+        "col": 2
+      },
+      "coffee": {
+        "row": 1,
+        "col": 3
+      },
+      "strawberry_cake": {
+        "row": 1,
+        "col": 4
+      },
+      "star_candy": {
+        "row": 1,
+        "col": 5
+      },
+      "macaron": {
+        "row": 1,
+        "col": 6
+      },
+      "pudding": {
+        "row": 1,
+        "col": 7
+      },
+      "mood": {
+        "row": 2,
+        "col": 0
+      },
+      "energy": {
+        "row": 2,
+        "col": 1
+      },
+      "satiety": {
+        "row": 2,
+        "col": 2
+      },
+      "hydration": {
+        "row": 2,
+        "col": 3
+      },
+      "bond_level": {
+        "row": 2,
+        "col": 4
+      },
+      "pat": {
+        "row": 2,
+        "col": 5
+      },
+      "map": {
+        "row": 2,
+        "col": 6
+      },
+      "day_cycle": {
+        "row": 2,
+        "col": 7
+      },
+      "note_unread": {
+        "row": 3,
+        "col": 0
+      },
+      "autonomy_on": {
+        "row": 3,
+        "col": 1
+      },
+      "craving_bubble": {
+        "row": 3,
+        "col": 2
+      },
+      "sfx_on": {
+        "row": 3,
+        "col": 3
+      },
+      "sfx_mute": {
+        "row": 3,
+        "col": 4
+      },
+      "osmanthus_tea": {
+        "row": 4,
+        "col": 0
+      },
+      "strawberry_pie": {
+        "row": 4,
+        "col": 1
+      },
+      "star_cookie": {
+        "row": 4,
+        "col": 2
+      },
+      "fresh_strawberry": {
+        "row": 4,
+        "col": 3
+      },
+      "cat_paw": {
+        "row": 4,
+        "col": 4
+      },
+      "quilt": {
+        "row": 4,
+        "col": 5
+      },
+      "oven": {
+        "row": 4,
+        "col": 6
+      },
+      "bookshelf": {
+        "row": 4,
+        "col": 7
+      },
+      "season_spring": {
+        "col": 0,
+        "row": 5
+      },
+      "season_summer": {
+        "col": 1,
+        "row": 5
+      },
+      "season_autumn": {
+        "col": 2,
+        "row": 5
+      },
+      "season_winter": {
+        "col": 3,
+        "row": 5
+      },
+      "mailbox": {
+        "col": 4,
+        "row": 5
+      },
+      "swing": {
+        "col": 5,
+        "row": 5
+      },
+      "gramophone": {
+        "col": 6,
+        "row": 5
+      },
+      "gacha": {
+        "col": 7,
+        "row": 5
+      },
+      "lamp": {
+        "col": 0,
+        "row": 6
+      },
+      "mirror": {
+        "col": 1,
+        "row": 6
+      },
+      "telescope": {
+        "col": 2,
+        "row": 6
+      },
+      "fireplace": {
+        "col": 3,
+        "row": 6
+      },
+      "coin": {
+        "col": 0,
+        "row": 7
+      },
+      "stat_wisdom": {
+        "col": 1,
+        "row": 7
+      },
+      "stat_commerce": {
+        "col": 2,
+        "row": 7
+      },
+      "stat_craft": {
+        "col": 3,
+        "row": 7
+      },
+      "stat_command": {
+        "col": 4,
+        "row": 7
+      },
+      "encounter_alert": {
+        "col": 5,
+        "row": 7
+      },
+      "for_sale": {
+        "col": 6,
+        "row": 7
+      },
+      "fish_rod": {
+        "col": 7,
+        "row": 7
+      },
+      "equip_spoon": {
+        "col": 0,
+        "row": 8
+      },
+      "equip_quill": {
+        "col": 1,
+        "row": 8
+      },
+      "equip_staff": {
+        "col": 2,
+        "row": 8
+      },
+      "equip_basket": {
+        "col": 3,
+        "row": 8
+      },
+      "equip_pouch": {
+        "col": 4,
+        "row": 8
+      },
+      "equip_satchel": {
+        "col": 5,
+        "row": 8
+      },
+      "equip_pin": {
+        "col": 6,
+        "row": 8
+      },
+      "equip_feather": {
+        "col": 7,
+        "row": 8
+      },
+      "res_food": {
+        "col": 0,
+        "row": 9
+      },
+      "res_wood": {
+        "col": 1,
+        "row": 9
+      },
+      "res_ore": {
+        "col": 2,
+        "row": 9
+      },
+      "res_reputation": {
+        "col": 3,
+        "row": 9
+      },
+      "carry_ore": {
+        "col": 4,
+        "row": 9
+      },
+      "carry_wood": {
+        "col": 5,
+        "row": 9
+      },
+      "carry_wheat": {
+        "col": 6,
+        "row": 9
+      },
+      "carry_pastry": {
+        "col": 7,
+        "row": 9
+      },
+      "build_hammer": {
+        "col": 0,
+        "row": 10
+      },
+      "upgrade_arrow": {
+        "col": 1,
+        "row": 10
+      },
+      "sold_out": {
+        "col": 2,
+        "row": 10
+      },
+      "ferment_barrel": {
+        "col": 3,
+        "row": 10
+      },
+      "talent_star": {
+        "col": 4,
+        "row": 10
+      },
+      "strategy_compass": {
+        "col": 5,
+        "row": 10
+      },
+      "combo_sparkle": {
+        "col": 6,
+        "row": 10
+      },
+      "caravan_wagon": {
+        "col": 7,
+        "row": 10
+      },
+      "weather_sun": {
+        "row": 3,
+        "col": 5
+      },
+      "weather_cloud": {
+        "row": 3,
+        "col": 6
+      },
+      "weather_rain": {
+        "row": 3,
+        "col": 7
+      },
+      "town_hall": {
+        "row": 6,
+        "col": 4
+      },
+      "exchange_scale": {
+        "row": 6,
+        "col": 5
+      }
+    },
+    "tileset": "/ui/world-tileset-backyard.png",
+    "props": "/ui/world-props-backyard.png",
+    "moon": {
+      "sprite": "/ui/world-moon-sheet.png",
+      "frame_size": 48,
+      "cols": 8
+    },
+    "icon_atlas_size": [
+      192,
+      264
+    ],
+    "accessories": "/ui/world-xingtang-accessories.png",
+    "accessory_frame_size": [
+      48,
+      48
+    ],
+    "accessory_rows": {
+      "spring_outdoor": 0,
+      "spring_indoor": 0,
+      "summer_outdoor": 1,
+      "summer_indoor": 1,
+      "autumn_outdoor": 3,
+      "autumn_indoor": 3,
+      "winter_outdoor": 4,
+      "winter_indoor": 4
+    },
+    "accessory_columns": {
+      "down": 0,
+      "up": 1,
+      "left": 2,
+      "right": 3
+    },
+    "accessory_hidden_poses": [
+      "sleeping",
+      "stargazing"
+    ],
+    "crop_sprites": {
+      "strawberry": [
+        [
+          216,
+          512,
+          32,
+          32
+        ],
+        [
+          248,
+          512,
+          32,
+          32
+        ],
+        [
+          280,
+          512,
+          32,
+          32
+        ],
+        [
+          312,
+          512,
+          32,
+          32
+        ]
+      ],
+      "wheat": [
+        [
+          344,
+          512,
+          32,
+          32
+        ],
+        [
+          376,
+          512,
+          32,
+          32
+        ],
+        [
+          408,
+          512,
+          32,
+          32
+        ],
+        [
+          96,
+          528,
+          32,
+          32
+        ]
+      ],
+      "blueberry": [
+        [
+          128,
+          528,
+          32,
+          32
+        ],
+        [
+          440,
+          528,
+          32,
+          32
+        ],
+        [
+          472,
+          528,
+          32,
+          32
+        ],
+        [
+          0,
+          536,
+          32,
+          32
+        ]
+      ],
+      "pumpkin": [
+        [
+          32,
+          544,
+          32,
+          32
+        ],
+        [
+          64,
+          544,
+          32,
+          32
+        ],
+        [
+          160,
+          544,
+          32,
+          32
+        ],
+        [
+          192,
+          544,
+          32,
+          32
+        ]
+      ],
+      "ground": {
+        "untilled": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "tilled": [
+          424,
+          480,
+          32,
+          32
+        ],
+        "watered": [
+          120,
+          496,
+          32,
+          32
+        ]
+      },
+      "ground_seasons": {
+        "spring": {
+          "untilled": [
+            56,
+            480,
+            32,
+            32
+          ],
+          "tilled": [
+            424,
+            480,
+            32,
+            32
+          ],
+          "watered": [
+            120,
+            496,
+            32,
+            32
+          ]
+        },
+        "summer": {
+          "untilled": [
+            88,
+            480,
+            32,
+            32
+          ],
+          "tilled": [
+            152,
+            496,
+            32,
+            32
+          ],
+          "watered": [
+            456,
+            496,
+            32,
+            32
+          ]
+        },
+        "autumn": {
+          "untilled": [
+            360,
+            480,
+            32,
+            32
+          ],
+          "tilled": [
+            0,
+            504,
+            32,
+            32
+          ],
+          "watered": [
+            32,
+            512,
+            32,
+            32
+          ]
+        },
+        "winter": {
+          "untilled": [
+            392,
+            480,
+            32,
+            32
+          ],
+          "tilled": [
+            64,
+            512,
+            32,
+            32
+          ],
+          "watered": [
+            184,
+            512,
+            32,
+            32
+          ]
+        }
+      },
+      "crop_seasons": {
+        "winter": {
+          "strawberry": [
+            0,
+            576,
+            32,
+            32
+          ],
+          "wheat": [
+            32,
+            576,
+            32,
+            32
+          ]
+        }
+      }
+    }
+  },
+  "layers": {
+    "floor": [
+      [
+        1,
+        31,
+        31,
+        31,
+        3,
+        26,
+        3,
+        31,
+        0,
+        1,
+        31,
+        0,
+        31,
+        0,
+        0,
+        0,
+        0,
+        3,
+        31,
+        31
+      ],
+      [
+        31,
+        1,
+        1,
+        0,
+        31,
+        0,
+        25,
+        3,
+        3,
+        0,
+        26,
+        0,
+        1,
+        1,
+        31,
+        31,
+        26,
+        2,
+        3,
+        3
+      ],
+      [
+        26,
+        3,
+        3,
+        26,
+        2,
+        31,
+        25,
+        1,
+        1,
+        0,
+        3,
+        31,
+        26,
+        25,
+        1,
+        3,
+        25,
+        0,
+        31,
+        3
+      ],
+      [
+        31,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        0,
+        3,
+        3
+      ],
+      [
+        8,
+        18,
+        18,
+        16,
+        4,
+        16,
+        6,
+        11,
+        12,
+        11,
+        11,
+        12,
+        12,
+        13,
+        16,
+        18,
+        4,
+        10,
+        31,
+        3
+      ],
+      [
+        25,
+        7,
+        7,
+        26,
+        18,
+        25,
+        14,
+        19,
+        15,
+        15,
+        19,
+        19,
+        15,
+        28,
+        3,
+        18,
+        0,
+        31,
+        2,
+        3
+      ],
+      [
+        25,
+        0,
+        26,
+        8,
+        5,
+        0,
+        18,
+        25,
+        7,
+        7,
+        7,
+        7,
+        26,
+        18,
+        3,
+        18,
+        10,
+        31,
+        3,
+        1
+      ],
+      [
+        0,
+        0,
+        3,
+        8,
+        18,
+        0,
+        5,
+        10,
+        25,
+        1,
+        3,
+        25,
+        8,
+        18,
+        1,
+        18,
+        3,
+        9,
+        9,
+        9
+      ],
+      [
+        26,
+        1,
+        3,
+        8,
+        4,
+        1,
+        18,
+        10,
+        26,
+        3,
+        31,
+        31,
+        8,
+        18,
+        24,
+        16,
+        4,
+        16,
+        18,
+        4
+      ],
+      [
+        25,
+        31,
+        31,
+        8,
+        18,
+        0,
+        4,
+        2,
+        9,
+        9,
+        9,
+        9,
+        25,
+        18,
+        3,
+        31,
+        2,
+        31,
+        7,
+        7
+      ],
+      [
+        31,
+        1,
+        3,
+        8,
+        4,
+        24,
+        16,
+        24,
+        4,
+        16,
+        16,
+        16,
+        5,
+        16,
+        17,
+        17,
+        4,
+        17,
+        10,
+        26
+      ],
+      [
+        31,
+        1,
+        0,
+        8,
+        18,
+        26,
+        0,
+        1,
+        0,
+        1,
+        25,
+        1,
+        0,
+        31,
+        7,
+        7,
+        7,
+        7,
+        25,
+        0
+      ],
+      [
+        2,
+        26,
+        0,
+        8,
+        5,
+        17,
+        17,
+        17,
+        4,
+        17,
+        17,
+        17,
+        4,
+        17,
+        10,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        26,
+        3,
+        0,
+        0,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        31,
+        2,
+        26,
+        25,
+        1,
+        3
+      ],
+      [
+        3,
+        3,
+        3,
+        3,
+        26,
+        3,
+        1,
+        25,
+        3,
+        3,
+        25,
+        3,
+        26,
+        3,
+        0,
+        25,
+        0,
+        3,
+        1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        20,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        23,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        23,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        23,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        27,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        21,
+        21,
+        -1,
+        21,
+        21,
+        -1,
+        21,
+        21,
+        -1,
+        21,
+        21,
+        -1,
+        21,
+        21,
+        -1,
+        21,
+        21,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    ]
+  },
+  "props": [
+    {
+      "prop_id": "farm_well",
+      "src_rect": [
+        416,
+        0,
+        80,
+        96
+      ],
+      "dest_px": [
+        104,
+        64
+      ],
+      "label": "石砌手摇水井",
+      "sort_y": 144,
+      "clickable": true,
+      "anchor_id": "farm_well",
+      "season_rects": {
+        "spring": [
+          416,
+          0,
+          80,
+          96
+        ],
+        "summer": [
+          416,
+          96,
+          80,
+          96
+        ],
+        "autumn": [
+          0,
+          144,
+          80,
+          96
+        ],
+        "winter": [
+          80,
+          144,
+          80,
+          96
+        ]
+      }
+    },
+    {
+      "prop_id": "tool_shed",
+      "src_rect": [
+        192,
+        0,
+        112,
+        104
+      ],
+      "dest_px": [
+        235,
+        21
+      ],
+      "label": "农具木棚",
+      "sort_y": 118,
+      "clickable": true,
+      "season_rects": {
+        "spring": [
+          192,
+          0,
+          112,
+          104
+        ],
+        "summer": [
+          304,
+          0,
+          112,
+          104
+        ],
+        "autumn": [
+          192,
+          104,
+          112,
+          104
+        ],
+        "winter": [
+          304,
+          104,
+          112,
+          104
+        ]
+      },
+      "anchor_id": "tool_shed"
+    },
+    {
+      "prop_id": "orchard_tree_1",
+      "src_rect": [
+        416,
+        192,
+        80,
+        88
+      ],
+      "dest_px": [
+        31,
+        263
+      ],
+      "label": "苹果树",
+      "sort_y": 344,
+      "clickable": true,
+      "anchor_id": "orchard_trees",
+      "season_rects": {
+        "spring": [
+          416,
+          192,
+          80,
+          88
+        ],
+        "summer": [
+          160,
+          208,
+          80,
+          88
+        ],
+        "autumn": [
+          240,
+          208,
+          80,
+          88
+        ],
+        "winter": [
+          320,
+          208,
+          80,
+          88
+        ]
+      }
+    },
+    {
+      "prop_id": "orchard_tree_2",
+      "src_rect": [
+        0,
+        240,
+        80,
+        88
+      ],
+      "dest_px": [
+        127,
+        257
+      ],
+      "label": "梨树",
+      "sort_y": 338,
+      "clickable": true,
+      "anchor_id": "orchard_trees",
+      "season_rects": {
+        "spring": [
+          0,
+          240,
+          80,
+          88
+        ],
+        "summer": [
+          80,
+          240,
+          80,
+          88
+        ],
+        "autumn": [
+          400,
+          280,
+          80,
+          88
+        ],
+        "winter": [
+          160,
+          296,
+          80,
+          88
+        ]
+      }
+    },
+    {
+      "prop_id": "beehive_1",
+      "src_rect": [
+        160,
+        144,
+        32,
+        48
+      ],
+      "dest_px": [
+        476,
+        87
+      ],
+      "label": "木蜂箱",
+      "sort_y": 128,
+      "clickable": true,
+      "anchor_id": "beehives",
+      "season_rects": {
+        "spring": [
+          160,
+          144,
+          32,
+          48
+        ],
+        "summer": [
+          480,
+          280,
+          32,
+          48
+        ],
+        "autumn": [
+          368,
+          296,
+          32,
+          48
+        ],
+        "winter": [
+          128,
+          328,
+          32,
+          48
+        ]
+      }
+    },
+    {
+      "prop_id": "beehive_2",
+      "src_rect": [
+        160,
+        144,
+        32,
+        48
+      ],
+      "dest_px": [
+        513,
+        91
+      ],
+      "label": "木蜂箱",
+      "sort_y": 132,
+      "clickable": true,
+      "anchor_id": "beehives",
+      "season_rects": {
+        "spring": [
+          160,
+          144,
+          32,
+          48
+        ],
+        "summer": [
+          480,
+          280,
+          32,
+          48
+        ],
+        "autumn": [
+          368,
+          296,
+          32,
+          48
+        ],
+        "winter": [
+          128,
+          328,
+          32,
+          48
+        ]
+      }
+    },
+    {
+      "prop_id": "beehive_3",
+      "src_rect": [
+        160,
+        144,
+        32,
+        48
+      ],
+      "dest_px": [
+        549,
+        84
+      ],
+      "label": "木蜂箱",
+      "sort_y": 125,
+      "clickable": true,
+      "anchor_id": "beehives",
+      "season_rects": {
+        "spring": [
+          160,
+          144,
+          32,
+          48
+        ],
+        "summer": [
+          480,
+          280,
+          32,
+          48
+        ],
+        "autumn": [
+          368,
+          296,
+          32,
+          48
+        ],
+        "winter": [
+          128,
+          328,
+          32,
+          48
+        ]
+      }
+    },
+    {
+      "prop_id": "compost_bin",
+      "src_rect": [
+        360,
+        432,
+        56,
+        48
+      ],
+      "dest_px": [
+        479,
+        333
+      ],
+      "label": "堆肥木箱",
+      "sort_y": 374,
+      "clickable": true,
+      "season_rects": {
+        "spring": [
+          360,
+          432,
+          56,
+          48
+        ],
+        "summer": [
+          416,
+          432,
+          56,
+          48
+        ],
+        "autumn": [
+          120,
+          448,
+          56,
+          48
+        ],
+        "winter": [
+          0,
+          456,
+          56,
+          48
+        ]
+      },
+      "anchor_id": "compost_bin"
+    },
+    {
+      "prop_id": "clockwork_sprinkler",
+      "src_rect": [
+        240,
+        360,
+        64,
+        64
+      ],
+      "dest_px": [
+        368,
+        300
+      ],
+      "label": "发条洒水器",
+      "sort_y": 357,
+      "clickable": true,
+      "anchor_id": "farm_patch_center",
+      "active_frames": [
+        [
+          240,
+          360,
+          64,
+          64
+        ],
+        [
+          128,
+          384,
+          64,
+          64
+        ],
+        [
+          0,
+          392,
+          64,
+          64
+        ]
+      ],
+      "season_rects": {
+        "spring": [
+          240,
+          360,
+          64,
+          64
+        ],
+        "summer": [
+          304,
+          360,
+          64,
+          64
+        ],
+        "autumn": [
+          368,
+          368,
+          64,
+          64
+        ],
+        "winter": [
+          432,
+          368,
+          64,
+          64
+        ]
+      }
+    },
+    {
+      "prop_id": "east_gate",
+      "src_rect": [
+        240,
+        296,
+        64,
+        64
+      ],
+      "dest_px": [
+        576,
+        224
+      ],
+      "label": "回前院的花拱门",
+      "sort_y": 279,
+      "clickable": false,
+      "anchor_id": "east_gate",
+      "portal_id": "portal_backyard_to_courtyard",
+      "season_rects": {
+        "spring": [
+          240,
+          296,
+          64,
+          64
+        ],
+        "summer": [
+          304,
+          296,
+          64,
+          64
+        ],
+        "autumn": [
+          0,
+          328,
+          64,
+          64
+        ],
+        "winter": [
+          64,
+          328,
+          64,
+          64
+        ]
+      }
+    },
+    {
+      "prop_id": "pine_1",
+      "src_rect": [
+        64,
+        392,
+        56,
+        84
+      ],
+      "dest_px": [
+        0,
+        12
+      ],
+      "label": "冷杉",
+      "sort_y": 89,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          64,
+          392,
+          56,
+          84
+        ],
+        "summer": [
+          192,
+          424,
+          56,
+          84
+        ],
+        "autumn": [
+          248,
+          424,
+          56,
+          84
+        ],
+        "winter": [
+          304,
+          424,
+          56,
+          84
+        ]
+      }
+    },
+    {
+      "prop_id": "pine_2",
+      "src_rect": [
+        64,
+        392,
+        56,
+        84
+      ],
+      "dest_px": [
+        20,
+        28
+      ],
+      "label": "冷杉",
+      "sort_y": 105,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          64,
+          392,
+          56,
+          84
+        ],
+        "summer": [
+          192,
+          424,
+          56,
+          84
+        ],
+        "autumn": [
+          248,
+          424,
+          56,
+          84
+        ],
+        "winter": [
+          304,
+          424,
+          56,
+          84
+        ]
+      }
+    },
+    {
+      "prop_id": "pine_3",
+      "src_rect": [
+        64,
+        392,
+        56,
+        84
+      ],
+      "dest_px": [
+        57,
+        13
+      ],
+      "label": "冷杉",
+      "sort_y": 90,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          64,
+          392,
+          56,
+          84
+        ],
+        "summer": [
+          192,
+          424,
+          56,
+          84
+        ],
+        "autumn": [
+          248,
+          424,
+          56,
+          84
+        ],
+        "winter": [
+          304,
+          424,
+          56,
+          84
+        ]
+      }
+    },
+    {
+      "prop_id": "pine_4",
+      "src_rect": [
+        64,
+        392,
+        56,
+        84
+      ],
+      "dest_px": [
+        120,
+        16
+      ],
+      "label": "冷杉",
+      "sort_y": 93,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          64,
+          392,
+          56,
+          84
+        ],
+        "summer": [
+          192,
+          424,
+          56,
+          84
+        ],
+        "autumn": [
+          248,
+          424,
+          56,
+          84
+        ],
+        "winter": [
+          304,
+          424,
+          56,
+          84
+        ]
+      }
+    },
+    {
+      "prop_id": "pine_5",
+      "src_rect": [
+        64,
+        392,
+        56,
+        84
+      ],
+      "dest_px": [
+        415,
+        10
+      ],
+      "label": "冷杉",
+      "sort_y": 87,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          64,
+          392,
+          56,
+          84
+        ],
+        "summer": [
+          192,
+          424,
+          56,
+          84
+        ],
+        "autumn": [
+          248,
+          424,
+          56,
+          84
+        ],
+        "winter": [
+          304,
+          424,
+          56,
+          84
+        ]
+      }
+    },
+    {
+      "prop_id": "pine_6",
+      "src_rect": [
+        64,
+        392,
+        56,
+        84
+      ],
+      "dest_px": [
+        561,
+        16
+      ],
+      "label": "冷杉",
+      "sort_y": 93,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          64,
+          392,
+          56,
+          84
+        ],
+        "summer": [
+          192,
+          424,
+          56,
+          84
+        ],
+        "autumn": [
+          248,
+          424,
+          56,
+          84
+        ],
+        "winter": [
+          304,
+          424,
+          56,
+          84
+        ]
+      }
+    },
+    {
+      "prop_id": "pine_7",
+      "src_rect": [
+        64,
+        392,
+        56,
+        84
+      ],
+      "dest_px": [
+        8,
+        358
+      ],
+      "label": "冷杉",
+      "sort_y": 435,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          64,
+          392,
+          56,
+          84
+        ],
+        "summer": [
+          192,
+          424,
+          56,
+          84
+        ],
+        "autumn": [
+          248,
+          424,
+          56,
+          84
+        ],
+        "winter": [
+          304,
+          424,
+          56,
+          84
+        ]
+      }
+    },
+    {
+      "prop_id": "pine_8",
+      "src_rect": [
+        64,
+        392,
+        56,
+        84
+      ],
+      "dest_px": [
+        65,
+        374
+      ],
+      "label": "冷杉",
+      "sort_y": 451,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          64,
+          392,
+          56,
+          84
+        ],
+        "summer": [
+          192,
+          424,
+          56,
+          84
+        ],
+        "autumn": [
+          248,
+          424,
+          56,
+          84
+        ],
+        "winter": [
+          304,
+          424,
+          56,
+          84
+        ]
+      }
+    },
+    {
+      "prop_id": "pine_9",
+      "src_rect": [
+        64,
+        392,
+        56,
+        84
+      ],
+      "dest_px": [
+        451,
+        366
+      ],
+      "label": "冷杉",
+      "sort_y": 443,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          64,
+          392,
+          56,
+          84
+        ],
+        "summer": [
+          192,
+          424,
+          56,
+          84
+        ],
+        "autumn": [
+          248,
+          424,
+          56,
+          84
+        ],
+        "winter": [
+          304,
+          424,
+          56,
+          84
+        ]
+      }
+    },
+    {
+      "prop_id": "pine_10",
+      "src_rect": [
+        64,
+        392,
+        56,
+        84
+      ],
+      "dest_px": [
+        540,
+        348
+      ],
+      "label": "冷杉",
+      "sort_y": 425,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          64,
+          392,
+          56,
+          84
+        ],
+        "summer": [
+          192,
+          424,
+          56,
+          84
+        ],
+        "autumn": [
+          248,
+          424,
+          56,
+          84
+        ],
+        "winter": [
+          304,
+          424,
+          56,
+          84
+        ]
+      }
+    },
+    {
+      "prop_id": "pine_11",
+      "src_rect": [
+        64,
+        392,
+        56,
+        84
+      ],
+      "dest_px": [
+        582,
+        334
+      ],
+      "label": "冷杉",
+      "sort_y": 411,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          64,
+          392,
+          56,
+          84
+        ],
+        "summer": [
+          192,
+          424,
+          56,
+          84
+        ],
+        "autumn": [
+          248,
+          424,
+          56,
+          84
+        ],
+        "winter": [
+          304,
+          424,
+          56,
+          84
+        ]
+      }
+    },
+    {
+      "prop_id": "flowerbed_1",
+      "src_rect": [
+        480,
+        328,
+        32,
+        32
+      ],
+      "dest_px": [
+        4,
+        153
+      ],
+      "label": "季节草花",
+      "sort_y": 10,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          480,
+          328,
+          32,
+          32
+        ],
+        "summer": [
+          192,
+          384,
+          32,
+          32
+        ],
+        "autumn": [
+          472,
+          432,
+          32,
+          32
+        ],
+        "winter": [
+          472,
+          464,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "flowerbed_2",
+      "src_rect": [
+        480,
+        328,
+        32,
+        32
+      ],
+      "dest_px": [
+        57,
+        186
+      ],
+      "label": "季节草花",
+      "sort_y": 10,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          480,
+          328,
+          32,
+          32
+        ],
+        "summer": [
+          192,
+          384,
+          32,
+          32
+        ],
+        "autumn": [
+          472,
+          432,
+          32,
+          32
+        ],
+        "winter": [
+          472,
+          464,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "flowerbed_3",
+      "src_rect": [
+        480,
+        328,
+        32,
+        32
+      ],
+      "dest_px": [
+        80,
+        215
+      ],
+      "label": "季节草花",
+      "sort_y": 10,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          480,
+          328,
+          32,
+          32
+        ],
+        "summer": [
+          192,
+          384,
+          32,
+          32
+        ],
+        "autumn": [
+          472,
+          432,
+          32,
+          32
+        ],
+        "winter": [
+          472,
+          464,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "flowerbed_4",
+      "src_rect": [
+        480,
+        328,
+        32,
+        32
+      ],
+      "dest_px": [
+        119,
+        180
+      ],
+      "label": "季节草花",
+      "sort_y": 10,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          480,
+          328,
+          32,
+          32
+        ],
+        "summer": [
+          192,
+          384,
+          32,
+          32
+        ],
+        "autumn": [
+          472,
+          432,
+          32,
+          32
+        ],
+        "winter": [
+          472,
+          464,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "flowerbed_5",
+      "src_rect": [
+        480,
+        328,
+        32,
+        32
+      ],
+      "dest_px": [
+        180,
+        239
+      ],
+      "label": "季节草花",
+      "sort_y": 10,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          480,
+          328,
+          32,
+          32
+        ],
+        "summer": [
+          192,
+          384,
+          32,
+          32
+        ],
+        "autumn": [
+          472,
+          432,
+          32,
+          32
+        ],
+        "winter": [
+          472,
+          464,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "flowerbed_6",
+      "src_rect": [
+        480,
+        328,
+        32,
+        32
+      ],
+      "dest_px": [
+        167,
+        313
+      ],
+      "label": "季节草花",
+      "sort_y": 10,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          480,
+          328,
+          32,
+          32
+        ],
+        "summer": [
+          192,
+          384,
+          32,
+          32
+        ],
+        "autumn": [
+          472,
+          432,
+          32,
+          32
+        ],
+        "winter": [
+          472,
+          464,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "flowerbed_7",
+      "src_rect": [
+        480,
+        328,
+        32,
+        32
+      ],
+      "dest_px": [
+        202,
+        350
+      ],
+      "label": "季节草花",
+      "sort_y": 10,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          480,
+          328,
+          32,
+          32
+        ],
+        "summer": [
+          192,
+          384,
+          32,
+          32
+        ],
+        "autumn": [
+          472,
+          432,
+          32,
+          32
+        ],
+        "winter": [
+          472,
+          464,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "flowerbed_8",
+      "src_rect": [
+        480,
+        328,
+        32,
+        32
+      ],
+      "dest_px": [
+        270,
+        418
+      ],
+      "label": "季节草花",
+      "sort_y": 10,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          480,
+          328,
+          32,
+          32
+        ],
+        "summer": [
+          192,
+          384,
+          32,
+          32
+        ],
+        "autumn": [
+          472,
+          432,
+          32,
+          32
+        ],
+        "winter": [
+          472,
+          464,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "flowerbed_9",
+      "src_rect": [
+        480,
+        328,
+        32,
+        32
+      ],
+      "dest_px": [
+        414,
+        340
+      ],
+      "label": "季节草花",
+      "sort_y": 10,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          480,
+          328,
+          32,
+          32
+        ],
+        "summer": [
+          192,
+          384,
+          32,
+          32
+        ],
+        "autumn": [
+          472,
+          432,
+          32,
+          32
+        ],
+        "winter": [
+          472,
+          464,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "flowerbed_10",
+      "src_rect": [
+        480,
+        328,
+        32,
+        32
+      ],
+      "dest_px": [
+        476,
+        242
+      ],
+      "label": "季节草花",
+      "sort_y": 10,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          480,
+          328,
+          32,
+          32
+        ],
+        "summer": [
+          192,
+          384,
+          32,
+          32
+        ],
+        "autumn": [
+          472,
+          432,
+          32,
+          32
+        ],
+        "winter": [
+          472,
+          464,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "flowerbed_11",
+      "src_rect": [
+        480,
+        328,
+        32,
+        32
+      ],
+      "dest_px": [
+        538,
+        214
+      ],
+      "label": "季节草花",
+      "sort_y": 10,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          480,
+          328,
+          32,
+          32
+        ],
+        "summer": [
+          192,
+          384,
+          32,
+          32
+        ],
+        "autumn": [
+          472,
+          432,
+          32,
+          32
+        ],
+        "winter": [
+          472,
+          464,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "flowerbed_12",
+      "src_rect": [
+        480,
+        328,
+        32,
+        32
+      ],
+      "dest_px": [
+        564,
+        296
+      ],
+      "label": "季节草花",
+      "sort_y": 10,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          480,
+          328,
+          32,
+          32
+        ],
+        "summer": [
+          192,
+          384,
+          32,
+          32
+        ],
+        "autumn": [
+          472,
+          432,
+          32,
+          32
+        ],
+        "winter": [
+          472,
+          464,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "flowerbed_13",
+      "src_rect": [
+        480,
+        328,
+        32,
+        32
+      ],
+      "dest_px": [
+        535,
+        396
+      ],
+      "label": "季节草花",
+      "sort_y": 10,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          480,
+          328,
+          32,
+          32
+        ],
+        "summer": [
+          192,
+          384,
+          32,
+          32
+        ],
+        "autumn": [
+          472,
+          432,
+          32,
+          32
+        ],
+        "winter": [
+          472,
+          464,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "flowerbed_14",
+      "src_rect": [
+        480,
+        328,
+        32,
+        32
+      ],
+      "dest_px": [
+        87,
+        403
+      ],
+      "label": "季节草花",
+      "sort_y": 10,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          480,
+          328,
+          32,
+          32
+        ],
+        "summer": [
+          192,
+          384,
+          32,
+          32
+        ],
+        "autumn": [
+          472,
+          432,
+          32,
+          32
+        ],
+        "winter": [
+          472,
+          464,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "flowerbed_15",
+      "src_rect": [
+        480,
+        328,
+        32,
+        32
+      ],
+      "dest_px": [
+        161,
+        397
+      ],
+      "label": "季节草花",
+      "sort_y": 10,
+      "clickable": false,
+      "season_rects": {
+        "spring": [
+          480,
+          328,
+          32,
+          32
+        ],
+        "summer": [
+          192,
+          384,
+          32,
+          32
+        ],
+        "autumn": [
+          472,
+          432,
+          32,
+          32
+        ],
+        "winter": [
+          472,
+          464,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "sunbeam_overlay",
+      "src_rect": [
+        0,
+        0,
+        192,
+        144
+      ],
+      "dest_px": [
+        6,
+        31
+      ],
+      "label": "45° 林间斜射光",
+      "sort_y": 900,
+      "clickable": false,
+      "visible_phases": [
+        "morning",
+        "afternoon"
+      ]
+    },
+    {
+      "prop_id": "sunbeam_overlay_east",
+      "src_rect": [
+        0,
+        0,
+        192,
+        144
+      ],
+      "dest_px": [
+        443,
+        36
+      ],
+      "label": "45° 林间斜射光",
+      "sort_y": 900,
+      "clickable": false,
+      "visible_phases": [
+        "morning",
+        "afternoon"
+      ]
+    },
+    {
+      "prop_id": "farm_plot_01",
+      "src_rect": [
+        120,
+        496,
+        32,
+        32
+      ],
+      "dest_px": [
+        224,
+        192
+      ],
+      "label": "农地 1",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 1,
+      "season_rects": {
+        "spring": [
+          120,
+          496,
+          32,
+          32
+        ],
+        "summer": [
+          456,
+          496,
+          32,
+          32
+        ],
+        "autumn": [
+          32,
+          512,
+          32,
+          32
+        ],
+        "winter": [
+          184,
+          512,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "default_crop_1",
+      "src_rect": [
+        248,
+        512,
+        32,
+        32
+      ],
+      "dest_px": [
+        224,
+        192
+      ],
+      "label": "农耕园开局作物",
+      "sort_y": 2,
+      "clickable": false,
+      "farm_slot_id": 1,
+      "season_rects": {
+        "winter": [
+          0,
+          576,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_02",
+      "src_rect": [
+        120,
+        496,
+        32,
+        32
+      ],
+      "dest_px": [
+        256,
+        192
+      ],
+      "label": "农地 2",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 2,
+      "season_rects": {
+        "spring": [
+          120,
+          496,
+          32,
+          32
+        ],
+        "summer": [
+          456,
+          496,
+          32,
+          32
+        ],
+        "autumn": [
+          32,
+          512,
+          32,
+          32
+        ],
+        "winter": [
+          184,
+          512,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "default_crop_2",
+      "src_rect": [
+        248,
+        512,
+        32,
+        32
+      ],
+      "dest_px": [
+        256,
+        192
+      ],
+      "label": "农耕园开局作物",
+      "sort_y": 2,
+      "clickable": false,
+      "farm_slot_id": 2,
+      "season_rects": {
+        "winter": [
+          0,
+          576,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_03",
+      "src_rect": [
+        120,
+        496,
+        32,
+        32
+      ],
+      "dest_px": [
+        288,
+        192
+      ],
+      "label": "农地 3",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 3,
+      "season_rects": {
+        "spring": [
+          120,
+          496,
+          32,
+          32
+        ],
+        "summer": [
+          456,
+          496,
+          32,
+          32
+        ],
+        "autumn": [
+          32,
+          512,
+          32,
+          32
+        ],
+        "winter": [
+          184,
+          512,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "default_crop_3",
+      "src_rect": [
+        408,
+        512,
+        32,
+        32
+      ],
+      "dest_px": [
+        288,
+        192
+      ],
+      "label": "农耕园开局作物",
+      "sort_y": 2,
+      "clickable": false,
+      "farm_slot_id": 3,
+      "season_rects": {
+        "winter": [
+          32,
+          576,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_04",
+      "src_rect": [
+        120,
+        496,
+        32,
+        32
+      ],
+      "dest_px": [
+        320,
+        192
+      ],
+      "label": "农地 4",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 4,
+      "season_rects": {
+        "spring": [
+          120,
+          496,
+          32,
+          32
+        ],
+        "summer": [
+          456,
+          496,
+          32,
+          32
+        ],
+        "autumn": [
+          32,
+          512,
+          32,
+          32
+        ],
+        "winter": [
+          184,
+          512,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "default_crop_4",
+      "src_rect": [
+        408,
+        512,
+        32,
+        32
+      ],
+      "dest_px": [
+        320,
+        192
+      ],
+      "label": "农耕园开局作物",
+      "sort_y": 2,
+      "clickable": false,
+      "farm_slot_id": 4,
+      "season_rects": {
+        "winter": [
+          32,
+          576,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_05",
+      "src_rect": [
+        424,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        352,
+        192
+      ],
+      "label": "农地 5",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 5,
+      "season_rects": {
+        "spring": [
+          424,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          152,
+          496,
+          32,
+          32
+        ],
+        "autumn": [
+          0,
+          504,
+          32,
+          32
+        ],
+        "winter": [
+          64,
+          512,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_06",
+      "src_rect": [
+        424,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        384,
+        192
+      ],
+      "label": "农地 6",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 6,
+      "season_rects": {
+        "spring": [
+          424,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          152,
+          496,
+          32,
+          32
+        ],
+        "autumn": [
+          0,
+          504,
+          32,
+          32
+        ],
+        "winter": [
+          64,
+          512,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_07",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        224,
+        224
+      ],
+      "label": "农地 7",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 7,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_08",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        256,
+        224
+      ],
+      "label": "农地 8",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 8,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_09",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        288,
+        224
+      ],
+      "label": "农地 9",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 9,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_10",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        320,
+        224
+      ],
+      "label": "农地 10",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 10,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_11",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        352,
+        224
+      ],
+      "label": "农地 11",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 11,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_12",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        384,
+        224
+      ],
+      "label": "农地 12",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 12,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_13",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        224,
+        256
+      ],
+      "label": "农地 13",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 13,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_14",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        256,
+        256
+      ],
+      "label": "农地 14",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 14,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_15",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        288,
+        256
+      ],
+      "label": "农地 15",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 15,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_16",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        320,
+        256
+      ],
+      "label": "农地 16",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 16,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_17",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        352,
+        256
+      ],
+      "label": "农地 17",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 17,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_18",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        384,
+        256
+      ],
+      "label": "农地 18",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 18,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_19",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        224,
+        288
+      ],
+      "label": "农地 19",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 19,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_20",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        256,
+        288
+      ],
+      "label": "农地 20",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 20,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_21",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        288,
+        288
+      ],
+      "label": "农地 21",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 21,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_22",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        320,
+        288
+      ],
+      "label": "农地 22",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 22,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_23",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        352,
+        288
+      ],
+      "label": "农地 23",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 23,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "prop_id": "farm_plot_24",
+      "src_rect": [
+        56,
+        480,
+        32,
+        32
+      ],
+      "dest_px": [
+        384,
+        288
+      ],
+      "label": "农地 24",
+      "sort_y": 1,
+      "clickable": false,
+      "farm_slot_id": 24,
+      "season_rects": {
+        "spring": [
+          56,
+          480,
+          32,
+          32
+        ],
+        "summer": [
+          88,
+          480,
+          32,
+          32
+        ],
+        "autumn": [
+          360,
+          480,
+          32,
+          32
+        ],
+        "winter": [
+          392,
+          480,
+          32,
+          32
+        ]
+      }
+    }
+  ],
+  "slots": {},
+  "lights": [],
+  "npcs": {},
+  "cutouts": {},
+  "collision": [
+    [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  ],
+  "anchors": {
+    "east_gate": {
+      "tile": [
+        18,
+        8
+      ],
+      "facing": "right",
+      "label": "回前院的东侧木门",
+      "default_pose": "idle_right"
+    },
+    "door_mat": {
+      "tile": [
+        18,
+        8
+      ],
+      "facing": "down",
+      "label": "后院木门",
+      "default_pose": "idle_down"
+    },
+    "farm_well": {
+      "tile": [
+        4,
+        4
+      ],
+      "facing": "up",
+      "label": "石砌手摇水井",
+      "default_pose": "watering_plants"
+    },
+    "farm_patch_center": {
+      "tile": [
+        10,
+        8
+      ],
+      "facing": "down",
+      "label": "二十四格田垄",
+      "default_pose": "watering_plants"
+    },
+    "orchard_trees": {
+      "tile": [
+        4,
+        11
+      ],
+      "facing": "right",
+      "label": "四季果树",
+      "default_pose": "shaking_tree"
+    },
+    "beehives": {
+      "tile": [
+        15,
+        4
+      ],
+      "facing": "left",
+      "label": "三座木蜂箱",
+      "default_pose": "sitting_rest"
+    },
+    "center_rug": {
+      "tile": [
+        10,
+        8
+      ],
+      "facing": "down",
+      "label": "田埂中央",
+      "default_pose": "idle_down"
+    },
+    "tool_shed": {
+      "tile": [
+        9,
+        4
+      ],
+      "facing": "up",
+      "label": "农具木棚",
+      "default_pose": "idle_up"
+    },
+    "compost_bin": {
+      "tile": [
+        15,
+        11
+      ],
+      "facing": "down",
+      "label": "堆肥木箱",
+      "default_pose": "watering_plants"
+    }
+  },
+  "portals": [
+    {
+      "portal_id": "portal_backyard_to_courtyard",
+      "from_zone": "backyard_01",
+      "tile": [
+        19,
+        8
+      ],
+      "target_zone": "courtyard_01",
+      "target_tile": [
+        2,
+        8
+      ],
+      "label": "推开木栅门回前院小庭院",
+      "unlocked": true,
+      "hit_rect_px": [
+        592,
+        224,
+        48,
+        64
+      ]
+    }
+  ],
+  "season_layers": {
+    "spring": {
+      "floor": [
+        [
+          1,
+          31,
+          31,
+          31,
+          3,
+          26,
+          3,
+          31,
+          0,
+          1,
+          31,
+          0,
+          31,
+          0,
+          0,
+          0,
+          0,
+          3,
+          31,
+          31
+        ],
+        [
+          31,
+          1,
+          1,
+          0,
+          31,
+          0,
+          25,
+          3,
+          3,
+          0,
+          26,
+          0,
+          1,
+          1,
+          31,
+          31,
+          26,
+          2,
+          3,
+          3
+        ],
+        [
+          26,
+          3,
+          3,
+          26,
+          2,
+          31,
+          25,
+          1,
+          1,
+          0,
+          3,
+          31,
+          26,
+          25,
+          1,
+          3,
+          25,
+          0,
+          31,
+          3
+        ],
+        [
+          31,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          0,
+          3,
+          3
+        ],
+        [
+          8,
+          18,
+          18,
+          16,
+          4,
+          16,
+          6,
+          11,
+          12,
+          11,
+          11,
+          12,
+          12,
+          13,
+          16,
+          18,
+          4,
+          10,
+          31,
+          3
+        ],
+        [
+          25,
+          7,
+          7,
+          26,
+          18,
+          25,
+          14,
+          19,
+          15,
+          15,
+          19,
+          19,
+          15,
+          28,
+          3,
+          18,
+          0,
+          31,
+          2,
+          3
+        ],
+        [
+          25,
+          0,
+          26,
+          8,
+          5,
+          0,
+          18,
+          25,
+          7,
+          7,
+          7,
+          7,
+          26,
+          18,
+          3,
+          18,
+          10,
+          31,
+          3,
+          1
+        ],
+        [
+          0,
+          0,
+          3,
+          8,
+          18,
+          0,
+          5,
+          10,
+          25,
+          1,
+          3,
+          25,
+          8,
+          18,
+          1,
+          18,
+          3,
+          9,
+          9,
+          9
+        ],
+        [
+          26,
+          1,
+          3,
+          8,
+          4,
+          1,
+          18,
+          10,
+          26,
+          3,
+          31,
+          31,
+          8,
+          18,
+          24,
+          16,
+          4,
+          16,
+          18,
+          4
+        ],
+        [
+          25,
+          31,
+          31,
+          8,
+          18,
+          0,
+          4,
+          2,
+          9,
+          9,
+          9,
+          9,
+          25,
+          18,
+          3,
+          31,
+          2,
+          31,
+          7,
+          7
+        ],
+        [
+          31,
+          1,
+          3,
+          8,
+          4,
+          24,
+          16,
+          24,
+          4,
+          16,
+          16,
+          16,
+          5,
+          16,
+          17,
+          17,
+          4,
+          17,
+          10,
+          26
+        ],
+        [
+          31,
+          1,
+          0,
+          8,
+          18,
+          26,
+          0,
+          1,
+          0,
+          1,
+          25,
+          1,
+          0,
+          31,
+          7,
+          7,
+          7,
+          7,
+          25,
+          0
+        ],
+        [
+          2,
+          26,
+          0,
+          8,
+          5,
+          17,
+          17,
+          17,
+          4,
+          17,
+          17,
+          17,
+          4,
+          17,
+          10,
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          26,
+          3,
+          0,
+          0,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          31,
+          2,
+          26,
+          25,
+          1,
+          3
+        ],
+        [
+          3,
+          3,
+          3,
+          3,
+          26,
+          3,
+          1,
+          25,
+          3,
+          3,
+          25,
+          3,
+          26,
+          3,
+          0,
+          25,
+          0,
+          3,
+          1,
+          2
+        ]
+      ],
+      "walls": [
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          22,
+          22,
+          22,
+          22,
+          22,
+          22,
+          22,
+          22,
+          20,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          23,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          23,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          23,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          27,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          21,
+          21,
+          -1,
+          21,
+          21,
+          -1,
+          21,
+          21,
+          -1,
+          21,
+          21,
+          -1,
+          21,
+          21,
+          -1,
+          21,
+          21,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      ]
+    },
+    "summer": {
+      "floor": [
+        [
+          33,
+          63,
+          63,
+          63,
+          35,
+          58,
+          35,
+          63,
+          32,
+          33,
+          63,
+          32,
+          63,
+          32,
+          32,
+          32,
+          32,
+          35,
+          63,
+          63
+        ],
+        [
+          63,
+          33,
+          33,
+          32,
+          63,
+          32,
+          57,
+          35,
+          35,
+          32,
+          58,
+          32,
+          33,
+          33,
+          63,
+          63,
+          58,
+          34,
+          35,
+          35
+        ],
+        [
+          58,
+          35,
+          35,
+          58,
+          34,
+          63,
+          57,
+          33,
+          33,
+          32,
+          35,
+          63,
+          58,
+          57,
+          33,
+          35,
+          57,
+          32,
+          63,
+          35
+        ],
+        [
+          63,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          32,
+          35,
+          35
+        ],
+        [
+          40,
+          50,
+          50,
+          48,
+          36,
+          48,
+          38,
+          43,
+          44,
+          43,
+          43,
+          44,
+          44,
+          45,
+          48,
+          50,
+          36,
+          42,
+          63,
+          35
+        ],
+        [
+          57,
+          39,
+          39,
+          58,
+          50,
+          57,
+          46,
+          51,
+          47,
+          47,
+          51,
+          51,
+          47,
+          60,
+          35,
+          50,
+          32,
+          63,
+          34,
+          35
+        ],
+        [
+          57,
+          32,
+          58,
+          40,
+          37,
+          32,
+          50,
+          57,
+          39,
+          39,
+          39,
+          39,
+          58,
+          50,
+          35,
+          50,
+          42,
+          63,
+          35,
+          33
+        ],
+        [
+          32,
+          32,
+          35,
+          40,
+          50,
+          32,
+          37,
+          42,
+          57,
+          33,
+          35,
+          57,
+          40,
+          50,
+          33,
+          50,
+          35,
+          41,
+          41,
+          41
+        ],
+        [
+          58,
+          33,
+          35,
+          40,
+          36,
+          33,
+          50,
+          42,
+          58,
+          35,
+          63,
+          63,
+          40,
+          50,
+          56,
+          48,
+          36,
+          48,
+          50,
+          36
+        ],
+        [
+          57,
+          63,
+          63,
+          40,
+          50,
+          32,
+          36,
+          34,
+          41,
+          41,
+          41,
+          41,
+          57,
+          50,
+          35,
+          63,
+          34,
+          63,
+          39,
+          39
+        ],
+        [
+          63,
+          33,
+          35,
+          40,
+          36,
+          56,
+          48,
+          56,
+          36,
+          48,
+          48,
+          48,
+          37,
+          48,
+          49,
+          49,
+          36,
+          49,
+          42,
+          58
+        ],
+        [
+          63,
+          33,
+          32,
+          40,
+          50,
+          58,
+          32,
+          33,
+          32,
+          33,
+          57,
+          33,
+          32,
+          63,
+          39,
+          39,
+          39,
+          39,
+          57,
+          32
+        ],
+        [
+          34,
+          58,
+          32,
+          40,
+          37,
+          49,
+          49,
+          49,
+          36,
+          49,
+          49,
+          49,
+          36,
+          49,
+          42,
+          32,
+          33,
+          32,
+          33,
+          33
+        ],
+        [
+          58,
+          35,
+          32,
+          32,
+          39,
+          39,
+          39,
+          39,
+          39,
+          39,
+          39,
+          39,
+          39,
+          39,
+          63,
+          34,
+          58,
+          57,
+          33,
+          35
+        ],
+        [
+          35,
+          35,
+          35,
+          35,
+          58,
+          35,
+          33,
+          57,
+          35,
+          35,
+          57,
+          35,
+          58,
+          35,
+          32,
+          57,
+          32,
+          35,
+          33,
+          34
+        ]
+      ],
+      "walls": [
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          54,
+          54,
+          54,
+          54,
+          54,
+          54,
+          54,
+          54,
+          52,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          55,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          55,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          55,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          59,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          53,
+          53,
+          -1,
+          53,
+          53,
+          -1,
+          53,
+          53,
+          -1,
+          53,
+          53,
+          -1,
+          53,
+          53,
+          -1,
+          53,
+          53,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      ]
+    },
+    "autumn": {
+      "floor": [
+        [
+          65,
+          95,
+          95,
+          95,
+          67,
+          90,
+          67,
+          95,
+          64,
+          65,
+          95,
+          64,
+          95,
+          64,
+          64,
+          64,
+          64,
+          67,
+          95,
+          95
+        ],
+        [
+          95,
+          65,
+          65,
+          64,
+          95,
+          64,
+          89,
+          67,
+          67,
+          64,
+          90,
+          64,
+          65,
+          65,
+          95,
+          95,
+          90,
+          66,
+          67,
+          67
+        ],
+        [
+          90,
+          67,
+          67,
+          90,
+          66,
+          95,
+          89,
+          65,
+          65,
+          64,
+          67,
+          95,
+          90,
+          89,
+          65,
+          67,
+          89,
+          64,
+          95,
+          67
+        ],
+        [
+          95,
+          73,
+          73,
+          73,
+          73,
+          73,
+          73,
+          73,
+          73,
+          73,
+          73,
+          73,
+          73,
+          73,
+          73,
+          73,
+          73,
+          64,
+          67,
+          67
+        ],
+        [
+          72,
+          82,
+          82,
+          80,
+          68,
+          80,
+          70,
+          75,
+          76,
+          75,
+          75,
+          76,
+          76,
+          77,
+          80,
+          82,
+          68,
+          74,
+          95,
+          67
+        ],
+        [
+          89,
+          71,
+          71,
+          90,
+          82,
+          89,
+          78,
+          83,
+          79,
+          79,
+          83,
+          83,
+          79,
+          92,
+          67,
+          82,
+          64,
+          95,
+          66,
+          67
+        ],
+        [
+          89,
+          64,
+          90,
+          72,
+          69,
+          64,
+          82,
+          89,
+          71,
+          71,
+          71,
+          71,
+          90,
+          82,
+          67,
+          82,
+          74,
+          95,
+          67,
+          65
+        ],
+        [
+          64,
+          64,
+          67,
+          72,
+          82,
+          64,
+          69,
+          74,
+          89,
+          65,
+          67,
+          89,
+          72,
+          82,
+          65,
+          82,
+          67,
+          73,
+          73,
+          73
+        ],
+        [
+          90,
+          65,
+          67,
+          72,
+          68,
+          65,
+          82,
+          74,
+          90,
+          67,
+          95,
+          95,
+          72,
+          82,
+          88,
+          80,
+          68,
+          80,
+          82,
+          68
+        ],
+        [
+          89,
+          95,
+          95,
+          72,
+          82,
+          64,
+          68,
+          66,
+          73,
+          73,
+          73,
+          73,
+          89,
+          82,
+          67,
+          95,
+          66,
+          95,
+          71,
+          71
+        ],
+        [
+          95,
+          65,
+          67,
+          72,
+          68,
+          88,
+          80,
+          88,
+          68,
+          80,
+          80,
+          80,
+          69,
+          80,
+          81,
+          81,
+          68,
+          81,
+          74,
+          90
+        ],
+        [
+          95,
+          65,
+          64,
+          72,
+          82,
+          90,
+          64,
+          65,
+          64,
+          65,
+          89,
+          65,
+          64,
+          95,
+          71,
+          71,
+          71,
+          71,
+          89,
+          64
+        ],
+        [
+          66,
+          90,
+          64,
+          72,
+          69,
+          81,
+          81,
+          81,
+          68,
+          81,
+          81,
+          81,
+          68,
+          81,
+          74,
+          64,
+          65,
+          64,
+          65,
+          65
+        ],
+        [
+          90,
+          67,
+          64,
+          64,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          95,
+          66,
+          90,
+          89,
+          65,
+          67
+        ],
+        [
+          67,
+          67,
+          67,
+          67,
+          90,
+          67,
+          65,
+          89,
+          67,
+          67,
+          89,
+          67,
+          90,
+          67,
+          64,
+          89,
+          64,
+          67,
+          65,
+          66
+        ]
+      ],
+      "walls": [
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          85,
+          85,
+          85,
+          85,
+          85,
+          85,
+          85,
+          85,
+          85,
+          85,
+          85,
+          85,
+          85,
+          85,
+          85,
+          85,
+          85,
+          85,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          84,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          87,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          87,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          87,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          91,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          85,
+          85,
+          -1,
+          85,
+          85,
+          -1,
+          85,
+          85,
+          -1,
+          85,
+          85,
+          -1,
+          85,
+          85,
+          -1,
+          85,
+          85,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      ]
+    },
+    "winter": {
+      "floor": [
+        [
+          97,
+          127,
+          127,
+          127,
+          99,
+          122,
+          99,
+          127,
+          96,
+          97,
+          127,
+          96,
+          127,
+          96,
+          96,
+          96,
+          96,
+          99,
+          127,
+          127
+        ],
+        [
+          127,
+          97,
+          97,
+          96,
+          127,
+          96,
+          121,
+          99,
+          99,
+          96,
+          122,
+          96,
+          97,
+          97,
+          127,
+          127,
+          122,
+          98,
+          99,
+          99
+        ],
+        [
+          122,
+          99,
+          99,
+          122,
+          98,
+          127,
+          121,
+          97,
+          97,
+          96,
+          99,
+          127,
+          122,
+          121,
+          97,
+          99,
+          121,
+          96,
+          127,
+          99
+        ],
+        [
+          127,
+          105,
+          105,
+          105,
+          105,
+          105,
+          105,
+          105,
+          105,
+          105,
+          105,
+          105,
+          105,
+          105,
+          105,
+          105,
+          105,
+          96,
+          99,
+          99
+        ],
+        [
+          104,
+          114,
+          114,
+          112,
+          100,
+          112,
+          102,
+          107,
+          108,
+          107,
+          107,
+          108,
+          108,
+          109,
+          112,
+          114,
+          100,
+          106,
+          127,
+          99
+        ],
+        [
+          121,
+          103,
+          103,
+          122,
+          114,
+          121,
+          110,
+          115,
+          111,
+          111,
+          115,
+          115,
+          111,
+          124,
+          99,
+          114,
+          96,
+          127,
+          98,
+          99
+        ],
+        [
+          121,
+          96,
+          122,
+          104,
+          101,
+          96,
+          114,
+          121,
+          103,
+          103,
+          103,
+          103,
+          122,
+          114,
+          99,
+          114,
+          106,
+          127,
+          99,
+          97
+        ],
+        [
+          96,
+          96,
+          99,
+          104,
+          114,
+          96,
+          101,
+          106,
+          121,
+          97,
+          99,
+          121,
+          104,
+          114,
+          97,
+          114,
+          99,
+          105,
+          105,
+          105
+        ],
+        [
+          122,
+          97,
+          99,
+          104,
+          100,
+          97,
+          114,
+          106,
+          122,
+          99,
+          127,
+          127,
+          104,
+          114,
+          120,
+          112,
+          100,
+          112,
+          114,
+          100
+        ],
+        [
+          121,
+          127,
+          127,
+          104,
+          114,
+          96,
+          100,
+          98,
+          105,
+          105,
+          105,
+          105,
+          121,
+          114,
+          99,
+          127,
+          98,
+          127,
+          103,
+          103
+        ],
+        [
+          127,
+          97,
+          99,
+          104,
+          100,
+          120,
+          112,
+          120,
+          100,
+          112,
+          112,
+          112,
+          101,
+          112,
+          113,
+          113,
+          100,
+          113,
+          106,
+          122
+        ],
+        [
+          127,
+          97,
+          96,
+          104,
+          114,
+          122,
+          96,
+          97,
+          96,
+          97,
+          121,
+          97,
+          96,
+          127,
+          103,
+          103,
+          103,
+          103,
+          121,
+          96
+        ],
+        [
+          98,
+          122,
+          96,
+          104,
+          101,
+          113,
+          113,
+          113,
+          100,
+          113,
+          113,
+          113,
+          100,
+          113,
+          106,
+          96,
+          97,
+          96,
+          97,
+          97
+        ],
+        [
+          122,
+          99,
+          96,
+          96,
+          103,
+          103,
+          103,
+          103,
+          103,
+          103,
+          103,
+          103,
+          103,
+          103,
+          127,
+          98,
+          122,
+          121,
+          97,
+          99
+        ],
+        [
+          99,
+          99,
+          99,
+          99,
+          122,
+          99,
+          97,
+          121,
+          99,
+          99,
+          121,
+          99,
+          122,
+          99,
+          96,
+          121,
+          96,
+          99,
+          97,
+          98
+        ]
+      ],
+      "walls": [
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          118,
+          118,
+          118,
+          118,
+          118,
+          118,
+          118,
+          118,
+          116,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          119,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          119,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          119,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          123,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          117,
+          117,
+          -1,
+          117,
+          117,
+          -1,
+          117,
+          117,
+          -1,
+          117,
+          117,
+          -1,
+          117,
+          117,
+          -1,
+          117,
+          117,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      ]
+    }
+  },
+  "farm_plots": [
+    {
+      "slot_id": 1,
+      "tile": [
+        7,
+        6
+      ],
+      "dest_px": [
+        224,
+        192,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 2,
+      "tile": [
+        8,
+        6
+      ],
+      "dest_px": [
+        256,
+        192,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 3,
+      "tile": [
+        9,
+        6
+      ],
+      "dest_px": [
+        288,
+        192,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 4,
+      "tile": [
+        10,
+        6
+      ],
+      "dest_px": [
+        320,
+        192,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 5,
+      "tile": [
+        11,
+        6
+      ],
+      "dest_px": [
+        352,
+        192,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 6,
+      "tile": [
+        12,
+        6
+      ],
+      "dest_px": [
+        384,
+        192,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 7,
+      "tile": [
+        7,
+        7
+      ],
+      "dest_px": [
+        224,
+        224,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 8,
+      "tile": [
+        8,
+        7
+      ],
+      "dest_px": [
+        256,
+        224,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 9,
+      "tile": [
+        9,
+        7
+      ],
+      "dest_px": [
+        288,
+        224,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 10,
+      "tile": [
+        10,
+        7
+      ],
+      "dest_px": [
+        320,
+        224,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 11,
+      "tile": [
+        11,
+        7
+      ],
+      "dest_px": [
+        352,
+        224,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 12,
+      "tile": [
+        12,
+        7
+      ],
+      "dest_px": [
+        384,
+        224,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 13,
+      "tile": [
+        7,
+        8
+      ],
+      "dest_px": [
+        224,
+        256,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 14,
+      "tile": [
+        8,
+        8
+      ],
+      "dest_px": [
+        256,
+        256,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 15,
+      "tile": [
+        9,
+        8
+      ],
+      "dest_px": [
+        288,
+        256,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 16,
+      "tile": [
+        10,
+        8
+      ],
+      "dest_px": [
+        320,
+        256,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 17,
+      "tile": [
+        11,
+        8
+      ],
+      "dest_px": [
+        352,
+        256,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 18,
+      "tile": [
+        12,
+        8
+      ],
+      "dest_px": [
+        384,
+        256,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 19,
+      "tile": [
+        7,
+        9
+      ],
+      "dest_px": [
+        224,
+        288,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 20,
+      "tile": [
+        8,
+        9
+      ],
+      "dest_px": [
+        256,
+        288,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 21,
+      "tile": [
+        9,
+        9
+      ],
+      "dest_px": [
+        288,
+        288,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 22,
+      "tile": [
+        10,
+        9
+      ],
+      "dest_px": [
+        320,
+        288,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 23,
+      "tile": [
+        11,
+        9
+      ],
+      "dest_px": [
+        352,
+        288,
+        32,
+        32
+      ]
+    },
+    {
+      "slot_id": 24,
+      "tile": [
+        12,
+        9
+      ],
+      "dest_px": [
+        384,
+        288,
+        32,
+        32
+      ]
+    }
+  ]
+}

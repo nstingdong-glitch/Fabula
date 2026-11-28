@@ -1,0 +1,1 @@
+'use strict';(()=>{const footer=document.querySelector('.ah-footbar');if(footer){const b=document.createElement('button');b.type='button';b.className='ah-btn';b.id='ui-help-repair';b.textContent='帮助与修复';b.onclick=()=>window.TulpaAdminHome.navigate('components');footer.append(b);}})();

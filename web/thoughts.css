@@ -1,0 +1,363 @@
+.ah-shell[data-page="thoughts"] .ah-main {
+  display: none;
+}
+
+.ah-shell[data-page="thoughts"] #ah-maintenance-host {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 18px 28px;
+}
+
+.th-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--text, #282019);
+}
+
+.th-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.th-head h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.th-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted, #756558);
+  line-height: 1.55;
+}
+
+.th-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.th-btn-danger {
+  border-color: rgba(188, 63, 47, 0.4) !important;
+  color: #a63426 !important;
+}
+
+.th-btn-danger:hover {
+  background: rgba(188, 63, 47, 0.08) !important;
+}
+
+.th-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.th-stat-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #e2d5c7);
+  background: var(--panel, #fffdf9);
+  font-size: 12px;
+  color: var(--muted, #6f6054);
+}
+
+.th-stat-pill strong {
+  color: var(--text, #282019);
+  margin-left: 4px;
+}
+
+.th-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line, #e2d5c7);
+  background: var(--panel, #fffdf9);
+}
+
+.th-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted, #6f6054);
+  min-width: 135px;
+}
+
+.th-filters .th-search-label {
+  flex: 1;
+  min-width: 210px;
+}
+
+.th-filters input,
+.th-filters select {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line, #d6c5b5);
+  background: #fff;
+  color: inherit;
+  font-size: 13px;
+}
+
+.th-status {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted, #6f6054);
+}
+
+.th-split {
+  display: grid;
+  grid-template-columns: minmax(300px, 39%) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.th-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-height: calc(100vh - 290px);
+  min-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.th-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line, #e2d5c7);
+  background: var(--panel, #fffdf9);
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.th-item:hover {
+  border-color: rgba(66, 125, 179, 0.55);
+}
+
+.th-item[aria-current="true"] {
+  border-color: #397fc7;
+  box-shadow: 0 0 0 2px rgba(57, 127, 199, 0.15);
+  background: rgba(57, 127, 199, 0.05);
+}
+
+.th-item-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  color: var(--muted, #6f6054);
+}
+
+.th-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.th-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.4;
+  border: 1px solid var(--line, #ded2c5);
+  background: rgba(127, 127, 127, 0.07);
+}
+
+.th-badge-ok {
+  color: #1f6b43;
+  background: rgba(46, 152, 92, 0.11);
+  border-color: rgba(46, 152, 92, 0.28);
+}
+
+.th-badge-action {
+  color: #1f5394;
+  background: rgba(57, 127, 199, 0.12);
+  border-color: rgba(57, 127, 199, 0.3);
+}
+
+.th-badge-warn {
+  color: #8f5314;
+  background: rgba(214, 134, 34, 0.12);
+  border-color: rgba(214, 134, 34, 0.34);
+}
+
+.th-badge-err {
+  color: #a63426;
+  background: rgba(188, 63, 47, 0.11);
+  border-color: rgba(188, 63, 47, 0.32);
+}
+
+.th-item-input {
+  margin: 0 0 5px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.th-item-why {
+  margin: 0 0 7px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted, #5c4e43);
+  overflow-wrap: anywhere;
+}
+
+.th-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 11px;
+}
+
+.th-detail {
+  border-radius: 13px;
+  border: 1px solid var(--line, #e2d5c7);
+  background: var(--panel, #fffdf9);
+  padding: 15px 17px;
+  min-height: 360px;
+  overflow-wrap: anywhere;
+}
+
+.th-summary-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(57, 127, 199, 0.28);
+  background: rgba(57, 127, 199, 0.06);
+  margin-bottom: 14px;
+}
+
+.th-summary-box h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.th-kv {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 6px 10px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.th-kv dt {
+  color: var(--muted, #6f6054);
+  font-weight: 600;
+}
+
+.th-kv dd {
+  margin: 0;
+}
+
+.th-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+}
+
+.th-step {
+  border-radius: 11px;
+  border: 1px solid var(--line, #e2d5c7);
+  padding: 11px 13px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.th-step-tool {
+  border-left: 3px solid #397fc7;
+}
+
+.th-step-tool-err {
+  border-left: 3px solid #bc3f2f;
+}
+
+.th-step-decision {
+  border-left: 3px solid #c58229;
+}
+
+.th-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.th-step-title {
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.th-step-meta {
+  font-size: 11.5px;
+  color: var(--muted, #6f6054);
+}
+
+.th-cot-box details,
+.th-json-box details {
+  margin-top: 6px;
+}
+
+.th-cot-box summary,
+.th-json-box summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text, #282019);
+}
+
+.th-pre {
+  margin: 7px 0 0;
+  padding: 10px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line, #e2d5c7);
+  background: rgba(127, 127, 127, 0.05);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+  line-height: 1.65;
+  max-height: 360px;
+  overflow-y: auto;
+  font-family: inherit;
+}
+
+.th-code-pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+}
+
+.th-note-text {
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+@media (max-width: 960px) {
+  .th-split {
+    grid-template-columns: 1fr;
+  }
+  .th-feed {
+    max-height: 340px;
+  }
+}

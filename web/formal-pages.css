@@ -1,0 +1,86 @@
+/* Formal maintenance editors retain their original controls and save logic. */
+.ah-shell[data-detail]:not([data-detail=""]) .ah-main{flex:0 0 auto;padding-bottom:0}
+.ah-shell[data-detail]:not([data-detail=""]) #ah-maintenance-host{flex:1;min-height:0;overflow:auto}
+.fp-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.fp-tabs button{font-size:12px;padding:7px 10px}
+.fp-tabs [aria-current=page]{background:#fbe3d1;color:#994522}
+#ah-maintenance-host .fp-editor{position:static!important;inset:auto!important;transform:none!important;margin:0!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;border:0!important;border-radius:14px;padding:0!important;background:#fffdf9;color:#402c24;box-shadow:none!important;box-sizing:border-box}
+#ah-maintenance-host .fp-editor[open]{display:block!important}
+#ah-maintenance-host .fp-editor:not([open]),#ah-maintenance-host [hidden]{display:none!important}
+#ah-maintenance-host .fp-editor .dialog-head,#ah-maintenance-host .fp-editor .artifact-heading,#ah-maintenance-host .fp-editor .tulpa-head{position:static;padding:16px 18px;background:#fffaf3;flex-wrap:wrap;gap:10px}
+#ah-maintenance-host .fp-editor .mcp-body,#ah-maintenance-host .fp-editor .desktop-config-body,#ah-maintenance-host .fp-editor .pf-body,#ah-maintenance-host .fp-editor .pm-body,#ah-maintenance-host .fp-editor .pe-body,#ah-maintenance-host .fp-editor .cs-body{height:auto;max-height:none;overflow:visible;padding:18px}
+#ah-maintenance-host .fp-editor .tulpa-shell{height:auto;overflow:visible}
+#ah-maintenance-host .fp-editor .tulpa-layout,#ah-maintenance-host .fp-editor .chat-browser-layout{min-height:480px;max-height:none}
+#ah-maintenance-host .fp-editor .chat-timeline{min-height:260px;max-height:65vh;overflow:auto}
+#ah-maintenance-host .fp-editor .chat-directory{max-height:70vh;overflow:auto}
+#ah-maintenance-host .fp-editor .artifact-list{max-height:350px;overflow:auto}
+#ah-maintenance-host .fp-editor .artifact-detail{max-height:none;overflow:visible}
+#ah-maintenance-host .fp-editor input,#ah-maintenance-host .fp-editor select,#ah-maintenance-host .fp-editor textarea{box-sizing:border-box;max-width:100%;min-width:0}
+#ah-maintenance-host .fp-editor textarea{min-height:100px}
+#ah-maintenance-host .fp-editor input:not([type=checkbox]):not([type=radio]),#ah-maintenance-host .fp-editor select{min-height:34px}
+#ah-maintenance-host .fp-editor .primary-button{background:#bd552f;color:white}
+.fp-custom{padding:18px;background:#fffdf9;border:1px solid #e9dfd4;border-radius:15px}
+.fp-note{color:#897567;font-size:13px;line-height:1.7}
+.fp-custom h2{margin-top:0}
+.fp-compact{padding:10px 16px}
+.fp-compact h2{font-size:16px;margin:0}
+.fp-compact p{margin:6px 0}
+.fp-compact #workspace-list{display:flex;gap:8px;flex-wrap:wrap;max-height:100px;overflow:auto}
+.ah-shell[data-detail=workspace] #ah-maintenance-host,.ah-shell[data-detail=watch-thread] #ah-maintenance-host{flex:0 0 auto;max-height:26vh}
+.ah-shell[data-detail=workspace] #ah-chat-host,.ah-shell[data-detail=watch-thread] #ah-chat-host{flex:1;min-height:0}
+.ah-shell[data-detail=workspace] .workspace,.ah-shell[data-detail=watch-thread] .workspace{height:100%}
+#desktop-config[data-section=model] #desktop-onebot-section,#desktop-config[data-section=model] .fp-desktop-preferences{display:none}
+#desktop-config[data-section=onebot] #desktop-model-section,#desktop-config[data-section=onebot] .fp-desktop-preferences{display:none}
+#desktop-config[data-section=preferences] #desktop-onebot-section,#desktop-config[data-section=preferences] #desktop-model-section,#desktop-config[data-section=preferences] .desktop-settings-nav{display:none}
+#desktop-config .desktop-settings-nav{display:flex;flex-wrap:wrap;gap:8px}
+#desktop-config .config-foot{flex-wrap:wrap}
+.fp-connect-stages{padding:12px;background:#faf3e9;border-radius:10px;white-space:pre-wrap;font-size:13px;line-height:1.7}
+#mcp-token,#mcp-config{font-family:ui-monospace,monospace}
+.trial-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#desktop-trial-panel{margin-top:24px;border-top:1px solid #e9dfd4;padding-top:8px}
+#desktop-trial-panel p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+#trial-reply{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#faf3e9;border-radius:10px;max-height:240px;overflow:auto;font-family:inherit}
+#trial-confirm{width:min(560px,calc(100vw - 36px));max-height:calc(100vh - 40px);overflow:auto}
+#mcp-secret [data-sensitive][hidden]{display:none}
+#ah-maintenance-host #console-dialog{--cs-primary:#bd552f;--cs-primary-soft:#fbe3d1;--cs-line:#e9dfd4;--cs-text:#402c24}
+#ah-maintenance-host #console-dialog .cs-tabs{display:none}
+#fp-persona-form,#fp-persona-form *{box-sizing:border-box;min-width:0}
+.pf-form-toolbar,.pf-form-actions,.pf-tab-row,.pf-chip-group,.pf-custom-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pf-persona-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0;padding:10px 12px;border:1px solid #e9dfd4;border-radius:11px;background:#faf3e9}
+.pf-persona-bar select,.pf-workshop input[type=text],.pf-workshop select,.pf-workshop textarea{max-width:100%;width:100%;padding:7px 10px;border:1px solid #d7c7b7;border-radius:8px;background:#fff;color:#402c24;font:inherit}
+.pf-persona-bar select{width:auto;min-width:180px;flex:1 1 220px}
+.pf-tab-row{margin:12px 0 8px}
+.pf-tab-row .ah-btn[aria-selected=true]{background:#bd552f;color:#fff;border-color:#bd552f}
+.pf-mode-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #eadfd4;border-radius:10px;background:#faf4ec}
+.pf-mode-bar .ah-btn[aria-pressed=true]{background:#402c24;color:#fff;border-color:#402c24}
+.pf-badge.picked{background:#e6f4ea;color:#1e6e3d;border-color:#b7dfc4}
+.pf-dist-wrap{margin:10px 0}
+.pf-dist-bar{display:flex;height:10px;width:100%;border-radius:999px;overflow:hidden;background:#efe6dc;margin-bottom:6px}
+.pf-dist-seg{height:100%;transition:width .15s ease}
+.pf-badges{display:flex;flex-wrap:wrap;gap:6px}
+.pf-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;background:#f4eadf;color:#6c4f3d;border:1px solid #e3d3c2}
+.pf-badge.custom{background:#e9f1fb;color:#2b598a;border-color:#c6daf2}
+.pf-badge.disabled{background:#f3ecea;color:#937a72}
+.pf-badge.admin-only{background:#fde9ee;color:#9c3551;border-color:#f2c6d1}
+.pf-form-list{display:grid;gap:10px;margin:12px 0}
+.pf-form-card{padding:11px 13px;border:1px solid #e6d9cc;border-radius:12px;background:#fff;display:grid;gap:8px}
+.pf-form-card.active{border-color:#cfa286;background:#fffbf6}
+.pf-form-card.locked{border-color:#bd552f;box-shadow:0 0 0 1px rgba(189,85,47,.25)}
+.pf-form-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.pf-form-title{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pf-form-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pf-form-controls input[type=range]{flex:1 1 130px;min-width:90px;accent-color:#bd552f}
+.pf-form-controls input[type=number]{width:74px;padding:4px 6px;border:1px solid #d7c7b7;border-radius:7px;font:inherit}
+.pf-pct-label{min-width:56px;font-weight:600;font-size:13px;color:#8c4223;text-align:right}
+.pf-prompt-preview summary{cursor:pointer;font-size:12px;color:#897567}
+.pf-prompt-preview p{margin:6px 0 0;padding:8px 10px;border-radius:8px;background:#faf5ee;font-size:12.5px;line-height:1.6;color:#553f34;white-space:pre-wrap}
+.pf-workshop{margin-top:18px;padding:12px 14px;border:1px solid #e6d9cc;border-radius:12px;background:#fffaf4}
+.pf-workshop>summary{cursor:pointer;font-weight:700;color:#402c24}
+.pf-combo-box{margin:10px 0;padding:10px 12px;border:1px dashed #dccab8;border-radius:10px;background:#fff}
+.pf-combo-group{margin:8px 0}
+.pf-combo-group-title{font-size:12px;font-weight:600;color:#6c4f3d;margin-bottom:5px}
+.pf-chip{border:1px solid #d8c6b5;background:#fff;color:#5b4236;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.pf-chip[aria-pressed=true]{background:#bd552f;color:#fff;border-color:#bd552f}
+.pf-field{display:grid;gap:4px;margin:8px 0;font-size:13px;color:#4f392e}
+.pf-custom-item{padding:10px 12px;border:1px solid #e6d9cc;border-radius:10px;background:#fff;margin:8px 0;display:grid;gap:6px}
+@media(max-width:1100px){.fp-tabs{gap:5px}.fp-tabs button{font-size:11px}#ah-maintenance-host .fp-editor .tulpa-layout,#ah-maintenance-host .fp-editor .chat-browser-layout{grid-template-columns:minmax(130px,.7fr) minmax(0,1.5fr)}#ah-maintenance-host .fp-editor .pf-layout{grid-template-columns:minmax(0,1fr)}#ah-maintenance-host .fp-editor .mcp-form-grid{grid-template-columns:minmax(0,1fr)}}

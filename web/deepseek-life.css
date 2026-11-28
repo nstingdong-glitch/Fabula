@@ -1,0 +1,218 @@
+/* Fabula · DeepSeek 生活主题：海军蓝、奶油纸张、木桌与蓝白饰物。
+   仅表现层；三层场景共用 character-stage.js 的坐标与等比缩放。 */
+html[data-theme-id="deepseek-life"] {
+  --theme-bg:#f4eddf;--theme-sidebar:#173b60;--theme-panel:rgba(255,253,246,.94);
+  --theme-input:rgba(255,255,255,.94);--theme-text:#203b59;--theme-muted:#647b91;
+  --theme-border:rgba(104,143,181,.34);--theme-hover:#e8f2fc;--theme-accent:#397fc7;
+  --theme-user:#dfedfb;--theme-surface:#edf4fa;--theme-ink:#183653;--theme-accent-hover:#2866a5;
+  --theme-console-bg:#e8e3d8;--theme-console-text:#203b59;--theme-console-muted:#647b91;
+  --theme-console-panel:rgba(255,253,246,.94);--theme-console-glass:rgba(239,247,253,.88);
+  --theme-console-border:rgba(104,143,181,.34);--theme-radius:11px;--theme-card-radius:18px;
+  --theme-shadow:0 12px 30px rgba(39,57,75,.13);color-scheme:light;
+}
+html[data-theme-id="deepseek-life"] body{color:var(--theme-text);background:#e8e3d8}
+html[data-theme-id="deepseek-life"] .ah-shell{
+  --bg:#f4eddf;--sidebar:#173b60;--panel:rgba(255,253,246,.94);--input:rgba(255,255,255,.94);
+  --text:#203b59;--muted:#647b91;--line:rgba(104,143,181,.34);--hover:#e8f2fc;--accent:#397fc7;
+  background:linear-gradient(rgba(247,242,229,.18),rgba(230,239,246,.3)),url('/ui/deepseek_background.png') center/cover no-repeat,#e8e3d8;
+  color:var(--text);
+}
+html[data-theme-id="deepseek-life"] .ah-shell :is(button,input,select,textarea){font-family:var(--theme-font)}
+html[data-theme-id="deepseek-life"] .ah-shell :is(button,a,input,select,textarea,summary):focus-visible,
+html[data-theme-id="deepseek-life"] dialog :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid #66a9e7;outline-offset:3px}
+
+/* 品牌叠在海军蓝导航上；急停仍常驻，状态细节保留在真实卡片中。 */
+html[data-theme-id="deepseek-life"] .ah-shell .ah-topbar{
+  position:absolute;inset:0 0 auto;z-index:12;height:0;min-height:0;padding:0;margin:0;border:0;background:transparent;
+  box-shadow:none;overflow:visible;pointer-events:none;backdrop-filter:none;flex-wrap:nowrap;
+}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-brand{
+  position:absolute;left:24px;top:19px;width:184px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 10px;
+  align-items:center;pointer-events:auto;color:#eef7ff;
+}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-brand img{width:46px;height:46px;border-radius:50%;object-fit:cover;box-shadow:0 3px 12px rgba(4,24,48,.25)}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-brand>b{color:#f5f9ff;font:700 30px/1.1 Georgia,'Times New Roman',serif;letter-spacing:-.5px}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-theme-label{grid-column:2;margin:3px 0 0;padding:0;background:transparent;border:0;color:#bdd6ee;font-size:11px;font-weight:400;white-space:nowrap}
+html[data-theme-id="deepseek-life"] .ah-shell :is(.ah-back,.ah-status-strip){display:none}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-actions{position:absolute;right:16px;top:13px;margin:0;pointer-events:auto}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-estop{padding:6px 12px;border:1px solid rgba(255,240,238,.78);border-radius:12px;background:rgba(255,247,243,.88);color:#a84452;font-size:12px;box-shadow:0 5px 18px rgba(40,47,57,.1)}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-release{padding:6px 10px;border-radius:12px;background:#fff8ed}
+
+/* 固定六入口：名称、顺序、路由不变。 */
+html[data-theme-id="deepseek-life"] .ah-shell .ah-nav{
+  position:relative;display:flex;flex-direction:column;width:222px;margin:10px 0 10px 10px;padding:112px 10px 14px;
+  overflow-y:auto;background:linear-gradient(165deg,rgba(25,62,99,.98),rgba(15,43,75,.98));
+  border:1px solid rgba(162,202,239,.2);border-radius:0 20px 20px 0;box-shadow:8px 0 28px rgba(26,45,66,.14);
+}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-nav-item{flex:none;padding:12px 11px;margin:0 0 7px;border:1px solid transparent;border-radius:13px;color:#d2e3f3;background:transparent;box-shadow:none}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-nav-item b{color:inherit;font-weight:500;font-size:15px}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-nav-item .ah-nav-label>span{display:none}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-nav-item:hover{background:rgba(118,170,220,.15);color:#fff}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-nav-item[aria-current="page"]{color:#fff;background:linear-gradient(115deg,#397fc7,#326fae);border-color:rgba(176,216,248,.35);box-shadow:0 7px 17px rgba(3,29,57,.22),inset 0 1px rgba(255,255,255,.16)}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-nav-icon{color:inherit}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-nav-item[data-page="settings"]{margin-top:12px;border-top:0;border-radius:13px;padding-top:12px}
+html[data-theme-id="deepseek-life"] .gpt-nav-foot{
+  display:block;margin:auto auto 0;min-height:158px;width:100%;padding:112px 8px 0;text-align:center;color:#b9d1e5;
+  background:url('/ui/deepseek_whale_sidebar.png') center 4px/178px auto no-repeat;font-size:11px;line-height:1.7;pointer-events:none;
+}
+html[data-theme-id="deepseek-life"] .gpt-nav-foot b,html[data-theme-id="deepseek-life"] .gpt-nav-foot span{display:none}
+html:not([data-theme-id="gpt-glass"]):not([data-theme-id="deepseek-life"]) .gpt-nav-foot{display:none}
+
+/* 首页：同画布三层合成，装饰不拦截任何操作。 */
+html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-center{overflow:hidden;padding-top:10px}
+html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] #ah-main{flex:1;padding:0 10px 14px;overflow-x:hidden;overflow-y:auto;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:rgba(60,108,153,.45) transparent}
+html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-page{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;height:auto;min-height:100%;max-width:none;align-items:start;
+}
+html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .character-stage{
+  grid-column:1/-1;height:clamp(410px,calc(100vh - 78px),860px);min-height:410px;margin:0;overflow:hidden;border-radius:20px;
+  background:#dbe5e7;box-shadow:0 14px 34px rgba(49,54,59,.16);
+}
+html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .stage-viewport{overflow:hidden;border-radius:20px}
+html[data-theme-id="deepseek-life"] .stage-viewport>.stage-bg{z-index:0;opacity:1;object-fit:fill}
+html[data-theme-id="deepseek-life"] .stage-viewport>.stage-portrait{z-index:1;object-fit:fill;filter:drop-shadow(0 8px 12px rgba(40,54,65,.06))}
+html[data-theme-id="deepseek-life"] .stage-viewport>.stage-desk{position:absolute;max-width:none;z-index:2;object-fit:fill;user-select:none;pointer-events:none}
+html[data-theme-id="deepseek-life"] .stage-viewport>.stage-desk[hidden]{display:none}
+html[data-theme-id="deepseek-life"] .gpt-stage-footer{display:none}
+html[data-theme-id="deepseek-life"] .stage-notice{z-index:7;right:12px;bottom:56px;max-width:65%;padding:6px 10px;border-radius:10px;background:rgba(255,252,242,.92);color:#496a88}
+
+/* 右侧真实状态卡：蓝白便笺标题、浅蓝纸面与适量鲸鱼点缀。 */
+html[data-theme-id="deepseek-life"] .ah-shell .ah-aside{
+  width:298px;margin:10px 10px 10px 0;padding:47px 0 0;border:0;background:transparent;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(60,108,153,.38) transparent;
+}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-summary{
+  position:relative;padding:23px 16px 15px;margin:0 0 15px;border:1px solid rgba(255,255,255,.88);border-radius:18px;
+  background:linear-gradient(145deg,rgba(243,249,255,.96),rgba(213,229,248,.96));box-shadow:0 12px 28px rgba(38,70,105,.15),inset 0 1px rgba(255,255,255,.92);
+  backdrop-filter:blur(17px) saturate(1.08);
+}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-summary::after{
+  content:'';position:absolute;right:7px;top:34px;width:74px;height:74px;background:url('/ui/deepseek_whale_card.png') center/contain no-repeat;opacity:.2;pointer-events:none;
+}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-summary>*{position:relative;z-index:1}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-summary h4{
+  display:table;width:auto;margin:-9px 0 13px;padding:5px 15px;background:linear-gradient(135deg,#eef7ff,#d8e9fb);border:1px solid rgba(140,183,224,.52);border-radius:3px;
+  color:#1f4b74;font-size:14px;font-weight:650;box-shadow:0 3px 8px rgba(45,80,118,.1);transform:rotate(-1.6deg);
+}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-summary h4::before{width:8px;height:8px;border-radius:50%;background:#629bd3;box-shadow:none}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-summary-row{color:#5c7690}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-summary-row>strong{color:#294a68;font-weight:600}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-token-total{color:#24598e;font-size:30px;font-weight:650;letter-spacing:-.5px}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-act{border-color:rgba(104,143,181,.22)}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-act-title{color:#315674}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-badge{color:#52718f;border-color:rgba(104,143,181,.3);background:rgba(255,255,255,.5)}
+
+/* 下滚后的真实群聊、Token、活动与运行控制，保持同套纸张语言。 */
+html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-page>.ah-card{
+  position:relative;display:block;min-width:0;margin:0;padding:23px 19px 18px;border:1px solid rgba(255,255,255,.82);border-radius:18px;
+  background:linear-gradient(140deg,rgba(250,253,255,.93),rgba(226,239,249,.88));box-shadow:0 12px 28px rgba(44,64,82,.12);backdrop-filter:blur(18px);
+}
+html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-page>:is(#ah-daily-status,details.ah-card){grid-column:1/-1}
+html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-page>.ah-card>h4,
+html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-page>.ah-card>summary{
+  display:table;width:auto;margin:-10px 0 14px;padding:5px 14px;background:#fff3d5;border-radius:3px;color:#294b68;font-size:14px;font-weight:650;transform:rotate(-1deg);cursor:pointer;
+}
+html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-page>.ah-card>.ah-stat-value{color:#275c90;font-size:25px}
+html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-page>.ah-card :is(.ah-kv,.ah-act,.ah-muted){overflow-wrap:anywhere}
+
+/* 信息密集页面提高纸面不透明度，不削弱文字和控件。 */
+html[data-theme-id="deepseek-life"] .ah-shell:not([data-page="overview"]) .ah-center{padding-top:14px}
+html[data-theme-id="deepseek-life"] .ah-shell:not([data-page="overview"]) .ah-main{padding:22px 24px}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-page{max-width:1100px}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-page>h3{
+  display:table;width:auto;margin:0 0 16px;padding:7px 18px;color:#183d61;text-shadow:none;
+  background:rgba(255,246,220,.97);border:1px solid rgba(218,194,145,.58);border-left:4px solid #629bd3;border-radius:6px;
+  box-shadow:0 5px 15px rgba(44,64,82,.12);
+}
+html[data-theme-id="deepseek-life"] .ah-shell :is(.ah-entry,.ah-card:not(.ah-summary),.ah-stat),
+html[data-theme-id="deepseek-life"] .fp-custom,
+html[data-theme-id="deepseek-life"] .bh-panel{background:rgba(255,253,246,.94);border:1px solid rgba(113,145,170,.34);box-shadow:0 9px 25px rgba(54,65,72,.1);backdrop-filter:blur(13px)}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-entry{border-radius:15px}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-entry:hover{background:#f2f8fc;border-color:rgba(66,125,179,.5)}
+html[data-theme-id="deepseek-life"] .ah-shell :is(.ah-entry b,.ah-card h4,.ah-stat-value){color:#274b6b}
+html[data-theme-id="deepseek-life"] .ah-shell :is(.ah-entry span,.ah-muted,.ah-stat-note,.ah-act-meta){color:#647b91}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-btn,
+html[data-theme-id="deepseek-life"] dialog :is(.ah-btn,.quiet-button){color:#37688f;background:rgba(255,254,248,.92);border-color:rgba(104,143,181,.38)}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-btn:hover,
+html[data-theme-id="deepseek-life"] dialog :is(.ah-btn,.quiet-button):hover{background:#e6f1fb}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-aside .ah-btn{background:rgba(247,252,255,.9);border-color:rgba(146,185,222,.42);color:#2f628d}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-aside .ah-btn:hover{background:#e4f0fc}
+html[data-theme-id="deepseek-life"] .ah-shell :is(.ah-btn.primary,.primary-button),
+html[data-theme-id="deepseek-life"] #ah-maintenance-host .primary-button,
+html[data-theme-id="deepseek-life"] #ah-maintenance-host .fp-editor .primary-button{background:#397fc7;color:#fff;border-color:#397fc7}
+html[data-theme-id="deepseek-life"] .ah-shell :is(.ah-btn.primary,.primary-button):hover{background:#2c6dad}
+html[data-theme-id="deepseek-life"] .ah-shell :is(button,.ah-btn):disabled{opacity:.55;cursor:not-allowed}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-footbar{
+  margin:0 10px 8px;padding:5px 12px;border:1px solid rgba(255,255,255,.6);border-radius:12px;background:rgba(255,251,239,.82);color:#647b91;backdrop-filter:blur(12px)
+}
+html[data-theme-id="deepseek-life"] .ah-shell .ah-footnote{color:#6b8195}
+
+/* 表单、表格、折叠区、弹窗及五步引导。 */
+html[data-theme-id="deepseek-life"] #ah-maintenance-host :is(.us-dialog,.us-hero,.us-card,.us-kpi-card,.fp-custom,.bh-panel){background:#fffdf7;color:#203b59}
+html[data-theme-id="deepseek-life"] #ah-maintenance-host .fp-editor{background:#fffdf7!important}
+html[data-theme-id="deepseek-life"] #ah-maintenance-host #usage-dialog :is(.us-head,.us-kpi,.us-card){background:#fffdf7!important}
+html[data-theme-id="deepseek-life"] #ah-maintenance-host :is(.us-sub,.fp-note,.bh-note,.field-hint,.ev-note){color:#4d657d;font-size:13px;line-height:1.65}
+html[data-theme-id="deepseek-life"] :is(.ah-shell,dialog,.ob-dialog){--line:rgba(104,143,181,.34);--muted:#647b91;--text:#203b59;--panel:#fffdf6}
+html[data-theme-id="deepseek-life"] dialog{color:#203b59;background:rgba(255,252,243,.98);border:1px solid rgba(104,143,181,.42);box-shadow:0 22px 70px rgba(28,48,68,.23)}
+html[data-theme-id="deepseek-life"] dialog::backdrop{background:rgba(17,39,62,.4);backdrop-filter:blur(4px)}
+html[data-theme-id="deepseek-life"] :is(.ah-shell,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){color:#244765;background:rgba(255,255,255,.94);border-color:rgba(104,143,181,.42)}
+html[data-theme-id="deepseek-life"] :is(.ah-shell,dialog) input[type=checkbox],
+html[data-theme-id="deepseek-life"] :is(.ah-shell,dialog) input[type=radio],
+html[data-theme-id="deepseek-life"] :is(.ah-shell,dialog) input[type=range]{accent-color:#397fc7}
+html[data-theme-id="deepseek-life"] :is(.ah-shell,dialog) :is(th,.us-table th){color:#496a88;background:#eaf2f8}
+html[data-theme-id="deepseek-life"] :is(.ah-shell,dialog) :is(td,.us-table td,.pm-table td){border-color:rgba(104,143,181,.25)}
+html[data-theme-id="deepseek-life"] :is(.fp-tabs [aria-current=page],.p2-tabs [aria-pressed=true]){background:#dcecf9;color:#2b679d}
+html[data-theme-id="deepseek-life"] #ah-maintenance-host .fp-editor{background:#fffdf7!important;color:#203b59;border:1px solid rgba(104,143,181,.34)!important;border-radius:17px!important}
+html[data-theme-id="deepseek-life"] #ah-maintenance-host .fp-editor :is(.dialog-head,.artifact-heading,.tulpa-head){background:rgba(235,243,248,.92)}
+html[data-theme-id="deepseek-life"] :is(.p2-budget,.bh-output,.bh-row,.fp-connect-stages,#trial-reply){background:#edf4f8;border-color:rgba(104,143,181,.34);color:#3d5e7b}
+html[data-theme-id="deepseek-life"] .bh-field input:not([type=checkbox]),html[data-theme-id="deepseek-life"] .bh-field select{border-color:rgba(104,143,181,.42);background:rgba(255,255,255,.94);color:#244765}
+html[data-theme-id="deepseek-life"] .bh-status{color:#3974aa}
+html[data-theme-id="deepseek-life"] .fp-note{color:#647b91}
+html[data-theme-id="deepseek-life"] #ah-maintenance-host .p2-runtime.cs-dialog,
+html[data-theme-id="deepseek-life"] #ah-maintenance-host #console-dialog,
+html[data-theme-id="deepseek-life"] #console-dialog{--cs-primary:#397fc7;--cs-primary-soft:#dfedfa;--cs-bg:#f1f5f6;--cs-card:#fffdf7;--cs-text:#203b59;--cs-text-2:#647b91;--cs-line:#d4e1e9;--cs-border:#d4e1e9}
+html[data-theme-id="deepseek-life"] #ah-maintenance-host .p2-runtime.cs-dialog{background:transparent}
+html[data-theme-id="deepseek-life"] :is(.pm-card,.pm-conn,.pm-feature,.pm-chip,.us-bucket,.us-cover-item,.us-table-wrap){background:rgba(250,253,252,.82);border-color:rgba(104,143,181,.32)}
+html[data-theme-id="deepseek-life"] .pf-card.selected{background:#dfedf9;border-color:#91b9d9}
+html[data-theme-id="deepseek-life"] :is(.daily-message,.daily-sticker){background:rgba(250,253,252,.9);border-color:rgba(104,143,181,.32)}
+html[data-theme-id="deepseek-life"] .daily-filters input,html[data-theme-id="deepseek-life"] .daily-filters select{background:#fff;border-color:rgba(104,143,181,.4)}
+html[data-theme-id="deepseek-life"] .daily-page .fp-note{color:#647b91}
+html[data-theme-id="deepseek-life"] .ob-dialog{background:rgba(242,247,248,.98);box-shadow:0 22px 70px rgba(28,48,68,.24)}
+html[data-theme-id="deepseek-life"] .ob-dialog::backdrop{background:rgba(17,39,62,.4)}
+html[data-theme-id="deepseek-life"] .ob-card{background:rgba(255,253,246,.96)}
+html[data-theme-id="deepseek-life"] .ob-foot{background:rgba(232,241,247,.97)}
+html[data-theme-id="deepseek-life"] .ob-brand{box-shadow:0 3px 12px rgba(40,73,103,.14)}
+
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-summary,
+  html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-page>.ah-card,
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-footbar{background:#eef5fa}
+}
+@media(max-width:1200px){
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-nav{width:190px}
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-aside{width:264px}
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-brand{left:19px;width:164px;grid-template-columns:43px minmax(0,1fr)}
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-brand>b{font-size:26px}
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-brand img{width:41px;height:41px}
+}
+@media(max-width:760px){
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-nav{width:62px;padding:82px 5px 10px;margin-left:6px}
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-nav-item{justify-content:center;padding:11px 5px}
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-nav-label{display:none}
+  html[data-theme-id="deepseek-life"] .gpt-nav-foot{display:none}
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-brand{left:13px;top:17px;width:48px;display:block}
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-brand img{width:40px;height:40px}
+  html[data-theme-id="deepseek-life"] .ah-shell :is(.ah-brand>b,.ah-theme-label){display:none}
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-aside{margin-right:6px}
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-footbar{margin-left:6px;margin-right:6px}
+  html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-page{grid-template-columns:minmax(0,1fr)}
+  html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-page>.ah-card{grid-column:1/-1}
+}
+@media(max-height:650px){
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-nav{padding-top:88px;margin-top:6px;margin-bottom:6px}
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-brand{top:12px}
+  html[data-theme-id="deepseek-life"] .ah-shell .ah-nav-item{padding-top:8px;padding-bottom:8px;margin-bottom:4px}
+  html[data-theme-id="deepseek-life"] .gpt-nav-foot{display:none}
+  html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-center{padding-top:6px}
+  html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .character-stage{height:390px;min-height:390px}
+}
+@media(prefers-reduced-motion:reduce){html[data-theme-id="deepseek-life"] .ah-shell *{scroll-behavior:auto!important}}

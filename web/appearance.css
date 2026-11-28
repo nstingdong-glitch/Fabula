@@ -1,0 +1,123 @@
+/* Presentation parameters only. No runtime/persona/permission configuration. */
+:root {
+  /* warm-claude is the default palette and matches the console shell. */
+  --theme-bg: #faf7f2; --theme-sidebar: #f6f0e7; --theme-panel: #fffdf9;
+  --theme-input: #fffefa; --theme-text: #3d2b22; --theme-muted: #8b7c70;
+  --theme-border: #e9dfd4; --theme-hover: #f6ece0; --theme-accent: #bd552f;
+  --theme-user: #f6e3d3; --theme-surface: #f3ece2; --theme-ink: #3d2b22;
+  --theme-accent-hover: #a84620;
+  --theme-console-bg: #faf7f2; --theme-console-text: #402c24;
+  --theme-console-muted: #8b7c70; --theme-console-panel: #fffdf9;
+  --theme-console-glass: #fffaf3; --theme-console-border: #e9dfd4;
+  --theme-font: 'Segoe UI', 'Microsoft YaHei UI', system-ui, sans-serif;
+  --theme-radius: 10px; --theme-card-radius: 16px;
+  --theme-shadow: 0 3px 16px #68432b12;
+}
+/* azure-glass: translucent blue glass, reads as the Blue Archive-style console. */
+html[data-theme-id="azure-glass"] {
+  --theme-bg: #eef5fd; --theme-sidebar: rgba(255,255,255,.58);
+  --theme-panel: rgba(255,255,255,.86); --theme-input: #ffffff;
+  --theme-text: #17324d; --theme-muted: #5f7c9a;
+  --theme-border: rgba(120,160,210,.34); --theme-hover: rgba(226,240,255,.9);
+  --theme-accent: #2f6fd0; --theme-user: #dceafd; --theme-surface: rgba(255,255,255,.7);
+  --theme-ink: #17324d; --theme-accent-hover: #245ab0;
+  --theme-console-bg: linear-gradient(160deg,#dcecfb 0%,#eef5fc 45%,#e4edf8 100%);
+  --theme-console-text: #1d2b3a; --theme-console-muted: #6d8299;
+  --theme-console-panel: #ffffff; --theme-console-glass: rgba(255,255,255,.72);
+  --theme-console-border: rgba(120,160,210,.34);
+  --theme-shadow: 0 2px 10px rgba(30,70,120,.08);
+}
+/* paper: quiet neutral without the warm tint. */
+html[data-theme-id="paper"] {
+  --theme-bg: #f7f6f1; --theme-sidebar: #f1efe8; --theme-panel: #fffefb;
+  --theme-input: #ffffff; --theme-text: #2c2b27; --theme-muted: #75736c;
+  --theme-border: #e2ded4; --theme-hover: #eeece4; --theme-accent: #5a5a52;
+  --theme-user: #efeee8; --theme-surface: #eeece5; --theme-ink: #24231f;
+  --theme-accent-hover: #43433c;
+  --theme-console-bg: #f7f6f1; --theme-console-text: #2c2b27;
+  --theme-console-muted: #75736c; --theme-console-panel: #fffefb;
+  --theme-console-glass: rgba(255,255,255,.8); --theme-console-border: #e2ded4;
+  --theme-shadow: 0 2px 8px rgba(60,60,50,.06);
+}
+
+/* The console shell declares its own warm variables, so theme overrides are
+   scoped at the shell level instead of relying on inheritance from :root. */
+html[data-theme-id="azure-glass"] .ah-shell {
+  --bg: linear-gradient(160deg,#dcecfb 0%,#eef5fc 45%,#e4edf8 100%);
+  --sidebar: rgba(255,255,255,.58); --panel: rgba(255,255,255,.86);
+  --input: #ffffff; --text: #17324d; --muted: #5f7c9a;
+  --line: rgba(120,160,210,.34); --hover: rgba(226,240,255,.9);
+  --accent: #2f6fd0;
+  --theme-console-bg: linear-gradient(160deg,#dcecfb 0%,#eef5fc 45%,#e4edf8 100%);
+  --theme-console-text: #1d2b3a; --theme-console-muted: #6d8299;
+  --theme-console-panel: #ffffff; --theme-console-glass: rgba(255,255,255,.72);
+  --theme-console-border: rgba(120,160,210,.34);
+  --theme-shadow: 0 2px 10px rgba(30,70,120,.08);
+}
+html[data-theme-id="azure-glass"] .ah-shell .ah-topbar { background: rgba(255,255,255,.7); border-bottom-color: var(--line); }
+html[data-theme-id="azure-glass"] .ah-shell .ah-nav { background: linear-gradient(180deg,rgba(255,255,255,.78),rgba(226,240,255,.62)); border-right-color: var(--line); }
+html[data-theme-id="azure-glass"] .ah-shell .ah-nav-item { color: #40608a; }
+html[data-theme-id="azure-glass"] .ah-shell .ah-nav-item b { color: #274b72; }
+html[data-theme-id="azure-glass"] .ah-shell .ah-nav-item .ah-nav-label > span { color: #6d8299; }
+html[data-theme-id="azure-glass"] .ah-shell .ah-nav-item:hover { background: rgba(226,240,255,.9); }
+html[data-theme-id="azure-glass"] .ah-shell .ah-nav-item[aria-current="page"] { color: #1c4f9c; background: rgba(196,222,250,.75); border-color: rgba(120,160,210,.5); }
+html[data-theme-id="azure-glass"] .ah-shell .ah-brand > b { color: #16324f; }
+html[data-theme-id="azure-glass"] .ah-shell .ah-theme-label { background: #dbeafb; color: #2b5f95; }
+html[data-theme-id="azure-glass"] .ah-shell .ah-back { color: #4a6b8c; }
+html[data-theme-id="azure-glass"] .ah-shell .ah-back:hover { background: #e8f2fe; }
+html[data-theme-id="azure-glass"] .ah-shell .ah-page > h3 { color: #173a5c; }
+html[data-theme-id="azure-glass"] .ah-shell .ah-entry,
+html[data-theme-id="azure-glass"] .ah-shell .ah-card { background: rgba(255,255,255,.8); border-color: var(--line); box-shadow: 0 6px 20px rgba(40,90,150,.08); }
+html[data-theme-id="azure-glass"] .ah-shell .ah-entry:hover { background: #f3f9ff; border-color: #9dc2ea; }
+html[data-theme-id="azure-glass"] .ah-shell .ah-aside { background: rgba(255,255,255,.5); }
+html[data-theme-id="azure-glass"] .ah-shell .ah-footbar { background: rgba(255,255,255,.62); }
+html[data-theme-id="azure-glass"] .ah-shell .ah-status-chip { background: #ffffff; border-color: var(--line); }
+html[data-theme-id="azure-glass"] .ah-shell .ah-greeting h1 { color: #183b5f; }
+html[data-theme-id="azure-glass"] .ah-shell .ah-eyebrow { color: #3f79b8; }
+html[data-theme-id="azure-glass"] .ah-shell .ah-btn { background: rgba(255,255,255,.88); border-color: #c4d8ef; color: #2f5b8c; }
+html[data-theme-id="azure-glass"] .ah-shell .ah-btn:hover { background: #eaf4ff; }
+html[data-theme-id="azure-glass"] .ah-shell .ah-btn.primary { background: #2f6fd0; color: #fff; }
+html[data-theme-id="azure-glass"] .ah-shell #ah-chat-host #composer { background: #fff; border-color: #c4d8ef; }
+html[data-theme-id="azure-glass"] .ah-shell #ah-chat-host #send-button { background: #2f6fd0; }
+
+html[data-theme-id="paper"] .ah-shell {
+  --bg: #f7f6f1; --sidebar: #f1efe8; --panel: #fffefb;
+  --input: #ffffff; --text: #2c2b27; --muted: #75736c;
+  --line: #e2ded4; --hover: #eeece4; --accent: #5a5a52;
+  --theme-console-bg: #f7f6f1; --theme-console-text: #2c2b27;
+  --theme-console-muted: #75736c; --theme-console-panel: #fffefb;
+  --theme-console-glass: rgba(255,255,255,.8); --theme-console-border: #e2ded4;
+  --theme-shadow: 0 2px 8px rgba(60,60,50,.06);
+}
+html[data-theme-id="paper"] .ah-shell .ah-topbar { background: rgba(255,255,255,.82); border-bottom-color: var(--line); }
+html[data-theme-id="paper"] .ah-shell .ah-nav { background: linear-gradient(180deg,#fbfaf6,#f1efe8); border-right-color: var(--line); }
+html[data-theme-id="paper"] .ah-shell .ah-nav-item { color: #55534c; }
+html[data-theme-id="paper"] .ah-shell .ah-nav-item b { color: #35342f; }
+html[data-theme-id="paper"] .ah-shell .ah-nav-item .ah-nav-label > span { color: #75736c; }
+html[data-theme-id="paper"] .ah-shell .ah-nav-item:hover { background: #eeece4; }
+html[data-theme-id="paper"] .ah-shell .ah-nav-item[aria-current="page"] { color: #2e2d29; background: #e9e7df; border-color: #d6d2c7; }
+html[data-theme-id="paper"] .ah-shell .ah-brand > b { color: #26251f; }
+html[data-theme-id="paper"] .ah-shell .ah-theme-label { background: #ecebe4; color: #5a5a52; }
+html[data-theme-id="paper"] .ah-shell .ah-back { color: #5f5d56; }
+html[data-theme-id="paper"] .ah-shell .ah-back:hover { background: #eeece4; }
+html[data-theme-id="paper"] .ah-shell .ah-page > h3 { color: #26251f; }
+html[data-theme-id="paper"] .ah-shell .ah-entry,
+html[data-theme-id="paper"] .ah-shell .ah-card { background: #fffefb; border-color: var(--line); box-shadow: 0 3px 12px rgba(60,60,50,.05); }
+html[data-theme-id="paper"] .ah-shell .ah-entry:hover { background: #f4f2ec; border-color: #c9c4b7; }
+html[data-theme-id="paper"] .ah-shell .ah-aside { background: #f8f7f2; }
+html[data-theme-id="paper"] .ah-shell .ah-footbar { background: #fbfaf6; }
+html[data-theme-id="paper"] .ah-shell .ah-status-chip { background: #fffefb; border-color: var(--line); }
+html[data-theme-id="paper"] .ah-shell .ah-greeting h1 { color: #2a2924; }
+html[data-theme-id="paper"] .ah-shell .ah-eyebrow { color: #7d7a70; }
+html[data-theme-id="paper"] .ah-shell .ah-btn { background: #fffefb; border-color: #d9d5ca; color: #4c4a43; }
+html[data-theme-id="paper"] .ah-shell .ah-btn:hover { background: #f2f0e9; }
+html[data-theme-id="paper"] .ah-shell .ah-btn.primary { background: #5a5a52; color: #fff; }
+html[data-theme-id="paper"] .ah-shell #ah-chat-host #composer { background: #fff; border-color: #d9d5ca; }
+html[data-theme-id="paper"] .ah-shell #ah-chat-host #send-button { background: #5a5a52; }
+
+[data-appearance-portrait] { object-fit: contain; }
+/* A keyboard focus indicator remains visible in every theme. */
+.ah-shell button:focus-visible, .ah-shell input:focus-visible,
+.ah-shell select:focus-visible, .ah-shell textarea:focus-visible {
+  outline: 2px solid var(--theme-accent); outline-offset: 3px;
+}

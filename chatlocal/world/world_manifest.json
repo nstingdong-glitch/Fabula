@@ -1,0 +1,3582 @@
+{
+  "schema_version": "2.0",
+  "default_zone": "house_1f",
+  "default_scene": "front_yard",
+  "cat_name": "蜜柑",
+  "daily_gift_quota": 10,
+  "legacy_zone_aliases": {
+    "room_home_01": "house_1f",
+    "room_2f_01": "house_2f",
+    "courtyard_01": "front_yard",
+    "backyard_01": "back_yard",
+    "rooftop_01": "house_2f",
+    "basement_01": "house_1f"
+  },
+  "zones": [
+    {
+      "id": "house_1f",
+      "name": "小屋一层",
+      "title": "星糖的一楼客厅",
+      "is_outdoor": false,
+      "is_town": false,
+      "width_tiles": 16,
+      "height_tiles": 12,
+      "tile_size": 32,
+      "spawn_tile": [
+        8,
+        6
+      ],
+      "scene_path": "res://scenes/maps/house_1f.tscn",
+      "backdrop": "res://assets/art/scenes/house_1f/bg_1f_base.png",
+      "default_spawn": "spawn_default",
+      "spawn_markers": [
+        "spawn_default",
+        "spawn_from_front_yard",
+        "spawn_from_back_yard"
+      ],
+      "anchors": {
+        "bookshelf": {
+          "tile": [
+            3,
+            3
+          ],
+          "facing": "up",
+          "label": "原木书墙",
+          "default_pose": "browsing_books"
+        },
+        "window_nook": {
+          "tile": [
+            8,
+            3
+          ],
+          "facing": "down",
+          "label": "落地窗软垫",
+          "default_pose": "listening_music"
+        },
+        "wall_poster_slot": {
+          "tile": [
+            10,
+            3
+          ],
+          "facing": "up",
+          "label": "群日报纪念画框"
+        },
+        "tea_bar": {
+          "tile": [
+            11,
+            3
+          ],
+          "facing": "down",
+          "label": "糖果茶吧台",
+          "default_pose": "drinking_tea"
+        },
+        "kitchen_oven": {
+          "tile": [
+            13,
+            3
+          ],
+          "facing": "up",
+          "label": "小厨房和烤箱",
+          "default_pose": "baking"
+        },
+        "stairs_up": {
+          "tile": [
+            12,
+            6
+          ],
+          "facing": "right",
+          "label": "上二楼木梯"
+        },
+        "computer_desk": {
+          "tile": [
+            4,
+            8
+          ],
+          "facing": "up",
+          "label": "星糖的电脑桌",
+          "default_pose": "typing_chat"
+        },
+        "art_easel": {
+          "tile": [
+            12,
+            8
+          ],
+          "facing": "up",
+          "label": "梗图画架",
+          "default_pose": "drawing_meme"
+        },
+        "center_rug": {
+          "tile": [
+            8,
+            6
+          ],
+          "facing": "down",
+          "label": "星星地毯",
+          "default_pose": "idle_down"
+        },
+        "door_mat": {
+          "tile": [
+            8,
+            10
+          ],
+          "facing": "down",
+          "label": "玄关门垫"
+        },
+        "cat_cushion": {
+          "tile": [
+            5,
+            7
+          ],
+          "facing": "left",
+          "label": "蜜柑的软垫",
+          "default_pose": "petting_cat"
+        },
+        "gramophone": {
+          "tile": [
+            2,
+            4
+          ],
+          "facing": "left",
+          "label": "黑胶唱片机",
+          "default_pose": "listening_music"
+        },
+        "cozy_sofa": {
+          "tile": [
+            14,
+            8
+          ],
+          "facing": "left",
+          "label": "暖灯懒人沙发",
+          "default_pose": "sitting_rest"
+        },
+        "baking_sideboard": {
+          "tile": [
+            14,
+            4
+          ],
+          "facing": "up",
+          "label": "烘焙杂货边柜",
+          "default_pose": "browsing_books"
+        },
+        "gacha_machine": {
+          "tile": [
+            13,
+            7
+          ],
+          "facing": "right",
+          "label": "糖果扭蛋机",
+          "default_pose": "react_happy"
+        },
+        "seasonal_comfort_1f": {
+          "tile": [
+            2,
+            7
+          ],
+          "facing": "up",
+          "label": "四季居家摆件",
+          "default_pose": "warming_hands"
+        }
+      },
+      "portals": [
+        {
+          "portal_id": "portal_front_door",
+          "legacy_ids": [
+            "portal_to_courtyard"
+          ],
+          "target_zone": "front_yard",
+          "target_scene": "front_yard",
+          "spawn_marker": "spawn_from_house_1f",
+          "tile": [
+            8,
+            11
+          ],
+          "target_tile": [
+            9,
+            5
+          ],
+          "facing": "down",
+          "trigger": "interact",
+          "label": "推门去星糖前院",
+          "unlocked": true
+        },
+        {
+          "portal_id": "portal_back_door",
+          "legacy_ids": [
+            "portal_to_backyard"
+          ],
+          "target_zone": "back_yard",
+          "target_scene": "back_yard",
+          "spawn_marker": "spawn_from_house_1f",
+          "tile": [
+            14,
+            6
+          ],
+          "target_tile": [
+            2,
+            8
+          ],
+          "facing": "right",
+          "trigger": "interact",
+          "label": "去后院菜园",
+          "unlocked": true
+        },
+        {
+          "portal_id": "portal_to_2f",
+          "legacy_ids": [
+            "portal_stairs_up"
+          ],
+          "target_zone": "house_2f",
+          "target_scene": "house_2f",
+          "spawn_marker": "spawn_from_front_yard",
+          "tile": [
+            13,
+            6
+          ],
+          "target_tile": [
+            12,
+            6
+          ],
+          "facing": "right",
+          "trigger": "interact",
+          "label": "上二楼星空阁楼",
+          "unlocked": true
+        }
+      ],
+      "ambient": {
+        "default_time_of_day": "afternoon",
+        "time_tints": {
+          "morning": {
+            "tint": "#FFF1D8",
+            "light_energy": 0.98
+          },
+          "afternoon": {
+            "tint": "#FFF8E8",
+            "light_energy": 1.0
+          },
+          "dusk": {
+            "tint": "#F3C9A0",
+            "light_energy": 0.95
+          },
+          "night": {
+            "tint": "#B7A9C6",
+            "light_energy": 0.84
+          }
+        }
+      }
+    },
+    {
+      "id": "house_2f",
+      "name": "星空阁楼",
+      "title": "星糖的星空阁楼",
+      "is_outdoor": false,
+      "is_town": false,
+      "width_tiles": 16,
+      "height_tiles": 12,
+      "tile_size": 32,
+      "spawn_tile": [
+        8,
+        6
+      ],
+      "scene_path": "res://scenes/maps/house_2f.tscn",
+      "backdrop": "res://assets/art/scenes/house_2f/bg_2f_base.png",
+      "default_spawn": "spawn_default",
+      "spawn_markers": [
+        "spawn_default",
+        "spawn_from_front_yard"
+      ],
+      "anchors": {
+        "bed": {
+          "tile": [
+            3,
+            3
+          ],
+          "facing": "down",
+          "label": "星星小床",
+          "default_pose": "sleeping"
+        },
+        "skylight": {
+          "tile": [
+            6,
+            3
+          ],
+          "facing": "up",
+          "label": "星空天窗",
+          "default_pose": "stargazing"
+        },
+        "attic_corner": {
+          "tile": [
+            11,
+            3
+          ],
+          "facing": "down",
+          "label": "奶白窗与毛绒角落",
+          "default_pose": "sitting_rest"
+        },
+        "center_rug": {
+          "tile": [
+            8,
+            6
+          ],
+          "facing": "down",
+          "label": "阁楼地毯",
+          "default_pose": "idle_down"
+        },
+        "door_mat": {
+          "tile": [
+            13,
+            6
+          ],
+          "facing": "down",
+          "label": "楼梯口"
+        },
+        "vanity_mirror": {
+          "tile": [
+            12,
+            8
+          ],
+          "facing": "right",
+          "label": "复古穿衣镜",
+          "default_pose": "primp_mirror"
+        },
+        "bedside_lamp": {
+          "tile": [
+            2,
+            4
+          ],
+          "facing": "left",
+          "label": "床头暖光夜灯",
+          "default_pose": "idle_left"
+        },
+        "plush_beanbag": {
+          "tile": [
+            11,
+            9
+          ],
+          "facing": "down",
+          "label": "毛绒豆袋角落",
+          "default_pose": "sitting_rest"
+        },
+        "telescope": {
+          "tile": [
+            12,
+            4
+          ],
+          "facing": "right",
+          "label": "星空望远镜",
+          "default_pose": "peeking_telescope"
+        },
+        "bed_chest": {
+          "tile": [
+            5,
+            7
+          ],
+          "facing": "left",
+          "label": "床尾木箱",
+          "default_pose": "idle_left"
+        }
+      },
+      "portals": [
+        {
+          "portal_id": "portal_stairs_down",
+          "legacy_ids": [
+            "portal_to_1f"
+          ],
+          "target_zone": "front_yard",
+          "target_scene": "front_yard",
+          "spawn_marker": "spawn_from_house_2f",
+          "tile": [
+            13,
+            6
+          ],
+          "target_tile": [
+            10,
+            5
+          ],
+          "facing": "down",
+          "trigger": "interact",
+          "label": "下楼去前院",
+          "unlocked": true
+        },
+        {
+          "portal_id": "portal_to_house_1f",
+          "legacy_ids": [],
+          "target_zone": "house_1f",
+          "target_scene": "house_1f",
+          "spawn_marker": "spawn_default",
+          "tile": [
+            12,
+            6
+          ],
+          "target_tile": [
+            12,
+            6
+          ],
+          "facing": "down",
+          "trigger": "interact",
+          "label": "下楼回小屋一层",
+          "unlocked": true
+        }
+      ],
+      "ambient": {
+        "default_time_of_day": "night",
+        "time_tints": {
+          "morning": {
+            "tint": "#F4EADF",
+            "light_energy": 0.96
+          },
+          "afternoon": {
+            "tint": "#FFF6E6",
+            "light_energy": 0.98
+          },
+          "dusk": {
+            "tint": "#E8BF9E",
+            "light_energy": 0.9
+          },
+          "night": {
+            "tint": "#7D8FC7",
+            "light_energy": 0.68
+          }
+        }
+      }
+    },
+    {
+      "id": "front_yard",
+      "name": "星糖前院",
+      "title": "星糖前院",
+      "is_outdoor": true,
+      "is_town": false,
+      "width_tiles": 20,
+      "height_tiles": 15,
+      "tile_size": 32,
+      "spawn_tile": [
+        9,
+        6
+      ],
+      "scene_path": "res://scenes/maps/front_yard.tscn",
+      "backdrop": "res://assets/art/scenes/front_yard/bg_front_yard_base.png",
+      "default_spawn": "spawn_default",
+      "spawn_markers": [
+        "spawn_default",
+        "spawn_from_house_1f",
+        "spawn_from_house_2f"
+      ],
+      "anchors": {
+        "house_sign": {
+          "tile": [
+            8,
+            5
+          ],
+          "facing": "up",
+          "label": "星糖之家木牌"
+        },
+        "wind_chime": {
+          "tile": [
+            11,
+            4
+          ],
+          "facing": "up",
+          "label": "屋檐星月风铃",
+          "default_pose": "ringing_chime"
+        },
+        "osmanthus_tree": {
+          "tile": [
+            4,
+            5
+          ],
+          "facing": "left",
+          "label": "前院大树",
+          "default_pose": "sitting_rest"
+        },
+        "gazebo": {
+          "tile": [
+            3,
+            10
+          ],
+          "facing": "up",
+          "label": "暖木小凉亭",
+          "default_pose": "gazebo_tea"
+        },
+        "yard_tea_table": {
+          "tile": [
+            9,
+            6
+          ],
+          "facing": "left",
+          "label": "庭院茶桌",
+          "default_pose": "gazebo_tea"
+        },
+        "cat_lawn": {
+          "tile": [
+            9,
+            10
+          ],
+          "facing": "down",
+          "label": "蜜柑的草坪",
+          "default_pose": "petting_cat"
+        },
+        "strawberry_patch": {
+          "tile": [
+            14,
+            9
+          ],
+          "facing": "right",
+          "label": "前院高架花箱",
+          "default_pose": "watering_plants"
+        },
+        "mailbox": {
+          "tile": [
+            12,
+            5
+          ],
+          "facing": "up",
+          "label": "庭院木信箱",
+          "default_pose": "idle_up"
+        },
+        "garden_swing": {
+          "tile": [
+            15,
+            6
+          ],
+          "facing": "down",
+          "label": "花园秋千",
+          "default_pose": "swinging"
+        },
+        "center_rug": {
+          "tile": [
+            9,
+            8
+          ],
+          "facing": "down",
+          "label": "庭院石板路",
+          "default_pose": "idle_down"
+        },
+        "door_mat": {
+          "tile": [
+            9,
+            5
+          ],
+          "facing": "down",
+          "label": "家门外"
+        },
+        "south_gate": {
+          "tile": [
+            9,
+            13
+          ],
+          "facing": "down",
+          "label": "前院篱笆门",
+          "default_pose": "idle_down"
+        }
+      },
+      "portals": [
+        {
+          "portal_id": "portal_house_door",
+          "legacy_ids": [
+            "portal_to_room01"
+          ],
+          "target_zone": "house_1f",
+          "target_scene": "house_1f",
+          "spawn_marker": "spawn_from_front_yard",
+          "tile": [
+            9,
+            3
+          ],
+          "target_tile": [
+            8,
+            10
+          ],
+          "facing": "up",
+          "trigger": "interact",
+          "label": "推门回小屋一层",
+          "unlocked": true
+        },
+        {
+          "portal_id": "portal_stairs_up",
+          "legacy_ids": [
+            "portal_to_2f"
+          ],
+          "target_zone": "house_2f",
+          "target_scene": "house_2f",
+          "spawn_marker": "spawn_from_front_yard",
+          "tile": [
+            12,
+            4
+          ],
+          "target_tile": [
+            12,
+            6
+          ],
+          "facing": "left",
+          "trigger": "interact",
+          "label": "上星空阁楼",
+          "unlocked": true
+        },
+        {
+          "portal_id": "portal_to_backyard",
+          "legacy_ids": [],
+          "target_zone": "back_yard",
+          "target_scene": "back_yard",
+          "spawn_marker": "spawn_from_house_1f",
+          "tile": [
+            1,
+            8
+          ],
+          "target_tile": [
+            18,
+            8
+          ],
+          "facing": "left",
+          "trigger": "interact",
+          "label": "去后院菜园",
+          "unlocked": true
+        },
+        {
+          "portal_id": "portal_town_gate",
+          "legacy_ids": [],
+          "target_zone": "town_street",
+          "target_scene": "town_street",
+          "spawn_marker": "spawn_default",
+          "tile": [
+            9,
+            14
+          ],
+          "target_tile": [
+            8,
+            2
+          ],
+          "facing": "down",
+          "trigger": "interact",
+          "label": "走出前院去星糖小镇",
+          "unlocked": true
+        }
+      ],
+      "ambient": {
+        "default_time_of_day": "dusk",
+        "time_tints": {
+          "morning": {
+            "tint": "#FFF4DE",
+            "light_energy": 1.0
+          },
+          "afternoon": {
+            "tint": "#FFFFFF",
+            "light_energy": 1.0
+          },
+          "dusk": {
+            "tint": "#F6CBA6",
+            "light_energy": 0.92
+          },
+          "night": {
+            "tint": "#8FA3D4",
+            "light_energy": 0.72
+          }
+        }
+      }
+    },
+    {
+      "id": "back_yard",
+      "name": "后院菜园",
+      "title": "后院菜园",
+      "is_outdoor": true,
+      "is_town": false,
+      "width_tiles": 20,
+      "height_tiles": 15,
+      "tile_size": 32,
+      "spawn_tile": [
+        10,
+        8
+      ],
+      "scene_path": "res://scenes/maps/back_yard.tscn",
+      "backdrop": "res://assets/art/scenes/back_yard/bg_back_yard_base.png",
+      "default_spawn": "spawn_default",
+      "spawn_markers": [
+        "spawn_default",
+        "spawn_from_house_1f"
+      ],
+      "anchors": {
+        "east_gate": {
+          "tile": [
+            18,
+            8
+          ],
+          "facing": "right",
+          "label": "后院木门",
+          "default_pose": "idle_right"
+        },
+        "door_mat": {
+          "tile": [
+            18,
+            8
+          ],
+          "facing": "down",
+          "label": "后院入口"
+        },
+        "farm_patch_center": {
+          "tile": [
+            10,
+            8
+          ],
+          "facing": "down",
+          "label": "后院农田菜地",
+          "default_pose": "watering_plants"
+        },
+        "orchard_trees": {
+          "tile": [
+            4,
+            11
+          ],
+          "facing": "right",
+          "label": "红苹果树",
+          "default_pose": "sitting_rest"
+        },
+        "orchard_apple": {
+          "tile": [
+            6,
+            4
+          ],
+          "facing": "up",
+          "label": "红苹果树",
+          "default_pose": "harvesting_crops"
+        },
+        "orchard_pear": {
+          "tile": [
+            10,
+            4
+          ],
+          "facing": "up",
+          "label": "金蜜梨树",
+          "default_pose": "harvesting_crops"
+        },
+        "orchard_plum": {
+          "tile": [
+            15,
+            4
+          ],
+          "facing": "up",
+          "label": "暮星紫李树",
+          "default_pose": "harvesting_crops"
+        },
+        "rain_barrel": {
+          "tile": [
+            7,
+            12
+          ],
+          "facing": "down",
+          "label": "木质雨水桶",
+          "default_pose": "watering_plants"
+        },
+        "tool_rack": {
+          "tile": [
+            16,
+            12
+          ],
+          "facing": "right",
+          "label": "园艺农具架",
+          "default_pose": "idle_right"
+        },
+        "scarecrow": {
+          "tile": [
+            17,
+            8
+          ],
+          "facing": "right",
+          "label": "星星稻草人",
+          "default_pose": "idle_right"
+        },
+        "shipping_crate": {
+          "tile": [
+            15,
+            11
+          ],
+          "facing": "down",
+          "label": "丰收木箱",
+          "default_pose": "idle_down"
+        },
+        "center_rug": {
+          "tile": [
+            10,
+            8
+          ],
+          "facing": "down",
+          "label": "菜园田埂",
+          "default_pose": "idle_down"
+        }
+      },
+      "portals": [
+        {
+          "portal_id": "portal_house_door",
+          "legacy_ids": [
+            "portal_backyard_to_courtyard"
+          ],
+          "target_zone": "house_1f",
+          "target_scene": "house_1f",
+          "spawn_marker": "spawn_from_back_yard",
+          "tile": [
+            19,
+            8
+          ],
+          "target_tile": [
+            14,
+            6
+          ],
+          "facing": "down",
+          "trigger": "interact",
+          "label": "回小屋一层",
+          "unlocked": true
+        }
+      ],
+      "ambient": {
+        "default_time_of_day": "dusk",
+        "time_tints": {
+          "morning": {
+            "tint": "#F7F6DE",
+            "light_energy": 1.0
+          },
+          "afternoon": {
+            "tint": "#FFFFFF",
+            "light_energy": 1.0
+          },
+          "dusk": {
+            "tint": "#EFC7A2",
+            "light_energy": 0.92
+          },
+          "night": {
+            "tint": "#849BC9",
+            "light_energy": 0.7
+          }
+        }
+      }
+    },
+    {
+      "id": "town_street",
+      "name": "小镇石板街",
+      "title": "星糖小镇 · 石板街",
+      "is_outdoor": true,
+      "is_town": true,
+      "width_tiles": 20,
+      "height_tiles": 14,
+      "tile_size": 32,
+      "spawn_tile": [
+        10,
+        7
+      ],
+      "scene_path": "",
+      "backdrop": "",
+      "default_spawn": "spawn_default",
+      "spawn_markers": [
+        "spawn_default"
+      ],
+      "anchors": {
+        "center_rug": {
+          "tile": [
+            10,
+            7
+          ],
+          "facing": "down",
+          "label": "小镇中心钟楼广场",
+          "default_pose": "idle_down"
+        },
+        "door_mat": {
+          "tile": [
+            10,
+            2
+          ],
+          "facing": "down",
+          "label": "小镇北口路标"
+        },
+        "market_stall": {
+          "tile": [
+            6,
+            7
+          ],
+          "facing": "up",
+          "label": "集市小摊",
+          "default_pose": "sitting_rest"
+        }
+      },
+      "portals": [
+        {
+          "portal_id": "portal_home_gate",
+          "target_zone": "front_yard",
+          "target_scene": "front_yard",
+          "tile": [
+            10,
+            1
+          ],
+          "target_tile": [
+            9,
+            13
+          ],
+          "facing": "up",
+          "label": "回星糖前院",
+          "unlocked": true
+        },
+        {
+          "portal_id": "portal_to_grocery",
+          "target_zone": "town_grocery",
+          "target_scene": "town_grocery",
+          "tile": [
+            4,
+            6
+          ],
+          "target_tile": [
+            8,
+            10
+          ],
+          "facing": "up",
+          "label": "进杂货铺",
+          "unlocked": true
+        },
+        {
+          "portal_id": "portal_to_bakery",
+          "target_zone": "town_bakery",
+          "target_scene": "town_bakery",
+          "tile": [
+            15,
+            6
+          ],
+          "target_tile": [
+            8,
+            10
+          ],
+          "facing": "up",
+          "label": "进甜品店",
+          "unlocked": true
+        },
+        {
+          "portal_id": "portal_to_park",
+          "target_zone": "town_park",
+          "target_scene": "town_park",
+          "tile": [
+            4,
+            12
+          ],
+          "target_tile": [
+            8,
+            2
+          ],
+          "facing": "down",
+          "label": "去小镇公园",
+          "unlocked": true
+        },
+        {
+          "portal_id": "portal_to_library",
+          "target_zone": "town_library",
+          "target_scene": "town_library",
+          "tile": [
+            15,
+            12
+          ],
+          "target_tile": [
+            8,
+            10
+          ],
+          "facing": "up",
+          "label": "进小镇图书馆",
+          "unlocked": true
+        }
+      ],
+      "ambient": {
+        "default_time_of_day": "afternoon",
+        "time_tints": {
+          "morning": {
+            "tint": "#FFF6E3",
+            "light_energy": 1.0
+          },
+          "afternoon": {
+            "tint": "#FFFFFF",
+            "light_energy": 1.0
+          },
+          "dusk": {
+            "tint": "#F5C9A3",
+            "light_energy": 0.92
+          },
+          "night": {
+            "tint": "#899FD0",
+            "light_energy": 0.72
+          }
+        }
+      }
+    },
+    {
+      "id": "town_grocery",
+      "name": "阿禾杂货铺",
+      "title": "阿禾的暖木杂货铺",
+      "is_outdoor": false,
+      "is_town": true,
+      "width_tiles": 16,
+      "height_tiles": 12,
+      "tile_size": 32,
+      "spawn_tile": [
+        8,
+        7
+      ],
+      "scene_path": "",
+      "backdrop": "",
+      "default_spawn": "spawn_default",
+      "spawn_markers": [
+        "spawn_default"
+      ],
+      "anchors": {
+        "center_rug": {
+          "tile": [
+            8,
+            7
+          ],
+          "facing": "up",
+          "label": "杂货铺货架前",
+          "default_pose": "idle_up"
+        },
+        "shop_counter": {
+          "tile": [
+            8,
+            4
+          ],
+          "facing": "up",
+          "label": "阿禾的柜台",
+          "default_pose": "react_happy"
+        },
+        "door_mat": {
+          "tile": [
+            8,
+            10
+          ],
+          "facing": "down",
+          "label": "杂货铺门口"
+        }
+      },
+      "portals": [
+        {
+          "portal_id": "portal_grocery_exit",
+          "target_zone": "town_street",
+          "target_scene": "town_street",
+          "tile": [
+            8,
+            11
+          ],
+          "target_tile": [
+            4,
+            7
+          ],
+          "facing": "down",
+          "label": "回到石板街",
+          "unlocked": true
+        }
+      ],
+      "ambient": {
+        "default_time_of_day": "afternoon",
+        "time_tints": {
+          "morning": {
+            "tint": "#FFF2DA",
+            "light_energy": 0.98
+          },
+          "afternoon": {
+            "tint": "#FFF8EA",
+            "light_energy": 1.0
+          },
+          "dusk": {
+            "tint": "#F4CCA8",
+            "light_energy": 0.95
+          },
+          "night": {
+            "tint": "#B8AAC7",
+            "light_energy": 0.85
+          }
+        }
+      }
+    },
+    {
+      "id": "town_bakery",
+      "name": "可可甜品店",
+      "title": "可可的奶油甜品屋",
+      "is_outdoor": false,
+      "is_town": true,
+      "width_tiles": 16,
+      "height_tiles": 12,
+      "tile_size": 32,
+      "spawn_tile": [
+        8,
+        7
+      ],
+      "scene_path": "",
+      "backdrop": "",
+      "default_spawn": "spawn_default",
+      "spawn_markers": [
+        "spawn_default"
+      ],
+      "anchors": {
+        "center_rug": {
+          "tile": [
+            8,
+            7
+          ],
+          "facing": "up",
+          "label": "玻璃甜品柜前",
+          "default_pose": "craving_snack"
+        },
+        "cafe_table": {
+          "tile": [
+            12,
+            6
+          ],
+          "facing": "left",
+          "label": "甜品店靠窗茶座",
+          "default_pose": "drinking_tea"
+        },
+        "door_mat": {
+          "tile": [
+            8,
+            10
+          ],
+          "facing": "down",
+          "label": "甜品店门口"
+        }
+      },
+      "portals": [
+        {
+          "portal_id": "portal_bakery_exit",
+          "target_zone": "town_street",
+          "target_scene": "town_street",
+          "tile": [
+            8,
+            11
+          ],
+          "target_tile": [
+            15,
+            7
+          ],
+          "facing": "down",
+          "label": "回到石板街",
+          "unlocked": true
+        }
+      ],
+      "ambient": {
+        "default_time_of_day": "afternoon",
+        "time_tints": {
+          "morning": {
+            "tint": "#FFF2DF",
+            "light_energy": 0.98
+          },
+          "afternoon": {
+            "tint": "#FFF9EE",
+            "light_energy": 1.0
+          },
+          "dusk": {
+            "tint": "#F4CAA7",
+            "light_energy": 0.95
+          },
+          "night": {
+            "tint": "#BAA9C6",
+            "light_energy": 0.85
+          }
+        }
+      }
+    },
+    {
+      "id": "town_park",
+      "name": "微风小公园",
+      "title": "小镇微风小公园",
+      "is_outdoor": true,
+      "is_town": true,
+      "width_tiles": 18,
+      "height_tiles": 14,
+      "tile_size": 32,
+      "spawn_tile": [
+        9,
+        7
+      ],
+      "scene_path": "",
+      "backdrop": "",
+      "default_spawn": "spawn_default",
+      "spawn_markers": [
+        "spawn_default"
+      ],
+      "anchors": {
+        "center_rug": {
+          "tile": [
+            9,
+            7
+          ],
+          "facing": "down",
+          "label": "公园喷泉草坪",
+          "default_pose": "sitting_rest"
+        },
+        "park_bench": {
+          "tile": [
+            5,
+            7
+          ],
+          "facing": "right",
+          "label": "林荫长椅",
+          "default_pose": "sitting_rest"
+        },
+        "door_mat": {
+          "tile": [
+            9,
+            2
+          ],
+          "facing": "down",
+          "label": "公园北门"
+        }
+      },
+      "portals": [
+        {
+          "portal_id": "portal_park_exit",
+          "target_zone": "town_street",
+          "target_scene": "town_street",
+          "tile": [
+            9,
+            1
+          ],
+          "target_tile": [
+            4,
+            11
+          ],
+          "facing": "up",
+          "label": "回到石板街",
+          "unlocked": true
+        }
+      ],
+      "ambient": {
+        "default_time_of_day": "afternoon",
+        "time_tints": {
+          "morning": {
+            "tint": "#F9F7E1",
+            "light_energy": 1.0
+          },
+          "afternoon": {
+            "tint": "#FFFFFF",
+            "light_energy": 1.0
+          },
+          "dusk": {
+            "tint": "#F2C8A1",
+            "light_energy": 0.92
+          },
+          "night": {
+            "tint": "#849BC9",
+            "light_energy": 0.7
+          }
+        }
+      }
+    },
+    {
+      "id": "town_library",
+      "name": "静谧图书馆",
+      "title": "小镇静谧图书馆",
+      "is_outdoor": false,
+      "is_town": true,
+      "width_tiles": 16,
+      "height_tiles": 12,
+      "tile_size": 32,
+      "spawn_tile": [
+        8,
+        7
+      ],
+      "scene_path": "",
+      "backdrop": "",
+      "default_spawn": "spawn_default",
+      "spawn_markers": [
+        "spawn_default"
+      ],
+      "anchors": {
+        "center_rug": {
+          "tile": [
+            8,
+            7
+          ],
+          "facing": "up",
+          "label": "图书馆借阅厅",
+          "default_pose": "reading"
+        },
+        "reading_desk": {
+          "tile": [
+            4,
+            5
+          ],
+          "facing": "up",
+          "label": "窗边阅览桌",
+          "default_pose": "reading"
+        },
+        "door_mat": {
+          "tile": [
+            8,
+            10
+          ],
+          "facing": "down",
+          "label": "图书馆门口"
+        }
+      },
+      "portals": [
+        {
+          "portal_id": "portal_library_exit",
+          "target_zone": "town_street",
+          "target_scene": "town_street",
+          "tile": [
+            8,
+            11
+          ],
+          "target_tile": [
+            15,
+            11
+          ],
+          "facing": "down",
+          "label": "回到石板街",
+          "unlocked": true
+        }
+      ],
+      "ambient": {
+        "default_time_of_day": "afternoon",
+        "time_tints": {
+          "morning": {
+            "tint": "#F7F0E2",
+            "light_energy": 0.96
+          },
+          "afternoon": {
+            "tint": "#FFF8EC",
+            "light_energy": 0.98
+          },
+          "dusk": {
+            "tint": "#EBC4A0",
+            "light_energy": 0.92
+          },
+          "night": {
+            "tint": "#A89EC0",
+            "light_energy": 0.82
+          }
+        }
+      }
+    }
+  ],
+  "activities": [
+    {
+      "id": "read_book",
+      "label": "在原木书桌看书",
+      "zone": "house_1f",
+      "anchor": "bookshelf",
+      "pose": "reading",
+      "godot_action": "read",
+      "duration": [
+        600,
+        1500
+      ],
+      "needs_effect": {
+        "curiosity": 18,
+        "comfort": 6,
+        "energy": -4
+      },
+      "requires": {
+        "indoor": false
+      },
+      "tags": [
+        "quiet",
+        "indoor",
+        "study"
+      ]
+    },
+    {
+      "id": "drink_tea",
+      "label": "在茶吧台慢慢喝茶",
+      "zone": "house_1f",
+      "anchor": "tea_bar",
+      "pose": "drinking_tea",
+      "godot_action": "tea",
+      "duration": [
+        420,
+        900
+      ],
+      "needs_effect": {
+        "hydration": 22,
+        "comfort": 8,
+        "energy": 5
+      },
+      "requires": {},
+      "tags": [
+        "hydration",
+        "indoor",
+        "relax"
+      ]
+    },
+    {
+      "id": "eat_pantry_snack",
+      "label": "在茶吧台吃小点心",
+      "zone": "house_1f",
+      "anchor": "tea_bar",
+      "pose": "eating_snack",
+      "godot_action": "eat",
+      "duration": [
+        300,
+        600
+      ],
+      "needs_effect": {
+        "satiety": 26,
+        "comfort": 10,
+        "energy": 6
+      },
+      "requires": {
+        "any_dish": true
+      },
+      "tags": [
+        "satiety",
+        "indoor",
+        "food"
+      ]
+    },
+    {
+      "id": "bake_pastry",
+      "label": "在厨房烤点心",
+      "zone": "house_1f",
+      "anchor": "kitchen_oven",
+      "pose": "baking",
+      "godot_action": "bake",
+      "duration": [
+        480,
+        900
+      ],
+      "needs_effect": {
+        "curiosity": 10,
+        "comfort": 8,
+        "energy": -6
+      },
+      "requires": {
+        "can_bake": true
+      },
+      "tags": [
+        "cooking",
+        "indoor",
+        "food"
+      ]
+    },
+    {
+      "id": "pet_mikan",
+      "label": "陪橘猫蜜柑玩",
+      "zone": "house_1f",
+      "anchor": "cat_cushion",
+      "pose": "petting_cat",
+      "godot_action": "pet",
+      "duration": [
+        360,
+        720
+      ],
+      "needs_effect": {
+        "comfort": 14,
+        "social": 12,
+        "energy": 2
+      },
+      "requires": {},
+      "tags": [
+        "pet",
+        "indoor",
+        "mood"
+      ]
+    },
+    {
+      "id": "listen_music",
+      "label": "在落地窗边听歌发呆",
+      "zone": "house_1f",
+      "anchor": "window_nook",
+      "pose": "listening_music",
+      "godot_action": "read",
+      "duration": [
+        480,
+        1200
+      ],
+      "needs_effect": {
+        "comfort": 12,
+        "energy": 6
+      },
+      "requires": {},
+      "tags": [
+        "relax",
+        "indoor",
+        "rainy_fav"
+      ]
+    },
+    {
+      "id": "sofa_rest",
+      "label": "在暖灯懒人沙发角小憩",
+      "zone": "house_1f",
+      "anchor": "cozy_sofa",
+      "pose": "sitting_rest",
+      "godot_action": "sofa_rest",
+      "duration": [
+        480,
+        960
+      ],
+      "cooldown_sec": 1800,
+      "needs_effect": {
+        "energy": 15,
+        "comfort": 12
+      },
+      "requires": {},
+      "tags": [
+        "rest",
+        "relax",
+        "indoor",
+        "mood"
+      ]
+    },
+    {
+      "id": "yard_tea",
+      "label": "在星糖前院茶桌吹风喝茶",
+      "zone": "front_yard",
+      "anchor": "yard_tea_table",
+      "pose": "gazebo_tea",
+      "godot_action": "front_yard_tea",
+      "duration": [
+        480,
+        1080
+      ],
+      "needs_effect": {
+        "hydration": 18,
+        "comfort": 12,
+        "energy": 4
+      },
+      "requires": {
+        "weather_not": [
+          "rainy",
+          "stormy",
+          "snowy"
+        ],
+        "hours": [
+          7,
+          21
+        ]
+      },
+      "tags": [
+        "outdoor",
+        "hydration",
+        "relax"
+      ]
+    },
+    {
+      "id": "front_yard_afternoon_tea",
+      "label": "在树下茶桌享用下午茶",
+      "zone": "front_yard",
+      "anchor": "yard_tea_table",
+      "pose": "gazebo_tea",
+      "godot_action": "front_yard_tea",
+      "duration": [
+        360,
+        720
+      ],
+      "needs_effect": {
+        "comfort": 14,
+        "hydration": 16,
+        "energy": 8
+      },
+      "requires": {
+        "any_dish": true,
+        "weather_not": [
+          "rainy",
+          "stormy",
+          "snowy"
+        ],
+        "hours": [
+          7,
+          22
+        ]
+      },
+      "tags": [
+        "outdoor",
+        "food",
+        "relax",
+        "mood"
+      ]
+    },
+    {
+      "id": "tend_front_garden",
+      "label": "照看前院高架花箱",
+      "zone": "front_yard",
+      "anchor": "strawberry_patch",
+      "pose": "watering_plants",
+      "godot_action": "front_yard_garden_watch",
+      "duration": [
+        360,
+        720
+      ],
+      "needs_effect": {
+        "curiosity": 10,
+        "comfort": 8,
+        "energy": -5
+      },
+      "requires": {
+        "weather_not": [
+          "stormy"
+        ],
+        "hours": [
+          7,
+          20
+        ]
+      },
+      "tags": [
+        "outdoor",
+        "farm"
+      ]
+    },
+    {
+      "id": "tend_backyard_farm",
+      "label": "去后院菜园巡视浇水",
+      "zone": "back_yard",
+      "anchor": "farm_patch_center",
+      "pose": "watering_plants",
+      "godot_action": "back_yard_idle",
+      "duration": [
+        420,
+        840
+      ],
+      "needs_effect": {
+        "curiosity": 12,
+        "comfort": 8,
+        "energy": -6
+      },
+      "requires": {
+        "weather_not": [
+          "stormy"
+        ],
+        "hours": [
+          7,
+          20
+        ]
+      },
+      "tags": [
+        "outdoor",
+        "farm"
+      ]
+    },
+    {
+      "id": "stargaze",
+      "label": "在星空阁楼用望远镜看星星",
+      "zone": "house_2f",
+      "anchor": "telescope",
+      "pose": "stargazing",
+      "godot_action": "stargaze",
+      "duration": [
+        480,
+        1200
+      ],
+      "needs_effect": {
+        "curiosity": 18,
+        "comfort": 12,
+        "energy": -2
+      },
+      "requires": {
+        "hours": [
+          19,
+          24
+        ]
+      },
+      "tags": [
+        "night",
+        "indoor",
+        "quiet"
+      ]
+    },
+    {
+      "id": "sleep_attic",
+      "label": "在星空阁楼星星小床安睡",
+      "zone": "house_2f",
+      "anchor": "bed",
+      "pose": "sleeping",
+      "godot_action": "sleep",
+      "duration": [
+        1800,
+        3600
+      ],
+      "needs_effect": {
+        "energy": 35,
+        "comfort": 15
+      },
+      "requires": {
+        "hours": [
+          0,
+          7
+        ]
+      },
+      "tags": [
+        "sleep",
+        "night",
+        "indoor"
+      ]
+    },
+    {
+      "id": "nap_attic",
+      "label": "在阁楼毛绒角落小憩",
+      "zone": "house_2f",
+      "anchor": "plush_beanbag",
+      "pose": "sitting_rest",
+      "godot_action": "house_2f_rest",
+      "duration": [
+        600,
+        1200
+      ],
+      "needs_effect": {
+        "energy": 20,
+        "comfort": 10
+      },
+      "requires": {},
+      "tags": [
+        "rest",
+        "indoor"
+      ]
+    },
+    {
+      "id": "shop_grocery_run",
+      "label": "去小镇杂货铺买烘焙原料",
+      "zone": "town_grocery",
+      "anchor": "shop_counter",
+      "pose": "react_happy",
+      "godot_action": "",
+      "duration": [
+        600,
+        1200
+      ],
+      "needs_effect": {
+        "social": 12,
+        "curiosity": 10,
+        "energy": -8
+      },
+      "requires": {
+        "hours": [
+          8,
+          20
+        ],
+        "weather_not": [
+          "stormy"
+        ]
+      },
+      "tags": [
+        "town",
+        "shop",
+        "grocery"
+      ]
+    },
+    {
+      "id": "visit_town_bakery",
+      "label": "去可可甜品店喝下午茶聊聊天",
+      "zone": "town_bakery",
+      "anchor": "cafe_table",
+      "pose": "drinking_tea",
+      "godot_action": "",
+      "duration": [
+        600,
+        1200
+      ],
+      "needs_effect": {
+        "social": 20,
+        "comfort": 14,
+        "hydration": 15,
+        "satiety": 12,
+        "energy": -4
+      },
+      "requires": {
+        "hours": [
+          9,
+          20
+        ],
+        "weather_not": [
+          "stormy"
+        ]
+      },
+      "tags": [
+        "town",
+        "social",
+        "bakery"
+      ]
+    },
+    {
+      "id": "walk_town_park",
+      "label": "去小镇微风小公园散心",
+      "zone": "town_park",
+      "anchor": "park_bench",
+      "pose": "sitting_rest",
+      "godot_action": "",
+      "duration": [
+        600,
+        1200
+      ],
+      "needs_effect": {
+        "comfort": 22,
+        "social": 8,
+        "energy": 4
+      },
+      "requires": {
+        "hours": [
+          7,
+          20
+        ],
+        "weather_not": [
+          "rainy",
+          "stormy",
+          "snowy"
+        ]
+      },
+      "tags": [
+        "town",
+        "outdoor",
+        "mood"
+      ]
+    },
+    {
+      "id": "read_town_library",
+      "label": "去小镇图书馆借书阅读",
+      "zone": "town_library",
+      "anchor": "reading_desk",
+      "pose": "reading",
+      "godot_action": "",
+      "duration": [
+        900,
+        1500
+      ],
+      "needs_effect": {
+        "curiosity": 26,
+        "social": 8,
+        "comfort": 10,
+        "energy": -5
+      },
+      "requires": {
+        "hours": [
+          9,
+          21
+        ]
+      },
+      "tags": [
+        "town",
+        "study",
+        "indoor"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "item_seed_strawberry",
+      "name": "星夜草莓种子",
+      "category": "seed",
+      "icon": "res://assets/art/items/crops/icon_seed_strawberry.png",
+      "sell_price": 20,
+      "buy_price": 40,
+      "description": "星夜草莓的种子，种在前院高架花箱。"
+    },
+    {
+      "id": "item_seed_carrot",
+      "name": "脆甜胡萝卜种子",
+      "category": "seed",
+      "icon": "res://assets/art/items/crops/icon_seed_carrot.png",
+      "sell_price": 10,
+      "buy_price": 20,
+      "description": "脆甜胡萝卜的种子，种在后院农田。"
+    },
+    {
+      "id": "item_seed_tomato",
+      "name": "暮光番茄种子",
+      "category": "seed",
+      "icon": "res://assets/art/items/crops/icon_seed_tomato.png",
+      "sell_price": 15,
+      "buy_price": 30,
+      "description": "暮光番茄的种子，需搭竹架，种在后院农田。"
+    },
+    {
+      "id": "item_seed_lavender",
+      "name": "晚安薰衣草种子",
+      "category": "seed",
+      "icon": "res://assets/art/items/crops/icon_seed_lavender.png",
+      "sell_price": 12,
+      "buy_price": 25,
+      "description": "晚安薰衣草的种子，种在前院高架花箱。"
+    },
+    {
+      "id": "item_strawberry",
+      "name": "星夜草莓",
+      "category": "crop",
+      "icon": "res://assets/art/items/crops/icon_strawberry.png",
+      "sell_price": 35,
+      "buy_price": 55,
+      "satiety": 12,
+      "hydration": 10,
+      "mood_boost": 0.08,
+      "energy_boost": 0.06,
+      "bond_exp": 5,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "刚摘的星夜草莓水灵灵的，酸甜多汁~",
+      "description": "甜香多汁的红草莓，草莓曲奇的灵魂原料。"
+    },
+    {
+      "id": "item_carrot",
+      "name": "脆甜胡萝卜",
+      "category": "crop",
+      "icon": "res://assets/art/items/crops/icon_carrot.png",
+      "sell_price": 30,
+      "buy_price": 45,
+      "description": "脆甜爽口的根茎蔬菜，后院常备口粮。"
+    },
+    {
+      "id": "item_tomato",
+      "name": "暮光番茄",
+      "category": "crop",
+      "icon": "res://assets/art/items/crops/icon_tomato.png",
+      "sell_price": 28,
+      "buy_price": 42,
+      "description": "饱满多汁的番茄，适合做成汤或酱。"
+    },
+    {
+      "id": "item_lavender",
+      "name": "薰衣草",
+      "category": "crop",
+      "icon": "res://assets/art/items/crops/icon_lavender.png",
+      "sell_price": 20,
+      "buy_price": 35,
+      "description": "前院香草花，冲泡花茶的最佳主角。"
+    },
+    {
+      "id": "item_apple",
+      "name": "暮园红苹果",
+      "category": "crop",
+      "icon": "res://assets/art/items/crops/icon_apple.png",
+      "sell_price": 38,
+      "buy_price": 58,
+      "satiety": 14,
+      "hydration": 12,
+      "mood_boost": 0.08,
+      "energy_boost": 0.07,
+      "bond_exp": 6,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "后院苹果树上刚摘下来的红苹果，咔嚓一口脆甜多汁~",
+      "description": "后院苹果树结出的饱满红果，果香清甜脆爽。"
+    },
+    {
+      "id": "item_pear",
+      "name": "金蜜梨",
+      "category": "crop",
+      "icon": "res://assets/art/items/crops/icon_pear.png",
+      "sell_price": 42,
+      "buy_price": 64,
+      "satiety": 15,
+      "hydration": 16,
+      "mood_boost": 0.09,
+      "energy_boost": 0.07,
+      "bond_exp": 6,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "金黄饱满的金蜜梨，蜜汁满满，烤成梨派一定更香~",
+      "description": "后院梨树结出的蜜黄色甜梨，制作蜂蜜烤梨派的核心原料。"
+    },
+    {
+      "id": "item_plum",
+      "name": "暮星紫李",
+      "category": "crop",
+      "icon": "res://assets/art/items/crops/icon_plum.png",
+      "sell_price": 45,
+      "buy_price": 68,
+      "satiety": 14,
+      "hydration": 14,
+      "mood_boost": 0.09,
+      "energy_boost": 0.07,
+      "bond_exp": 6,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "挂着一层薄霜的暮星紫李，酸酸甜甜超适合熬果酱~",
+      "description": "后院紫李树结出的深紫甜李，制作紫李果酱挞的核心原料。"
+    },
+    {
+      "id": "item_flour",
+      "name": "小麦面粉",
+      "category": "ingredient",
+      "icon": "res://assets/art/items/crops/icon_flour.png",
+      "sell_price": 15,
+      "buy_price": 22,
+      "description": "烘焙曲奇与面包的基础原料。"
+    },
+    {
+      "id": "item_butter",
+      "name": "黄油",
+      "category": "ingredient",
+      "icon": "res://assets/art/items/crops/icon_butter.png",
+      "sell_price": 20,
+      "buy_price": 28,
+      "description": "让曲奇酥松香浓的关键。"
+    },
+    {
+      "id": "item_honey",
+      "name": "蜂蜜",
+      "category": "ingredient",
+      "icon": "res://assets/art/items/crops/icon_honey.png",
+      "sell_price": 30,
+      "buy_price": 40,
+      "description": "给花茶添上一抹温柔甜意。"
+    },
+    {
+      "id": "item_dish_strawberry_cookie",
+      "name": "草莓曲奇",
+      "category": "dish",
+      "feed_category": "snack",
+      "icon": "res://assets/art/items/dishes/icon_strawberry_cookie.png",
+      "sell_price": 70,
+      "buy_price": 95,
+      "satiety": 22,
+      "hydration": -4,
+      "mood_boost": 0.11,
+      "energy_boost": 0.09,
+      "bond_exp": 7,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "刚烤好的草莓曲奇，酥得掉渣，第一块先分你~",
+      "description": "刚出炉的草莓曲奇，果香与焦糖香交织。"
+    },
+    {
+      "id": "item_dish_lavender_tea",
+      "name": "晚安薰衣草花茶",
+      "category": "dish",
+      "feed_category": "drink",
+      "icon": "res://assets/art/items/dishes/icon_lavender_tea.png",
+      "sell_price": 75,
+      "buy_price": 100,
+      "satiety": 5,
+      "hydration": 36,
+      "mood_boost": 0.1,
+      "energy_boost": 0.1,
+      "bond_exp": 7,
+      "pose": "drinking_tea",
+      "anchor_id": "tea_bar",
+      "line": "薰衣草花茶温温的，喝下去肩膀都松啦~",
+      "description": "安神助眠的薰衣草花茶，最适合夜谈。"
+    },
+    {
+      "id": "item_dish_tomato_soup",
+      "name": "暮光番茄浓汤",
+      "category": "dish",
+      "feed_category": "snack",
+      "icon": "res://assets/art/items/dishes/icon_tomato_soup.png",
+      "sell_price": 90,
+      "buy_price": 120,
+      "satiety": 32,
+      "hydration": 18,
+      "mood_boost": 0.09,
+      "energy_boost": 0.11,
+      "bond_exp": 8,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "番茄汤熬到起沙，酸酸暖暖的，喝完手心都热了~",
+      "description": "熬到起沙的番茄浓汤，酸甜暖胃，配烤面包最好。"
+    },
+    {
+      "id": "item_dish_carrot_cake",
+      "name": "脆甜胡萝卜小蛋糕",
+      "category": "dish",
+      "feed_category": "snack",
+      "icon": "res://assets/art/items/dishes/icon_carrot_cake.png",
+      "sell_price": 110,
+      "buy_price": 145,
+      "satiety": 28,
+      "hydration": -3,
+      "mood_boost": 0.13,
+      "energy_boost": 0.1,
+      "bond_exp": 9,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "胡萝卜小蛋糕软乎乎的，甜得很温柔，一点也不硬~",
+      "description": "软乎乎的胡萝卜小蛋糕，甜而不腻，蔬菜也变可爱了。"
+    },
+    {
+      "id": "item_dish_pear_pie",
+      "name": "蜂蜜烤梨派",
+      "category": "dish",
+      "feed_category": "snack",
+      "icon": "res://assets/art/items/dishes/icon_pear_pie.png",
+      "sell_price": 125,
+      "buy_price": 160,
+      "satiety": 34,
+      "hydration": 4,
+      "mood_boost": 0.14,
+      "energy_boost": 0.12,
+      "bond_exp": 10,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "刚出炉的蜂蜜烤梨派热乎乎的，焦糖梨香配酥皮太治愈啦~",
+      "description": "用金蜜梨与百花蜜慢烤出的金黄网纹派，酥脆多汁、暖甜满屋。"
+    },
+    {
+      "id": "item_dish_plum_tart",
+      "name": "紫李果酱挞",
+      "category": "dish",
+      "feed_category": "snack",
+      "icon": "res://assets/art/items/dishes/icon_plum_tart.png",
+      "sell_price": 130,
+      "buy_price": 168,
+      "satiety": 30,
+      "hydration": 6,
+      "mood_boost": 0.15,
+      "energy_boost": 0.11,
+      "bond_exp": 10,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "酸甜浓郁的紫李果酱挞，亮晶晶的果酱像暮色里的星光~",
+      "description": "暮星紫李慢熬成的宝石果酱填入黄油挞壳，酸甜轻盈配茶正好。"
+    },
+    {
+      "id": "hot_cocoa",
+      "name": "棉花糖热可可",
+      "category": "drink",
+      "feed_category": "drink",
+      "sell_price": 45,
+      "buy_price": 60,
+      "satiety": 10,
+      "hydration": 30,
+      "mood_boost": 0.08,
+      "energy_boost": 0.1,
+      "bond_exp": 5,
+      "pose": "drinking_tea",
+      "anchor_id": "tea_bar",
+      "line": "哇，是热可可！闻着就暖乎乎的，第一口先分你一半~"
+    },
+    {
+      "id": "black_tea",
+      "name": "蜜桃热红茶",
+      "category": "drink",
+      "feed_category": "drink",
+      "sell_price": 40,
+      "buy_price": 55,
+      "satiety": 5,
+      "hydration": 35,
+      "mood_boost": 0.06,
+      "energy_boost": 0.08,
+      "bond_exp": 5,
+      "pose": "drinking_tea",
+      "anchor_id": "tea_bar",
+      "line": "蜜桃红茶呀，甜甜的香气刚好，我慢慢喝给你看。"
+    },
+    {
+      "id": "lemon_water",
+      "name": "薄荷冰柠檬水",
+      "category": "drink",
+      "feed_category": "drink",
+      "sell_price": 30,
+      "buy_price": 45,
+      "satiety": 5,
+      "hydration": 40,
+      "mood_boost": 0.06,
+      "energy_boost": 0.06,
+      "bond_exp": 4,
+      "pose": "drinking_tea",
+      "anchor_id": "tea_bar",
+      "line": "薄荷柠檬水好清爽，刚好把脑袋里的小迷糊吹散啦。"
+    },
+    {
+      "id": "coffee",
+      "name": "手冲拿铁咖啡",
+      "category": "drink",
+      "feed_category": "drink",
+      "sell_price": 50,
+      "buy_price": 68,
+      "satiety": 5,
+      "hydration": 25,
+      "mood_boost": 0.05,
+      "energy_boost": 0.18,
+      "bond_exp": 5,
+      "pose": "drinking_tea",
+      "anchor_id": "tea_bar",
+      "line": "手冲拿铁！今天也能打起精神陪主人多聊一会儿了。"
+    },
+    {
+      "id": "strawberry_cake",
+      "name": "草莓奶油小蛋糕",
+      "category": "snack",
+      "feed_category": "snack",
+      "sell_price": 80,
+      "buy_price": 105,
+      "satiety": 35,
+      "hydration": -5,
+      "mood_boost": 0.12,
+      "energy_boost": 0.1,
+      "bond_exp": 8,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "是草莓奶油小蛋糕！还是你最懂我，第一口先替你尝尝甜不甜~"
+    },
+    {
+      "id": "star_candy",
+      "name": "星糖专属流心糖",
+      "category": "snack",
+      "feed_category": "snack",
+      "sell_price": 35,
+      "buy_price": 50,
+      "satiety": 15,
+      "hydration": 0,
+      "mood_boost": 0.15,
+      "energy_boost": 0.08,
+      "bond_exp": 10,
+      "pose": "eating_snack",
+      "anchor_id": "center_rug",
+      "line": "星糖专属的流心糖……我要小口小口地吃，才不辜负它。"
+    },
+    {
+      "id": "macaron",
+      "name": "蓝白海盐马卡龙",
+      "category": "snack",
+      "feed_category": "snack",
+      "sell_price": 55,
+      "buy_price": 75,
+      "satiety": 25,
+      "hydration": -5,
+      "mood_boost": 0.1,
+      "energy_boost": 0.08,
+      "bond_exp": 6,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "蓝白海盐马卡龙，颜色好适合今天，配茶刚刚好。"
+    },
+    {
+      "id": "pudding",
+      "name": "焦糖布丁",
+      "category": "snack",
+      "feed_category": "snack",
+      "sell_price": 50,
+      "buy_price": 70,
+      "satiety": 25,
+      "hydration": 10,
+      "mood_boost": 0.09,
+      "energy_boost": 0.07,
+      "bond_exp": 6,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "焦糖布丁晃悠悠的，我先替它稳住，再稳稳吃掉。"
+    },
+    {
+      "id": "osmanthus_tea",
+      "name": "桂花乌龙热茶",
+      "category": "drink",
+      "feed_category": "drink",
+      "sell_price": 48,
+      "buy_price": 65,
+      "satiety": 5,
+      "hydration": 35,
+      "mood_boost": 0.09,
+      "energy_boost": 0.07,
+      "bond_exp": 6,
+      "pose": "gazebo_tea",
+      "anchor_id": "tea_bar",
+      "line": "桂花乌龙热茶呀，香气先从鼻尖甜到心里，我慢慢喝给你看~"
+    },
+    {
+      "id": "strawberry_pie",
+      "name": "现烤草莓派",
+      "category": "snack",
+      "feed_category": "snack",
+      "sell_price": 85,
+      "buy_price": 115,
+      "satiety": 40,
+      "hydration": -5,
+      "mood_boost": 0.14,
+      "energy_boost": 0.12,
+      "bond_exp": 10,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "刚出炉的草莓派！我先吹一吹，再分你一大口~"
+    },
+    {
+      "id": "star_cookie",
+      "name": "星星黄油曲奇",
+      "category": "snack",
+      "feed_category": "snack",
+      "sell_price": 45,
+      "buy_price": 62,
+      "satiety": 20,
+      "hydration": -5,
+      "mood_boost": 0.1,
+      "energy_boost": 0.08,
+      "bond_exp": 7,
+      "pose": "eating_snack",
+      "anchor_id": "center_rug",
+      "line": "星星黄油曲奇酥酥的，配热茶刚刚好。"
+    },
+    {
+      "id": "fresh_strawberry",
+      "name": "庭院现摘鲜草莓",
+      "category": "snack",
+      "feed_category": "snack",
+      "sell_price": 35,
+      "buy_price": 50,
+      "satiety": 15,
+      "hydration": 15,
+      "mood_boost": 0.11,
+      "energy_boost": 0.08,
+      "bond_exp": 7,
+      "pose": "eating_snack",
+      "anchor_id": "center_rug",
+      "line": "自己院里摘的草莓，酸酸甜甜，最新鲜啦~"
+    },
+    {
+      "id": "gift_snack",
+      "name": "暖心小食礼盒",
+      "category": "snack",
+      "feed_category": "snack",
+      "sell_price": 40,
+      "buy_price": 60,
+      "satiety": 24,
+      "hydration": 2,
+      "mood_boost": 0.1,
+      "energy_boost": 0.08,
+      "bond_exp": 6,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "哇，闻起来好香！我这就端去茶吧小口尝尝~"
+    },
+    {
+      "id": "gift_drink",
+      "name": "暖心饮品礼盒",
+      "category": "drink",
+      "feed_category": "drink",
+      "sell_price": 40,
+      "buy_price": 60,
+      "satiety": 6,
+      "hydration": 32,
+      "mood_boost": 0.09,
+      "energy_boost": 0.08,
+      "bond_exp": 6,
+      "pose": "drinking_tea",
+      "anchor_id": "tea_bar",
+      "line": "刚好有点口渴，捧着慢慢喝真舒服~"
+    }
+  ],
+  "crops": [
+    {
+      "id": "crop_strawberry",
+      "name": "星夜草莓",
+      "category": "fruit",
+      "plot_type": "raised_bed",
+      "grid_size": [
+        1,
+        1
+      ],
+      "seasons": [
+        "spring",
+        "summer"
+      ],
+      "requires_trellis": false,
+      "water_needed_per_day": true,
+      "water_duration_sec": 7200,
+      "growth_stages": [
+        {
+          "stage_index": 0,
+          "stage_name": "seed",
+          "days_required": 1,
+          "stage_seconds": 2400,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 1,
+          "stage_name": "sprout",
+          "days_required": 1,
+          "stage_seconds": 3600,
+          "sprite_frame": 1
+        },
+        {
+          "stage_index": 2,
+          "stage_name": "flowering",
+          "days_required": 2,
+          "stage_seconds": 4800,
+          "sprite_frame": 2
+        },
+        {
+          "stage_index": 3,
+          "stage_name": "mature",
+          "days_required": 0,
+          "stage_seconds": 0,
+          "sprite_frame": 3
+        }
+      ],
+      "regrow_days": 2,
+      "regrow_sec": 5400,
+      "regrow_stage_index": 2,
+      "seed_item_id": "item_seed_strawberry",
+      "harvest_item_id": "item_strawberry",
+      "yield_min": 2,
+      "yield_max": 3,
+      "quality_weights": {
+        "normal": 0.7,
+        "silver": 0.22,
+        "gold": 0.08
+      },
+      "buy_seed_price": 40,
+      "sell_price": 35,
+      "assets": {
+        "sprite_sheet": "res://assets/art/crops/crop_strawberry_stages.png",
+        "frame_size": [
+          96,
+          96
+        ],
+        "pivot": [
+          48,
+          84
+        ],
+        "icon": "res://assets/art/items/crops/icon_strawberry.png"
+      },
+      "description": "在微凉夜风中结出甜香红果，是草莓曲奇与草莓挞的必备原料。"
+    },
+    {
+      "id": "crop_lavender",
+      "name": "晚安薰衣草",
+      "category": "herb",
+      "plot_type": "raised_bed",
+      "grid_size": [
+        1,
+        1
+      ],
+      "seasons": [
+        "spring",
+        "summer"
+      ],
+      "requires_trellis": false,
+      "water_needed_per_day": true,
+      "water_duration_sec": 7200,
+      "growth_stages": [
+        {
+          "stage_index": 0,
+          "stage_name": "seed",
+          "days_required": 1,
+          "stage_seconds": 1800,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 1,
+          "stage_name": "sprout",
+          "days_required": 1,
+          "stage_seconds": 2400,
+          "sprite_frame": 1
+        },
+        {
+          "stage_index": 2,
+          "stage_name": "growing",
+          "days_required": 2,
+          "stage_seconds": 3000,
+          "sprite_frame": 2
+        },
+        {
+          "stage_index": 3,
+          "stage_name": "mature",
+          "days_required": 0,
+          "stage_seconds": 0,
+          "sprite_frame": 3
+        }
+      ],
+      "regrow_days": 0,
+      "regrow_sec": 0,
+      "regrow_stage_index": 0,
+      "seed_item_id": "item_seed_lavender",
+      "harvest_item_id": "item_lavender",
+      "yield_min": 2,
+      "yield_max": 3,
+      "quality_weights": {
+        "normal": 0.7,
+        "silver": 0.22,
+        "gold": 0.08
+      },
+      "buy_seed_price": 25,
+      "sell_price": 20,
+      "assets": {
+        "sprite_sheet": "res://assets/art/crops/crop_lavender_stages.png",
+        "frame_size": [
+          96,
+          128
+        ],
+        "pivot": [
+          48,
+          116
+        ],
+        "icon": "res://assets/art/items/crops/icon_lavender.png"
+      },
+      "description": "前院花箱里轻轻摇晃的紫色花穗，摘下来泡一杯晚安花茶刚好。"
+    },
+    {
+      "id": "crop_carrot",
+      "name": "脆甜胡萝卜",
+      "category": "vegetable",
+      "plot_type": "field_plot",
+      "grid_size": [
+        1,
+        1
+      ],
+      "seasons": [
+        "spring",
+        "autumn"
+      ],
+      "requires_trellis": false,
+      "water_needed_per_day": true,
+      "water_duration_sec": 7200,
+      "growth_stages": [
+        {
+          "stage_index": 0,
+          "stage_name": "seed",
+          "days_required": 1,
+          "stage_seconds": 1800,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 1,
+          "stage_name": "sprout",
+          "days_required": 2,
+          "stage_seconds": 1800,
+          "sprite_frame": 1
+        },
+        {
+          "stage_index": 2,
+          "stage_name": "growing",
+          "days_required": 2,
+          "stage_seconds": 1800,
+          "sprite_frame": 2
+        },
+        {
+          "stage_index": 3,
+          "stage_name": "mature",
+          "days_required": 0,
+          "stage_seconds": 0,
+          "sprite_frame": 3
+        }
+      ],
+      "regrow_days": 0,
+      "regrow_sec": 0,
+      "regrow_stage_index": 0,
+      "seed_item_id": "item_seed_carrot",
+      "harvest_item_id": "item_carrot",
+      "yield_min": 1,
+      "yield_max": 2,
+      "quality_weights": {
+        "normal": 0.7,
+        "silver": 0.22,
+        "gold": 0.08
+      },
+      "buy_seed_price": 20,
+      "sell_price": 30,
+      "assets": {
+        "sprite_sheet": "res://assets/art/crops/crop_carrot_stages.png",
+        "frame_size": [
+          64,
+          96
+        ],
+        "pivot": [
+          32,
+          84
+        ],
+        "icon": "res://assets/art/items/crops/icon_carrot.png"
+      },
+      "description": "扎根泥土的脆甜根茎，后院最省心的常备蔬菜。"
+    },
+    {
+      "id": "crop_tomato",
+      "name": "暮光番茄",
+      "category": "vegetable",
+      "plot_type": "field_plot",
+      "grid_size": [
+        1,
+        1
+      ],
+      "seasons": [
+        "summer",
+        "autumn"
+      ],
+      "requires_trellis": true,
+      "water_needed_per_day": true,
+      "water_duration_sec": 7200,
+      "growth_stages": [
+        {
+          "stage_index": 0,
+          "stage_name": "seed",
+          "days_required": 1,
+          "stage_seconds": 3600,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 1,
+          "stage_name": "sprout",
+          "days_required": 2,
+          "stage_seconds": 3600,
+          "sprite_frame": 1
+        },
+        {
+          "stage_index": 2,
+          "stage_name": "growing",
+          "days_required": 2,
+          "stage_seconds": 3600,
+          "sprite_frame": 2
+        },
+        {
+          "stage_index": 3,
+          "stage_name": "flowering",
+          "days_required": 2,
+          "stage_seconds": 3600,
+          "sprite_frame": 3
+        },
+        {
+          "stage_index": 4,
+          "stage_name": "mature",
+          "days_required": 0,
+          "stage_seconds": 0,
+          "sprite_frame": 4
+        }
+      ],
+      "regrow_days": 3,
+      "regrow_sec": 7200,
+      "regrow_stage_index": 2,
+      "seed_item_id": "item_seed_tomato",
+      "harvest_item_id": "item_tomato",
+      "yield_min": 2,
+      "yield_max": 4,
+      "quality_weights": {
+        "normal": 0.75,
+        "silver": 0.2,
+        "gold": 0.05
+      },
+      "buy_seed_price": 30,
+      "sell_price": 28,
+      "assets": {
+        "sprite_sheet": "res://assets/art/crops/crop_tomato_stages.png",
+        "frame_size": [
+          96,
+          192
+        ],
+        "pivot": [
+          48,
+          176
+        ],
+        "icon": "res://assets/art/items/crops/icon_tomato.png"
+      },
+      "description": "沿着竹架攀爬生长的饱满番茄，汁水浓郁，是前期的耐心大丰收。"
+    },
+    {
+      "id": "orchard_apple",
+      "name": "暮园红苹果",
+      "category": "fruit",
+      "plot_type": "orchard_tree",
+      "grid_size": [
+        1,
+        1
+      ],
+      "seasons": [
+        "spring",
+        "summer",
+        "autumn"
+      ],
+      "requires_trellis": false,
+      "water_needed_per_day": false,
+      "water_duration_sec": 7200,
+      "growth_stages": [
+        {
+          "stage_index": 0,
+          "stage_name": "flowering",
+          "days_required": 1,
+          "stage_seconds": 3600,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 1,
+          "stage_name": "unripe",
+          "days_required": 1,
+          "stage_seconds": 3600,
+          "sprite_frame": 1
+        },
+        {
+          "stage_index": 2,
+          "stage_name": "mature",
+          "days_required": 0,
+          "stage_seconds": 0,
+          "sprite_frame": 2
+        }
+      ],
+      "regrow_days": 1,
+      "regrow_sec": 7200,
+      "regrow_stage_index": 0,
+      "seed_item_id": "",
+      "harvest_item_id": "item_apple",
+      "yield_min": 2,
+      "yield_max": 3,
+      "quality_weights": {
+        "normal": 0.7,
+        "silver": 0.22,
+        "gold": 0.08
+      },
+      "buy_seed_price": 0,
+      "sell_price": 38,
+      "assets": {
+        "sprite_sheet": "res://assets/art/scenes/back_yard/prop_tree_apple_fruits.png",
+        "frame_size": [
+          256,
+          192
+        ],
+        "pivot": [
+          128,
+          96
+        ],
+        "icon": "res://assets/art/items/crops/icon_apple.png"
+      },
+      "description": "后院左上角的红苹果树，依次经历开花、青果与挂满红苹果的丰收周期。"
+    },
+    {
+      "id": "orchard_pear",
+      "name": "金蜜梨",
+      "category": "fruit",
+      "plot_type": "orchard_tree",
+      "grid_size": [
+        1,
+        1
+      ],
+      "seasons": [
+        "spring",
+        "summer",
+        "autumn"
+      ],
+      "requires_trellis": false,
+      "water_needed_per_day": false,
+      "water_duration_sec": 7200,
+      "growth_stages": [
+        {
+          "stage_index": 0,
+          "stage_name": "flowering",
+          "days_required": 1,
+          "stage_seconds": 4200,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 1,
+          "stage_name": "unripe",
+          "days_required": 1,
+          "stage_seconds": 4200,
+          "sprite_frame": 1
+        },
+        {
+          "stage_index": 2,
+          "stage_name": "mature",
+          "days_required": 0,
+          "stage_seconds": 0,
+          "sprite_frame": 2
+        }
+      ],
+      "regrow_days": 1,
+      "regrow_sec": 8400,
+      "regrow_stage_index": 0,
+      "seed_item_id": "",
+      "harvest_item_id": "item_pear",
+      "yield_min": 2,
+      "yield_max": 3,
+      "quality_weights": {
+        "normal": 0.68,
+        "silver": 0.24,
+        "gold": 0.08
+      },
+      "buy_seed_price": 0,
+      "sell_price": 42,
+      "assets": {
+        "sprite_sheet": "res://assets/art/scenes/back_yard/prop_tree_pear_fruits.png",
+        "frame_size": [
+          256,
+          192
+        ],
+        "pivot": [
+          128,
+          96
+        ],
+        "icon": "res://assets/art/items/crops/icon_pear.png"
+      },
+      "description": "后院中上方的金蜜梨树，成熟后挂满蜜金甜梨，是蜂蜜烤梨派的主角。"
+    },
+    {
+      "id": "orchard_plum",
+      "name": "暮星紫李",
+      "category": "fruit",
+      "plot_type": "orchard_tree",
+      "grid_size": [
+        1,
+        1
+      ],
+      "seasons": [
+        "summer",
+        "autumn"
+      ],
+      "requires_trellis": false,
+      "water_needed_per_day": false,
+      "water_duration_sec": 7200,
+      "growth_stages": [
+        {
+          "stage_index": 0,
+          "stage_name": "flowering",
+          "days_required": 1,
+          "stage_seconds": 4800,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 1,
+          "stage_name": "unripe",
+          "days_required": 1,
+          "stage_seconds": 4800,
+          "sprite_frame": 1
+        },
+        {
+          "stage_index": 2,
+          "stage_name": "mature",
+          "days_required": 0,
+          "stage_seconds": 0,
+          "sprite_frame": 2
+        }
+      ],
+      "regrow_days": 1,
+      "regrow_sec": 9600,
+      "regrow_stage_index": 0,
+      "seed_item_id": "",
+      "harvest_item_id": "item_plum",
+      "yield_min": 2,
+      "yield_max": 3,
+      "quality_weights": {
+        "normal": 0.66,
+        "silver": 0.25,
+        "gold": 0.09
+      },
+      "buy_seed_price": 0,
+      "sell_price": 45,
+      "assets": {
+        "sprite_sheet": "res://assets/art/scenes/back_yard/prop_tree_plum_fruits.png",
+        "frame_size": [
+          256,
+          192
+        ],
+        "pivot": [
+          128,
+          96
+        ],
+        "icon": "res://assets/art/items/crops/icon_plum.png"
+      },
+      "description": "后院右上方的暮星紫李树，熟透后紫润晶莹，熬成紫李果酱挞超美味。"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "recipe_strawberry_cookie",
+      "name": "草莓曲奇",
+      "station": "brick_oven",
+      "category": "bakery",
+      "unlock_condition": {
+        "type": "default"
+      },
+      "ingredients": [
+        {
+          "item_id": "item_strawberry",
+          "count": 2
+        },
+        {
+          "item_id": "item_flour",
+          "count": 1
+        },
+        {
+          "item_id": "item_butter",
+          "count": 1
+        }
+      ],
+      "cook_time_sec": 480.0,
+      "stamina_cost": 5,
+      "energy_restore": 30,
+      "mood_restore": 20,
+      "result_item_id": "item_dish_strawberry_cookie",
+      "result_count": 2,
+      "sell_price": 70,
+      "taste_tags": [
+        "sweet",
+        "fruity",
+        "crispy"
+      ],
+      "buff": {
+        "type": "move_speed_pct",
+        "value": 0.1,
+        "duration_min": 120
+      },
+      "assets": {
+        "icon": "res://assets/art/items/dishes/icon_strawberry_cookie.png",
+        "table_prop": "res://assets/art/items/dishes/table_strawberry_cookie.png"
+      },
+      "flavor_text": "把刚摘的草莓切碎揉进黄油面团，出炉时满屋都是果香与焦糖香。"
+    },
+    {
+      "id": "recipe_lavender_tea",
+      "name": "晚安薰衣草花茶",
+      "station": "tea_kettle",
+      "category": "tea",
+      "unlock_condition": {
+        "type": "default"
+      },
+      "ingredients": [
+        {
+          "item_id": "item_lavender",
+          "count": 2
+        },
+        {
+          "item_id": "item_honey",
+          "count": 1
+        }
+      ],
+      "cook_time_sec": 300.0,
+      "stamina_cost": 3,
+      "energy_restore": 40,
+      "mood_restore": 25,
+      "result_item_id": "item_dish_lavender_tea",
+      "result_count": 1,
+      "sell_price": 75,
+      "taste_tags": [
+        "floral",
+        "warm",
+        "sweet"
+      ],
+      "buff": {
+        "type": "stamina_cost_reduce",
+        "value": 0.15,
+        "duration_min": 180
+      },
+      "assets": {
+        "icon": "res://assets/art/items/dishes/icon_lavender_tea.png",
+        "table_prop": "res://assets/art/items/dishes/table_lavender_tea.png"
+      },
+      "flavor_text": "用前院刚采摘的紫薰衣草冲泡，端到茶桌上最适合夜谈。"
+    },
+    {
+      "id": "recipe_tomato_soup",
+      "name": "暮光番茄浓汤",
+      "station": "brick_oven",
+      "category": "soup",
+      "unlock_condition": {
+        "type": "default"
+      },
+      "ingredients": [
+        {
+          "item_id": "item_tomato",
+          "count": 3
+        },
+        {
+          "item_id": "item_butter",
+          "count": 1
+        },
+        {
+          "item_id": "item_flour",
+          "count": 1
+        }
+      ],
+      "cook_time_sec": 600.0,
+      "stamina_cost": 4,
+      "energy_restore": 45,
+      "mood_restore": 20,
+      "result_item_id": "item_dish_tomato_soup",
+      "result_count": 1,
+      "sell_price": 90,
+      "taste_tags": [
+        "savory",
+        "warm",
+        "rich"
+      ],
+      "buff": {
+        "type": "stamina_cost_reduce",
+        "value": 0.1,
+        "duration_min": 150
+      },
+      "assets": {
+        "icon": "res://assets/art/items/dishes/icon_tomato_soup.png",
+        "table_prop": "res://assets/art/items/dishes/table_tomato_soup.png"
+      },
+      "flavor_text": "把暮光番茄慢慢熬到起沙，再添一小块黄油，酸甜暖胃的一碗。"
+    },
+    {
+      "id": "recipe_carrot_cake",
+      "name": "脆甜胡萝卜小蛋糕",
+      "station": "brick_oven",
+      "category": "dessert",
+      "unlock_condition": {
+        "type": "default"
+      },
+      "ingredients": [
+        {
+          "item_id": "item_carrot",
+          "count": 3
+        },
+        {
+          "item_id": "item_flour",
+          "count": 2
+        },
+        {
+          "item_id": "item_butter",
+          "count": 1
+        },
+        {
+          "item_id": "item_honey",
+          "count": 1
+        }
+      ],
+      "cook_time_sec": 900.0,
+      "stamina_cost": 6,
+      "energy_restore": 40,
+      "mood_restore": 35,
+      "result_item_id": "item_dish_carrot_cake",
+      "result_count": 1,
+      "sell_price": 110,
+      "taste_tags": [
+        "sweet",
+        "soft",
+        "warm"
+      ],
+      "buff": {
+        "type": "move_speed_pct",
+        "value": 0.08,
+        "duration_min": 180
+      },
+      "assets": {
+        "icon": "res://assets/art/items/dishes/icon_carrot_cake.png",
+        "table_prop": "res://assets/art/items/dishes/table_carrot_cake.png"
+      },
+      "flavor_text": "胡萝卜擦成细丝拌进面糊，出炉后的小蛋糕软乎乎，连不爱吃蔬菜的客人也会喜欢。"
+    },
+    {
+      "id": "recipe_pear_pie",
+      "name": "蜂蜜烤梨派",
+      "station": "brick_oven",
+      "category": "dessert",
+      "unlock_condition": {
+        "type": "default"
+      },
+      "ingredients": [
+        {
+          "item_id": "item_pear",
+          "count": 2
+        },
+        {
+          "item_id": "item_flour",
+          "count": 1
+        },
+        {
+          "item_id": "item_butter",
+          "count": 1
+        },
+        {
+          "item_id": "item_honey",
+          "count": 1
+        }
+      ],
+      "cook_time_sec": 720.0,
+      "stamina_cost": 5,
+      "energy_restore": 42,
+      "mood_restore": 36,
+      "result_item_id": "item_dish_pear_pie",
+      "result_count": 1,
+      "sell_price": 125,
+      "taste_tags": [
+        "sweet",
+        "fruity",
+        "warm"
+      ],
+      "buff": {
+        "type": "stamina_cost_reduce",
+        "value": 0.12,
+        "duration_min": 180
+      },
+      "assets": {
+        "icon": "res://assets/art/items/dishes/icon_pear_pie.png",
+        "table_prop": "res://assets/art/items/dishes/table_pear_pie.png"
+      },
+      "flavor_text": "把后院刚摘的金蜜梨切片淋上百花蜜，编出焦糖网纹酥皮，出炉时满屋都是暖甜果香。"
+    },
+    {
+      "id": "recipe_plum_tart",
+      "name": "紫李果酱挞",
+      "station": "brick_oven",
+      "category": "dessert",
+      "unlock_condition": {
+        "type": "default"
+      },
+      "ingredients": [
+        {
+          "item_id": "item_plum",
+          "count": 2
+        },
+        {
+          "item_id": "item_flour",
+          "count": 1
+        },
+        {
+          "item_id": "item_butter",
+          "count": 1
+        }
+      ],
+      "cook_time_sec": 660.0,
+      "stamina_cost": 5,
+      "energy_restore": 38,
+      "mood_restore": 38,
+      "result_item_id": "item_dish_plum_tart",
+      "result_count": 1,
+      "sell_price": 130,
+      "taste_tags": [
+        "sweet",
+        "tart",
+        "fruity"
+      ],
+      "buff": {
+        "type": "move_speed_pct",
+        "value": 0.1,
+        "duration_min": 180
+      },
+      "assets": {
+        "icon": "res://assets/art/items/dishes/icon_plum_tart.png",
+        "table_prop": "res://assets/art/items/dishes/table_plum_tart.png"
+      },
+      "flavor_text": "将暮星紫李慢火熬成紫宝石般的果酱，填进黄油花边挞壳，酸甜轻盈最配傍晚花茶。"
+    }
+  ],
+  "shops": [
+    {
+      "id": "shop_grocery",
+      "name": "阿禾杂货铺",
+      "zone": "town_grocery",
+      "owner_npc": "npc_ahe",
+      "open_hours": [
+        8,
+        20
+      ],
+      "closed_weather": [
+        "stormy"
+      ],
+      "restock_rule": "daily",
+      "stock": [
+        {
+          "item_id": "item_flour",
+          "price": 22,
+          "daily_stock": 12
+        },
+        {
+          "item_id": "item_butter",
+          "price": 28,
+          "daily_stock": 10
+        },
+        {
+          "item_id": "item_honey",
+          "price": 40,
+          "daily_stock": 8
+        },
+        {
+          "item_id": "item_seed_strawberry",
+          "price": 40,
+          "daily_stock": 10
+        },
+        {
+          "item_id": "item_seed_lavender",
+          "price": 25,
+          "daily_stock": 10
+        },
+        {
+          "item_id": "item_seed_carrot",
+          "price": 20,
+          "daily_stock": 12
+        },
+        {
+          "item_id": "item_seed_tomato",
+          "price": 30,
+          "daily_stock": 10
+        }
+      ]
+    },
+    {
+      "id": "shop_bakery",
+      "name": "可可甜品店",
+      "zone": "town_bakery",
+      "owner_npc": "npc_keke",
+      "open_hours": [
+        9,
+        21
+      ],
+      "closed_weather": [],
+      "restock_rule": "daily",
+      "stock": [
+        {
+          "item_id": "strawberry_cake",
+          "price": 95,
+          "daily_stock": 4
+        },
+        {
+          "item_id": "macaron",
+          "price": 70,
+          "daily_stock": 6
+        },
+        {
+          "item_id": "pudding",
+          "price": 65,
+          "daily_stock": 6
+        },
+        {
+          "item_id": "hot_cocoa",
+          "price": 55,
+          "daily_stock": 8
+        },
+        {
+          "item_id": "osmanthus_tea",
+          "price": 60,
+          "daily_stock": 8
+        }
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "npc_ahe",
+      "name": "阿禾",
+      "role": "杂货铺老板",
+      "persona": "温和实在、懂节气农时的杂货铺大叔，总把刚磨好的小麦面粉留一袋给星糖。",
+      "schedule": [
+        {
+          "hours": [
+            7,
+            8
+          ],
+          "zone": "town_street",
+          "anchor": "market_stall",
+          "pose": "idle_down"
+        },
+        {
+          "hours": [
+            8,
+            20
+          ],
+          "zone": "town_grocery",
+          "anchor": "shop_counter",
+          "pose": "idle_down"
+        },
+        {
+          "hours": [
+            20,
+            22
+          ],
+          "zone": "town_park",
+          "anchor": "park_bench",
+          "pose": "sitting_rest"
+        }
+      ],
+      "greetings": [
+        "星糖来啦，今天新到了很香的小麦面粉，烤曲奇正合适。",
+        "院子里的草莓长得怎么样啦？需要种子随时跟我说。",
+        "今天天气挺舒服的，给你留了两罐新鲜百花蜜。"
+      ]
+    },
+    {
+      "id": "npc_keke",
+      "name": "可可",
+      "role": "甜品店姐姐",
+      "persona": "爱研究奶油与茶饮搭配的活泼烘焙师，最喜欢和星糖交流新点心灵感。",
+      "schedule": [
+        {
+          "hours": [
+            9,
+            21
+          ],
+          "zone": "town_bakery",
+          "anchor": "cafe_table",
+          "pose": "drinking_tea"
+        },
+        {
+          "hours": [
+            21,
+            22
+          ],
+          "zone": "town_street",
+          "anchor": "center_rug",
+          "pose": "idle_down"
+        }
+      ],
+      "greetings": [
+        "星糖快坐！刚试烤了一炉焦糖布丁，一起尝尝看甜度合不合适~",
+        "你上次烤的草莓曲奇超香，客人们都在打听秘方呢！",
+        "外面起风了吧？先喝杯热可可暖暖手。"
+      ]
+    },
+    {
+      "id": "npc_moyu",
+      "name": "墨羽",
+      "role": "图书馆管理员",
+      "persona": "安静细心的旧书守护者，会悄悄给星糖留着带干花书签的烘焙与星象画册。",
+      "schedule": [
+        {
+          "hours": [
+            9,
+            21
+          ],
+          "zone": "town_library",
+          "anchor": "reading_desk",
+          "pose": "reading"
+        },
+        {
+          "hours": [
+            7,
+            9
+          ],
+          "zone": "town_park",
+          "anchor": "park_bench",
+          "pose": "reading"
+        }
+      ],
+      "greetings": [
+        "星糖，窗边那张桌子替你留着，新到的《星象与节气手记》在第二排。",
+        "嘘——今天馆里很安静，正适合慢慢翻几页书。",
+        "上次你夹的薰衣草书签还留着淡淡香味呢。"
+      ]
+    }
+  ],
+  "outfits": {
+    "default_color": "caramel_classic",
+    "default_accessory": "acc_star_candy_clip",
+    "colors": [
+      {
+        "id": "caramel_classic",
+        "name": "焦糖经典",
+        "chat_label": "焦糖棕小裙子",
+        "swatch": "#A9633B",
+        "accent": "#F4E2C8",
+        "dress_hue": 0.058,
+        "dress_sat_scale": 1.0,
+        "dress_val_scale": 1.0,
+        "apron_tint": "#FFFFFF",
+        "apron_mix": 0.0,
+        "tint_strength": 0.0,
+        "description": "经典焦糖棕吊带裙配奶油围裙，像刚出炉的焦糖曲奇。"
+      },
+      {
+        "id": "strawberry_cream",
+        "name": "草莓奶油",
+        "chat_label": "草莓奶油粉裙子",
+        "swatch": "#D96678",
+        "accent": "#FFEFF2",
+        "dress_hue": 0.968,
+        "dress_sat_scale": 0.94,
+        "dress_val_scale": 1.12,
+        "apron_tint": "#FFF0F4",
+        "apron_mix": 0.32,
+        "tint_strength": 1.0,
+        "description": "甜软草莓粉吊带裙配柔粉奶油围裙，满满莓果香气。"
+      },
+      {
+        "id": "starry_lavender",
+        "name": "星夜薰衣草",
+        "chat_label": "星空紫裙子",
+        "swatch": "#7D68B8",
+        "accent": "#EFEAFF",
+        "dress_hue": 0.722,
+        "dress_sat_scale": 0.86,
+        "dress_val_scale": 1.03,
+        "apron_tint": "#EFE9FF",
+        "apron_mix": 0.34,
+        "tint_strength": 1.0,
+        "description": "像二楼天窗夜空一样的薰衣草紫裙装，浪漫又温柔。"
+      },
+      {
+        "id": "matcha_lime",
+        "name": "抹茶青柠",
+        "chat_label": "抹茶青柠小裙子",
+        "swatch": "#6B9C60",
+        "accent": "#F1F9E8",
+        "dress_hue": 0.305,
+        "dress_sat_scale": 0.84,
+        "dress_val_scale": 1.04,
+        "apron_tint": "#F2FBE9",
+        "apron_mix": 0.3,
+        "tint_strength": 1.0,
+        "description": "带着青草与绿茶香的清新抹茶青柠裙装。"
+      }
+    ],
+    "accessories": [
+      {
+        "id": "none",
+        "name": "自然原装",
+        "chat_label": "",
+        "slot": "none",
+        "icon": "",
+        "texture": "",
+        "scale": 1.0,
+        "description": "不加额外配饰，只留原本的小星星发夹。"
+      },
+      {
+        "id": "acc_star_candy_clip",
+        "name": "星星糖玻璃罐发夹",
+        "chat_label": "星星糖发夹",
+        "slot": "hair_clip",
+        "icon": "res://assets/art/characters/xingtang/accessories/acc_star_candy_clip.png",
+        "texture": "res://assets/art/characters/xingtang/accessories/acc_star_candy_clip.png",
+        "scale": 0.44,
+        "description": "装满彩色星星糖的招牌迷你玻璃罐发夹。"
+      },
+      {
+        "id": "acc_straw_hat",
+        "name": "园艺编织小草帽",
+        "chat_label": "编织小草帽",
+        "slot": "head_top",
+        "icon": "res://assets/art/characters/xingtang/accessories/acc_straw_hat.png",
+        "texture": "res://assets/art/characters/xingtang/accessories/acc_straw_hat.png",
+        "scale": 0.9,
+        "description": "系着薰衣草丝带和小白花的园艺草帽。"
+      },
+      {
+        "id": "acc_starry_nightcap",
+        "name": "星空蕾丝小睡帽",
+        "chat_label": "星空小睡帽",
+        "slot": "head_top",
+        "icon": "res://assets/art/characters/xingtang/accessories/acc_starry_nightcap.png",
+        "texture": "res://assets/art/characters/xingtang/accessories/acc_starry_nightcap.png",
+        "scale": 0.84,
+        "description": "缀着金色小星星与绒球的薰衣草紫睡帽。"
+      },
+      {
+        "id": "acc_strawberry_bow",
+        "name": "草莓波点蝴蝶结",
+        "chat_label": "草莓蝴蝶结",
+        "slot": "hair_clip",
+        "icon": "res://assets/art/characters/xingtang/accessories/acc_strawberry_bow.png",
+        "texture": "res://assets/art/characters/xingtang/accessories/acc_strawberry_bow.png",
+        "scale": 0.56,
+        "description": "草莓红波点丝带蝴蝶结，中央嵌着小金星。"
+      },
+      {
+        "id": "acc_knit_shawl",
+        "name": "奶油针织小披肩",
+        "chat_label": "奶油针织小披肩",
+        "slot": "shoulder",
+        "icon": "res://assets/art/characters/xingtang/accessories/acc_knit_shawl.png",
+        "texture": "res://assets/art/characters/xingtang/accessories/acc_knit_shawl.png",
+        "scale": 0.72,
+        "description": "软绵绵的奶油针织蕾丝披肩，系着焦糖蝴蝶结。"
+      },
+      {
+        "id": "acc_lavender_crown",
+        "name": "薰衣草白雏菊花环",
+        "chat_label": "薰衣草花环",
+        "slot": "head_crown",
+        "icon": "res://assets/art/characters/xingtang/accessories/acc_lavender_crown.png",
+        "texture": "res://assets/art/characters/xingtang/accessories/acc_lavender_crown.png",
+        "scale": 0.82,
+        "description": "用前院紫薰衣草和小白雏菊编成的柔美花环。"
+      }
+    ]
+  },
+  "daily_events": {
+    "front_yard_mailbox": {
+      "id": "front_yard_mailbox",
+      "name": "星糖庭院小信箱",
+      "zone": "front_yard",
+      "anchor": "mailbox",
+      "refresh_rule": "daily",
+      "comfort_gain": 6,
+      "bond_exp": 3,
+      "notes": [
+        {
+          "id": "mail_ahe_flour",
+          "sender_id": "npc_ahe",
+          "sender_name": "阿禾",
+          "sender_role": "杂货铺老板",
+          "title": "阿禾大叔的新磨面粉纸条",
+          "body": "星糖丫头，今早刚磨好一袋带着麦香的新鲜面粉，顺路塞了两份在信箱里，烤曲奇正合适！",
+          "reward": {
+            "type": "item",
+            "item_id": "item_flour",
+            "count": 2
+          }
+        },
+        {
+          "id": "mail_ahe_honey",
+          "sender_id": "npc_ahe",
+          "sender_name": "阿禾",
+          "sender_role": "杂货铺老板",
+          "title": "清晨百花蜜小纸条",
+          "body": "镇外山坡的花开得正好，给你留了一罐清甜百花蜜，下午在树下泡薰衣草花茶用得上~",
+          "reward": {
+            "type": "item",
+            "item_id": "item_honey",
+            "count": 1
+          }
+        },
+        {
+          "id": "mail_keke_strawberry",
+          "sender_id": "npc_keke",
+          "sender_name": "可可",
+          "sender_role": "甜品店姐姐",
+          "title": "可可的甜品灵感明信片",
+          "body": "星糖！上次你烤的草莓曲奇客人们都在夸呢，送你几粒饱满的星夜草莓种子，下次再一起交换食谱呀~",
+          "reward": {
+            "type": "item",
+            "item_id": "item_seed_strawberry",
+            "count": 2
+          }
+        },
+        {
+          "id": "mail_keke_coins",
+          "sender_id": "npc_keke",
+          "sender_name": "可可",
+          "sender_role": "甜品店姐姐",
+          "title": "甜品屋的感谢小信封",
+          "body": "今天借用了你分享的焦糖烤温小窍门，布丁卖得超好！包了一点星币小礼当分红，去买喜欢的小点心吧~",
+          "reward": {
+            "type": "coins",
+            "amount": 25
+          }
+        },
+        {
+          "id": "mail_moyu_lavender",
+          "sender_id": "npc_moyu",
+          "sender_name": "墨羽",
+          "sender_role": "图书馆管理员",
+          "title": "夹着干花的书签信",
+          "body": "整理旧书架时翻出一小包晚安薰衣草种子，想着很适合你前院的花箱，顺手放在信箱里了。",
+          "reward": {
+            "type": "item",
+            "item_id": "item_seed_lavender",
+            "count": 2
+          }
+        },
+        {
+          "id": "mail_moyu_coins",
+          "sender_id": "npc_moyu",
+          "sender_name": "墨羽",
+          "sender_role": "图书馆管理员",
+          "title": "星象手记小稿费",
+          "body": "你在图书馆手记本里画的星空小插图很受大家喜欢，这是馆里小小的一份星币谢礼，愿今夜也有好星光。",
+          "reward": {
+            "type": "coins",
+            "amount": 20
+          }
+        },
+        {
+          "id": "mail_xingtang_carrot",
+          "sender_id": "xingtang",
+          "sender_name": "星糖",
+          "sender_role": "写给今天的自己",
+          "title": "星糖昨天塞进来的小确幸",
+          "body": "给明天的自己和主人：今天风吹过院子很舒服，顺手收了几粒脆甜胡萝卜种子，明天一起种进菜园吧~",
+          "reward": {
+            "type": "item",
+            "item_id": "item_seed_carrot",
+            "count": 2
+          }
+        },
+        {
+          "id": "mail_xingtang_coins",
+          "sender_id": "xingtang",
+          "sender_name": "星糖",
+          "sender_role": "写给今天的自己",
+          "title": "装在星星信封里的零钱小惊喜",
+          "body": "嘿嘿，整理围裙口袋时找到几枚亮晶晶的星币，特意装进星星蜡封里放进信箱，拆开的时候记得笑一下哦！",
+          "reward": {
+            "type": "coins",
+            "amount": 18
+          }
+        }
+      ]
+    }
+  },
+  "gacha_prizes": [
+    "桃花酥书签",
+    "金桂玻璃瓶",
+    "蜜柑橡皮擦",
+    "糖葫芦发绳",
+    "荷花小瓷碟",
+    "红枫叶书夹",
+    "星星糖纸",
+    "暖炉小火柴",
+    "小风铃挂饰",
+    "青团抱枕扣",
+    "月光玻璃珠",
+    "草莓玻璃弹珠"
+  ]
+}

@@ -1,0 +1,2023 @@
+{
+  "zone_id": "room_2f_01",
+  "title": "星糖的二楼卧室",
+  "version": "4.0",
+  "tile_size": 32,
+  "width_tiles": 16,
+  "height_tiles": 12,
+  "spawn_tile": [
+    8,
+    6
+  ],
+  "assets": {
+    "tileset_cols": 8,
+    "character": "/ui/world-xingtang-sheet.png",
+    "character_frame_size": [
+      48,
+      48
+    ],
+    "character_anchor_px": [
+      24,
+      42
+    ],
+    "tile_foot_px": [
+      16,
+      26
+    ],
+    "character_poses": {
+      "idle_down": {
+        "row": 0,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "walk_down": {
+        "row": 4,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "idle_up": {
+        "row": 1,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "walk_up": {
+        "row": 5,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "idle_left": {
+        "row": 2,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "walk_left": {
+        "row": 6,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "idle_right": {
+        "row": 3,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "walk_right": {
+        "row": 7,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "sleeping": {
+        "row": 8,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "reading": {
+        "row": 10,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "drinking_tea": {
+        "row": 9,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 7
+      },
+      "eating_snack": {
+        "row": 9,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "typing_chat": {
+        "row": 11,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 7
+      },
+      "lurking_phone": {
+        "row": 12,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 7
+      },
+      "drawing_meme": {
+        "row": 12,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "writing_note": {
+        "row": 14,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 7
+      },
+      "leave_note": {
+        "row": 14,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 7
+      },
+      "browsing_books": {
+        "row": 16,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 5
+      },
+      "baking": {
+        "row": 17,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 6
+      },
+      "stargazing": {
+        "row": 18,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 3
+      },
+      "sunning_quilt": {
+        "row": 19,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 5
+      },
+      "watering_plants": {
+        "row": 19,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 5
+      },
+      "petting_cat": {
+        "row": 20,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 6
+      },
+      "gazebo_tea": {
+        "row": 20,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 5
+      },
+      "listening_music": {
+        "row": 21,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 5
+      },
+      "idle_stretch": {
+        "row": 22,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 4
+      },
+      "react_happy": {
+        "row": 23,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 4
+      },
+      "react_shy": {
+        "row": 23,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 4
+      },
+      "react_smug": {
+        "row": 24,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 4
+      },
+      "react_confused": {
+        "row": 24,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 4
+      },
+      "craving_snack": {
+        "row": 25,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 4
+      },
+      "reading_reply": {
+        "row": 25,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 3
+      },
+      "pondering": {
+        "row": 26,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 3
+      },
+      "sitting_rest": {
+        "row": 26,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 3
+      },
+      "ringing_chime": {
+        "row": 27,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 5
+      },
+      "shaking_tree": {
+        "row": 27,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 5
+      },
+      "run_down": {
+        "row": 28,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 10
+      },
+      "run_up": {
+        "row": 29,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 10
+      },
+      "run_left": {
+        "row": 30,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 10
+      },
+      "run_right": {
+        "row": 31,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 10
+      },
+      "swinging": {
+        "row": 32,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 5
+      },
+      "warming_hands": {
+        "row": 33,
+        "cols": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 4
+      },
+      "peeking_telescope": {
+        "row": 34,
+        "cols": [
+          0,
+          1
+        ],
+        "fps": 3
+      },
+      "primp_mirror": {
+        "row": 34,
+        "cols": [
+          2,
+          3
+        ],
+        "fps": 4
+      },
+      "reaction_star": {
+        "row": 13,
+        "cols": [
+          0
+        ],
+        "fps": 1
+      },
+      "reaction_pout": {
+        "row": 13,
+        "cols": [
+          1
+        ],
+        "fps": 1
+      },
+      "reaction_smug": {
+        "row": 13,
+        "cols": [
+          2
+        ],
+        "fps": 1
+      },
+      "reaction_confused": {
+        "row": 13,
+        "cols": [
+          3
+        ],
+        "fps": 1
+      },
+      "legacy_idle_down": {
+        "row": 15,
+        "cols": [
+          0
+        ],
+        "fps": 1
+      },
+      "legacy_react_happy": {
+        "row": 15,
+        "cols": [
+          1
+        ],
+        "fps": 1
+      },
+      "legacy_reading": {
+        "row": 15,
+        "cols": [
+          2
+        ],
+        "fps": 1
+      },
+      "legacy_react_confused": {
+        "row": 15,
+        "cols": [
+          3
+        ],
+        "fps": 1
+      }
+    },
+    "icons": "/ui/world-fx-icons.png",
+    "icon_frame_size": [
+      24,
+      24
+    ],
+    "icon_cells": {
+      "sleep": {
+        "row": 0,
+        "col": 0
+      },
+      "music": {
+        "row": 0,
+        "col": 1
+      },
+      "heart": {
+        "row": 0,
+        "col": 2
+      },
+      "steam": {
+        "row": 0,
+        "col": 3
+      },
+      "chat": {
+        "row": 0,
+        "col": 4
+      },
+      "star": {
+        "row": 0,
+        "col": 5
+      },
+      "confused": {
+        "row": 0,
+        "col": 6
+      },
+      "smug": {
+        "row": 0,
+        "col": 7
+      },
+      "hot_cocoa": {
+        "row": 1,
+        "col": 0
+      },
+      "black_tea": {
+        "row": 1,
+        "col": 1
+      },
+      "lemon_water": {
+        "row": 1,
+        "col": 2
+      },
+      "coffee": {
+        "row": 1,
+        "col": 3
+      },
+      "strawberry_cake": {
+        "row": 1,
+        "col": 4
+      },
+      "star_candy": {
+        "row": 1,
+        "col": 5
+      },
+      "macaron": {
+        "row": 1,
+        "col": 6
+      },
+      "pudding": {
+        "row": 1,
+        "col": 7
+      },
+      "mood": {
+        "row": 2,
+        "col": 0
+      },
+      "energy": {
+        "row": 2,
+        "col": 1
+      },
+      "satiety": {
+        "row": 2,
+        "col": 2
+      },
+      "hydration": {
+        "row": 2,
+        "col": 3
+      },
+      "bond_level": {
+        "row": 2,
+        "col": 4
+      },
+      "pat": {
+        "row": 2,
+        "col": 5
+      },
+      "map": {
+        "row": 2,
+        "col": 6
+      },
+      "day_cycle": {
+        "row": 2,
+        "col": 7
+      },
+      "note_unread": {
+        "row": 3,
+        "col": 0
+      },
+      "autonomy_on": {
+        "row": 3,
+        "col": 1
+      },
+      "craving_bubble": {
+        "row": 3,
+        "col": 2
+      },
+      "sfx_on": {
+        "row": 3,
+        "col": 3
+      },
+      "sfx_mute": {
+        "row": 3,
+        "col": 4
+      },
+      "osmanthus_tea": {
+        "row": 4,
+        "col": 0
+      },
+      "strawberry_pie": {
+        "row": 4,
+        "col": 1
+      },
+      "star_cookie": {
+        "row": 4,
+        "col": 2
+      },
+      "fresh_strawberry": {
+        "row": 4,
+        "col": 3
+      },
+      "cat_paw": {
+        "row": 4,
+        "col": 4
+      },
+      "quilt": {
+        "row": 4,
+        "col": 5
+      },
+      "oven": {
+        "row": 4,
+        "col": 6
+      },
+      "bookshelf": {
+        "row": 4,
+        "col": 7
+      },
+      "season_spring": {
+        "col": 0,
+        "row": 5
+      },
+      "season_summer": {
+        "col": 1,
+        "row": 5
+      },
+      "season_autumn": {
+        "col": 2,
+        "row": 5
+      },
+      "season_winter": {
+        "col": 3,
+        "row": 5
+      },
+      "mailbox": {
+        "col": 4,
+        "row": 5
+      },
+      "swing": {
+        "col": 5,
+        "row": 5
+      },
+      "gramophone": {
+        "col": 6,
+        "row": 5
+      },
+      "gacha": {
+        "col": 7,
+        "row": 5
+      },
+      "lamp": {
+        "col": 0,
+        "row": 6
+      },
+      "mirror": {
+        "col": 1,
+        "row": 6
+      },
+      "telescope": {
+        "col": 2,
+        "row": 6
+      },
+      "fireplace": {
+        "col": 3,
+        "row": 6
+      },
+      "coin": {
+        "col": 0,
+        "row": 7
+      },
+      "stat_wisdom": {
+        "col": 1,
+        "row": 7
+      },
+      "stat_commerce": {
+        "col": 2,
+        "row": 7
+      },
+      "stat_craft": {
+        "col": 3,
+        "row": 7
+      },
+      "stat_command": {
+        "col": 4,
+        "row": 7
+      },
+      "encounter_alert": {
+        "col": 5,
+        "row": 7
+      },
+      "for_sale": {
+        "col": 6,
+        "row": 7
+      },
+      "fish_rod": {
+        "col": 7,
+        "row": 7
+      },
+      "equip_spoon": {
+        "col": 0,
+        "row": 8
+      },
+      "equip_quill": {
+        "col": 1,
+        "row": 8
+      },
+      "equip_staff": {
+        "col": 2,
+        "row": 8
+      },
+      "equip_basket": {
+        "col": 3,
+        "row": 8
+      },
+      "equip_pouch": {
+        "col": 4,
+        "row": 8
+      },
+      "equip_satchel": {
+        "col": 5,
+        "row": 8
+      },
+      "equip_pin": {
+        "col": 6,
+        "row": 8
+      },
+      "equip_feather": {
+        "col": 7,
+        "row": 8
+      },
+      "res_food": {
+        "col": 0,
+        "row": 9
+      },
+      "res_wood": {
+        "col": 1,
+        "row": 9
+      },
+      "res_ore": {
+        "col": 2,
+        "row": 9
+      },
+      "res_reputation": {
+        "col": 3,
+        "row": 9
+      },
+      "carry_ore": {
+        "col": 4,
+        "row": 9
+      },
+      "carry_wood": {
+        "col": 5,
+        "row": 9
+      },
+      "carry_wheat": {
+        "col": 6,
+        "row": 9
+      },
+      "carry_pastry": {
+        "col": 7,
+        "row": 9
+      },
+      "build_hammer": {
+        "col": 0,
+        "row": 10
+      },
+      "upgrade_arrow": {
+        "col": 1,
+        "row": 10
+      },
+      "sold_out": {
+        "col": 2,
+        "row": 10
+      },
+      "ferment_barrel": {
+        "col": 3,
+        "row": 10
+      },
+      "talent_star": {
+        "col": 4,
+        "row": 10
+      },
+      "strategy_compass": {
+        "col": 5,
+        "row": 10
+      },
+      "combo_sparkle": {
+        "col": 6,
+        "row": 10
+      },
+      "caravan_wagon": {
+        "col": 7,
+        "row": 10
+      },
+      "weather_sun": {
+        "row": 3,
+        "col": 5
+      },
+      "weather_cloud": {
+        "row": 3,
+        "col": 6
+      },
+      "weather_rain": {
+        "row": 3,
+        "col": 7
+      },
+      "town_hall": {
+        "row": 6,
+        "col": 4
+      },
+      "exchange_scale": {
+        "row": 6,
+        "col": 5
+      }
+    },
+    "tileset": "/ui/world-tileset-room.png",
+    "props": "/ui/world-props-room.png",
+    "moon": {
+      "sprite": "/ui/world-moon-sheet.png",
+      "frame_size": 48,
+      "cols": 8
+    },
+    "icon_atlas_size": [
+      192,
+      264
+    ],
+    "accessories": "/ui/world-xingtang-accessories.png",
+    "accessory_frame_size": [
+      48,
+      48
+    ],
+    "accessory_rows": {
+      "spring_outdoor": 0,
+      "spring_indoor": 0,
+      "summer_outdoor": 1,
+      "summer_indoor": 2,
+      "autumn_outdoor": 3,
+      "autumn_indoor": 3,
+      "winter_outdoor": 4,
+      "winter_indoor": 5
+    },
+    "accessory_columns": {
+      "down": 0,
+      "up": 1,
+      "left": 2,
+      "right": 3
+    },
+    "accessory_hidden_poses": [
+      "sleeping",
+      "stargazing"
+    ]
+  },
+  "layers": {
+    "floor": [
+      [
+        0,
+        1,
+        0,
+        1,
+        0,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        0,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        4,
+        13,
+        13,
+        13,
+        5,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        14,
+        27,
+        3,
+        28,
+        15,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        6,
+        22,
+        22,
+        22,
+        7,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
+    ],
+    "walls": [
+      [
+        10,
+        40,
+        40,
+        40,
+        40,
+        -1,
+        -1,
+        -1,
+        -1,
+        40,
+        40,
+        25,
+        40,
+        40,
+        40,
+        23
+      ],
+      [
+        11,
+        41,
+        41,
+        41,
+        41,
+        -1,
+        -1,
+        -1,
+        -1,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        29
+      ],
+      [
+        10,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        23
+      ],
+      [
+        10,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        23
+      ],
+      [
+        10,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        23
+      ],
+      [
+        10,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        23
+      ],
+      [
+        10,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        23
+      ],
+      [
+        10,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        23
+      ],
+      [
+        10,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        23
+      ],
+      [
+        10,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        23
+      ],
+      [
+        10,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        23
+      ],
+      [
+        30,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        31
+      ]
+    ]
+  },
+  "props": [
+    {
+      "prop_id": "bed",
+      "anchor_id": "bed",
+      "label": "柔软小床",
+      "src_rect": [
+        0,
+        0,
+        64,
+        96
+      ],
+      "dest_px": [
+        32,
+        32
+      ],
+      "sort_y": 124,
+      "clickable": true,
+      "season_rects": {
+        "spring": [
+          64,
+          480,
+          64,
+          96
+        ],
+        "summer": [
+          128,
+          480,
+          64,
+          96
+        ],
+        "autumn": [
+          0,
+          480,
+          64,
+          96
+        ],
+        "winter": [
+          192,
+          480,
+          64,
+          96
+        ]
+      }
+    },
+    {
+      "prop_id": "skylight_window",
+      "anchor_id": "skylight",
+      "label": "星空天窗",
+      "src_rect": [
+        96,
+        128,
+        128,
+        64
+      ],
+      "dest_px": [
+        160,
+        0
+      ],
+      "sort_y": 62,
+      "clickable": true,
+      "season_rects": {
+        "spring": [
+          128,
+          416,
+          128,
+          64
+        ],
+        "summer": [
+          256,
+          416,
+          128,
+          64
+        ],
+        "autumn": [
+          0,
+          416,
+          128,
+          64
+        ],
+        "winter": [
+          384,
+          416,
+          128,
+          64
+        ]
+      }
+    },
+    {
+      "prop_id": "skylight",
+      "anchor_id": "skylight",
+      "label": "星空天窗",
+      "src_rect": [
+        224,
+        128,
+        128,
+        32
+      ],
+      "dest_px": [
+        160,
+        64
+      ],
+      "sort_y": 94,
+      "clickable": true
+    },
+    {
+      "prop_id": "attic_corner",
+      "anchor_id": "attic_corner",
+      "label": "奶白窗与毛绒角落",
+      "src_rect": [
+        352,
+        128,
+        64,
+        64
+      ],
+      "dest_px": [
+        352,
+        56
+      ],
+      "sort_y": 94,
+      "clickable": true
+    },
+    {
+      "prop_id": "stairs_down",
+      "anchor_id": "door_mat",
+      "label": "一楼楼梯口",
+      "src_rect": [
+        448,
+        128,
+        32,
+        64
+      ],
+      "dest_px": [
+        448,
+        160
+      ],
+      "sort_y": 220,
+      "clickable": false,
+      "portal_id": "portal_to_1f"
+    },
+    {
+      "prop_id": "ladder_up",
+      "anchor_id": "ladder_up",
+      "label": "屋顶木梯",
+      "src_rect": [
+        480,
+        128,
+        32,
+        64
+      ],
+      "dest_px": [
+        64,
+        256
+      ],
+      "sort_y": 316,
+      "clickable": false,
+      "portal_id": "portal_to_rooftop"
+    },
+    {
+      "prop_id": "bedside_lamp",
+      "anchor_id": "bedside_lamp",
+      "label": "床头暖光夜灯",
+      "src_rect": [
+        416,
+        608,
+        32,
+        32
+      ],
+      "dest_px": [
+        32,
+        128
+      ],
+      "sort_y": 158,
+      "clickable": true,
+      "frames_rects": [
+        [
+          416,
+          608,
+          32,
+          32
+        ],
+        [
+          96,
+          640,
+          32,
+          32
+        ]
+      ],
+      "frame_when": "lamp_2f_on"
+    },
+    {
+      "prop_id": "vanity_mirror",
+      "anchor_id": "vanity_mirror",
+      "label": "原木梳妆镜",
+      "src_rect": [
+        64,
+        608,
+        32,
+        64
+      ],
+      "dest_px": [
+        32,
+        160
+      ],
+      "sort_y": 222,
+      "clickable": true
+    },
+    {
+      "prop_id": "plush_beanbag",
+      "anchor_id": "plush_beanbag",
+      "label": "毛绒豆袋角落",
+      "src_rect": [
+        448,
+        480,
+        64,
+        64
+      ],
+      "dest_px": [
+        384,
+        288
+      ],
+      "sort_y": 350,
+      "clickable": true
+    },
+    {
+      "prop_id": "potted_plant_2f",
+      "anchor_id": "center_rug",
+      "label": "文竹小盆栽",
+      "src_rect": [
+        192,
+        640,
+        32,
+        32
+      ],
+      "dest_px": [
+        448,
+        288
+      ],
+      "sort_y": 318,
+      "clickable": false
+    },
+    {
+      "prop_id": "wall_fairy_lights_2f",
+      "anchor_id": "center_rug",
+      "label": "墙头小串灯",
+      "src_rect": [
+        0,
+        576,
+        64,
+        32
+      ],
+      "dest_px": [
+        288,
+        32
+      ],
+      "sort_y": 62,
+      "clickable": false,
+      "phase_rects": {
+        "morning": [
+          0,
+          576,
+          64,
+          32
+        ],
+        "afternoon": [
+          0,
+          576,
+          64,
+          32
+        ],
+        "evening": [
+          64,
+          576,
+          64,
+          32
+        ],
+        "night": [
+          64,
+          576,
+          64,
+          32
+        ],
+        "late_night": [
+          64,
+          576,
+          64,
+          32
+        ]
+      }
+    }
+  ],
+  "slots": {},
+  "lights": [
+    {
+      "id": "night_lamp",
+      "x": 86,
+      "y": 50,
+      "radius": 86,
+      "color": "rgba(255, 215, 130, 0.45)",
+      "phases": [
+        "night",
+        "late_night"
+      ]
+    },
+    {
+      "id": "skylight",
+      "x": 223,
+      "y": 46,
+      "radius": 116,
+      "color": "rgba(180, 200, 255, 0.26)",
+      "phases": [
+        "night",
+        "late_night"
+      ]
+    }
+  ],
+  "cutouts": {
+    "window_view": {
+      "height_px": 14,
+      "day_rects": {
+        "spring": [
+          0,
+          800,
+          96,
+          24
+        ],
+        "summer": [
+          96,
+          800,
+          96,
+          24
+        ],
+        "autumn": [
+          192,
+          800,
+          96,
+          24
+        ],
+        "winter": [
+          288,
+          800,
+          96,
+          24
+        ]
+      },
+      "overcast_rect": [
+        0,
+        824,
+        96,
+        24
+      ],
+      "night_rect": [
+        96,
+        824,
+        96,
+        24
+      ]
+    },
+    "skylight_panes": [
+      [
+        174,
+        10,
+        46,
+        42
+      ],
+      [
+        228,
+        10,
+        46,
+        42
+      ]
+    ]
+  },
+  "npcs": {},
+  "collision": [
+    [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  ],
+  "anchors": {
+    "bed": {
+      "tile": [
+        3,
+        3
+      ],
+      "facing": "down",
+      "label": "柔软小床",
+      "default_pose": "sleeping"
+    },
+    "skylight": {
+      "tile": [
+        6,
+        3
+      ],
+      "facing": "up",
+      "label": "星空天窗",
+      "default_pose": "stargazing"
+    },
+    "attic_corner": {
+      "tile": [
+        11,
+        3
+      ],
+      "facing": "down",
+      "label": "奶白窗与毛绒角落",
+      "default_pose": "sitting_rest"
+    },
+    "ladder_up": {
+      "tile": [
+        4,
+        9
+      ],
+      "facing": "left",
+      "label": "屋顶木梯",
+      "default_pose": "idle_left"
+    },
+    "center_rug": {
+      "tile": [
+        8,
+        6
+      ],
+      "facing": "down",
+      "label": "星星地毯",
+      "default_pose": "idle_down"
+    },
+    "door_mat": {
+      "tile": [
+        13,
+        6
+      ],
+      "facing": "down",
+      "label": "一楼楼梯口",
+      "default_pose": "idle_down"
+    },
+    "bedside_lamp": {
+      "tile": [
+        2,
+        4
+      ],
+      "facing": "left",
+      "label": "床头暖光夜灯",
+      "default_pose": "idle_left"
+    },
+    "vanity_mirror": {
+      "tile": [
+        2,
+        5
+      ],
+      "facing": "left",
+      "label": "原木梳妆镜",
+      "default_pose": "primp_mirror"
+    },
+    "plush_beanbag": {
+      "tile": [
+        11,
+        9
+      ],
+      "facing": "down",
+      "label": "毛绒豆袋角落",
+      "default_pose": "sitting_rest"
+    }
+  },
+  "portals": [
+    {
+      "portal_id": "portal_to_1f",
+      "from_zone": "room_2f_01",
+      "tile": [
+        13,
+        6
+      ],
+      "target_zone": "room_home_01",
+      "target_tile": [
+        12,
+        6
+      ],
+      "label": "下楼回一楼客厅",
+      "unlocked": true,
+      "hit_rect_px": [
+        448,
+        160,
+        32,
+        64
+      ]
+    },
+    {
+      "portal_id": "portal_to_rooftop",
+      "from_zone": "room_2f_01",
+      "tile": [
+        3,
+        9
+      ],
+      "target_zone": "rooftop_01",
+      "target_tile": [
+        11,
+        8
+      ],
+      "label": "爬木梯上屋顶",
+      "unlocked": true,
+      "hit_rect_px": [
+        64,
+        256,
+        32,
+        64
+      ]
+    }
+  ]
+}
