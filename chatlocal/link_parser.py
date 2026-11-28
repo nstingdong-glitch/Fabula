@@ -140,7 +140,7 @@ def _http_get_text(url: str, *, timeout: int = 8, max_bytes: int = 1048576, head
         }
         if headers:
             req_headers.update(headers)
-        conn = web_reader.PinnedHTTPS(host, addresses[0], timeout)
+        conn = web_reader.connect_any(host, addresses, timeout)
         try:
             parts = urllib.parse.urlsplit(target)
             path = (parts.path or '/') + ('?' + parts.query if parts.query else '')

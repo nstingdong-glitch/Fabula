@@ -64,7 +64,7 @@ class QQSender:
         allowed={'get_login_info','get_group_info','get_group_member_info','get_friend_list','get_group_msg_history','get_friend_msg_history','get_msg'}
         if action not in (allowed|({'send_group_msg','send_private_msg'} if sending else set())):raise SendError('接口不在发送适配器白名单中。')
         ttl = _READ_CACHE_TTLS.get(action, 0.0) if (self.transport is None and not sending) else 0.0
-        cache_key = _read_cache_key(self.url, action, payload) if ttl > 0 else None
+        cache_key = _read_cache_key(self.url, action, payload, self.config['REPLY_ONEBOT_TOKEN']) if ttl > 0 else None
         if cache_key is not None and not (isinstance(payload, dict) and payload.get('no_cache')):
             now_mono = time.monotonic()
             with _CACHE_LOCK:

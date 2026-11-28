@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'tools/qq-reader'),str(ROOT/'tools/wechat-reader')]
-from chatlocal.config import DATA,local_path
+from chatlocal.config import DATA,local_path,stored_path
 
 def locate_qq(locator,source,maximum):
     meta=json.loads((DATA/'qq-snapshot-info.json').read_text('utf-8'))
@@ -97,7 +97,7 @@ def run(request):
     else:
         codec,wav,duration=decode(raw,request['max_seconds'])
         temp=path.with_suffix('.part');temp.write_bytes(wav);temp.replace(path)
-    return dict(codec=codec,sha256=sha,duration_ms=duration,native_path=native,wav_path=str(path.relative_to(ROOT)))
+    return dict(codec=codec,sha256=sha,duration_ms=duration,native_path=native,wav_path=stored_path(path))
 
 if __name__=='__main__':
     import contextlib

@@ -10,9 +10,12 @@ from pathlib import Path
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
+# Two stages compare against the monorepo's shared manifest, validator and
+# contracts. This repository ships without that folder; those stages are skipped.
 REPO_ROOT = ROOT.parent
+SHARED = REPO_ROOT / 'shared'
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(REPO_ROOT / 'shared'))
+sys.path.insert(0, str(SHARED))
 
 from fastapi import FastAPI  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -26,7 +29,15 @@ from chatlocal.world import (  # noqa: E402
 )
 from chatlocal.world_autonomy import WorldAutonomy  # noqa: E402
 from chatlocal.world_routes import install_world_routes  # noqa: E402
-import validate_manifest  # noqa: E402
+try:
+    import validate_manifest  # noqa: E402
+except ImportError:  # Standalone checkout without the monorepo's shared/ folder.
+    validate_manifest = None
+
+needs_shared = unittest.skipUnless(
+    validate_manifest is not None and (SHARED / 'world_manifest.json').is_file()
+    and (SHARED / 'fixtures' / 'contract_fixtures.json').is_file(),
+    '需要 monorepo 的 shared/ 目录（manifest、validate_manifest 与契约）')
 
 
 class WorldUpgradeV2TestCase(unittest.TestCase):
@@ -176,6 +187,7 @@ class WorldUpgradeV2TestCase(unittest.TestCase):
         self.assertEqual(normalize_zone_id('backyard_01'), 'back_yard')
 
     # ---- Stage 1 --------------------------------------------------------
+    @needs_shared
     def test_stage1_manifest_valid_migration_and_event_replay(self):
         manifest_data = json.loads((REPO_ROOT / 'shared' / 'world_manifest.json').read_text(encoding='utf-8'))
         self.assertEqual(validate_manifest.validate_manifest(manifest_data), [])
@@ -351,6 +363,7 @@ class WorldUpgradeV2TestCase(unittest.TestCase):
         tl = self.world.timeline('bot_town', 'custom')
         self.assertGreaterEqual(len(tl['ledger']), 3)
 
+    @needs_shared
     def test_stage6_shared_contract_fixtures_match_schemas(self):
         fixtures = json.loads((REPO_ROOT / 'shared' / 'fixtures' / 'contract_fixtures.json').read_text(encoding='utf-8'))
         bridge_schema = json.loads((REPO_ROOT / 'shared' / 'contracts' / 'bridge_message.schema.json').read_text(encoding='utf-8'))

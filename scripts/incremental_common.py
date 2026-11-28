@@ -52,13 +52,13 @@ def bootstrap_time(store,platform,full_only=False):
     # Initial upgrade starts from the last successfully imported snapshot;
     # overlap also covers equal timestamps. Later syncs use native IDs only.
     from datetime import datetime
-    from chatlocal.config import local_path
+    from chatlocal.config import data_path
     with store.connect() as db:
         rows=db.execute('SELECT archive FROM sources ORDER BY imported_at DESC').fetchall()
         latest=db.execute('SELECT max(timestamp) FROM messages WHERE platform=?',(platform,)).fetchone()[0]
     for row in rows:
         try:
-            head=json.loads(local_path(row[0]).read_text(encoding='utf-8-sig'))
+            head=json.loads(data_path(row[0]).read_text(encoding='utf-8-sig'))
             if head.get('_partial_export'):continue
             if full_only and head.get('sync_checkpoint'):continue
             if head.get('reader') != {'qq':'chatlog-keeper','wechat':'wechatauto-replica'}[platform]:continue

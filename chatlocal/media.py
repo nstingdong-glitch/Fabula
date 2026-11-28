@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from .config import DATA, ROOT, local_path
+from .config import DATA, ROOT, data_path, stored_path, write_bytes_atomic
 from .normalize import safe_reply
 
 MAX_MEDIA_BYTES=20*1024*1024
@@ -51,9 +51,10 @@ def cache_image(data,kind='image',load_stickers=True,**metadata):
     digest=hashlib.sha256(data).hexdigest()
     target=DATA/'media'/digest[:2]/(digest+'.'+ext)
     target.parent.mkdir(parents=True,exist_ok=True)
-    if not target.exists(): target.write_bytes(data)
+    # A file left half-written by an earlier crash is replaced, never reused.
+    if not target.exists() or target.stat().st_size!=len(data): write_bytes_atomic(target,data)
     return dict(kind='gif' if frames>1 and fmt=='GIF' else kind,status='available',
-                local_path=target.relative_to(ROOT).as_posix(),sha256=digest,format=fmt.lower(),
+                local_path=stored_path(target),sha256=digest,format=fmt.lower(),
                 mime=mime,width=size[0],height=size[1],frames=frames,animated=frames>1,metadata=metadata)
 
 
@@ -73,7 +74,7 @@ def import_media(entries,load_stickers=True):
         if not path:
             result.append(unavailable(kind,**metadata));continue
         try:
-            source=local_path(path)
+            source=data_path(path)
             if not (source.is_relative_to(DATA/'media') or source.is_relative_to(ROOT/'imports')):
                 raise ValueError('媒体路径必须位于data/media或imports')
             if source.stat().st_size>MAX_MEDIA_BYTES: raise ValueError('媒体过大')
@@ -85,7 +86,7 @@ def import_media(entries,load_stickers=True):
 
 def media_path(item):
     if item.get('status')!='available' or not item.get('local_path'): return None
-    path=local_path(item['local_path'])
+    path=data_path(item['local_path'])
     if not path.is_relative_to(DATA/'media') or not path.is_file(): return None
     if path.suffix not in {'.'+v[0] for v in FORMATS.values()}: return None
     return path

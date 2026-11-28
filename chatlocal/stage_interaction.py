@@ -183,6 +183,7 @@ class StageInteraction:
             thread = threading.Thread(target=self._worker, name='stage-interaction-' + request_id,
                                       args=(gate, reservation['id'], request_id, part, config, payload,
                                             persona_version, emotion_snapshot or {}, event, holder),
+                                      kwargs={'persona_id': persona_id},
                                       daemon=True)
             thread.start()
         except Exception:
@@ -220,7 +221,7 @@ class StageInteraction:
 
     # ---- worker ---------------------------------------------------------
     def _worker(self, gate, reservation_id, request_id, part, config, payload,
-                persona_version, emotion_snapshot, event, holder):
+                persona_version, emotion_snapshot, event, holder, persona_id=''):
         from . import model_provider
         try:
             connection = model_provider.connection(config)
@@ -332,13 +333,13 @@ class StageInteraction:
             gate.ledger.annotate(reservation_id, dict(
                 stage_state='unknown', stage='timeout', billed=True,
                 message='请求超时或中断；供应商可能已计费。', finished_at=time.time()))
-        except Exception:
+        except Exception as exc:
             try:
                 gate.unknown(reservation_id)
             except BudgetError:
                 pass
             gate.ledger.annotate(reservation_id, dict(
-                stage_state='unknown', stage='internal', billed=True,
+                stage_state='unknown', stage='internal', billed=True, error_type=type(exc).__name__,
                 message='互动过程异常；用量待核对。', finished_at=time.time()))
         finally:
             with self._lock:

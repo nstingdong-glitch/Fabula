@@ -288,7 +288,6 @@ def install_desktop_routes(app,root=ROOT):
 
     # The desktop service uses a new localhost port on each launch. Persist
     # this display choice beside its data, rather than relying on origin storage.
-    preferences=DATA/'ui-preferences.json'
     @app.get('/api/ui-preferences')
     def read_preferences(request:Request):
         local(request)

@@ -12,7 +12,7 @@ import tempfile
 import threading
 from pathlib import Path
 
-from .config import ROOT
+from . import config
 
 DEFAULTS = dict(
     show_reasoning=True, onboarding_dismissed=False, theme='warm-claude', character='claude',
@@ -33,11 +33,15 @@ _LOCK = threading.RLock()
 
 
 def _preferences_path(root=None):
-    return Path(root or ROOT) / 'data' / 'ui-preferences.json'
+    base = Path(root).resolve() if root else config.ROOT
+    # Preferences live beside the chat database, which may sit outside the
+    # program folder once the user moves the data location.
+    folder = config.DATA if base == config.ROOT else base / 'data'
+    return folder / 'ui-preferences.json'
 
 
 def _asset_root(root=None):
-    return Path(root or ROOT) / 'web'
+    return Path(root or config.ROOT) / 'web'
 
 
 def _clean_text(value, field):

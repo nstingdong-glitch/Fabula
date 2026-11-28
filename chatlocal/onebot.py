@@ -1,4 +1,5 @@
 """Local OneBot transport. Credentials and mutation authority never enter tools."""
+import hashlib
 import json
 import os
 import threading
@@ -90,16 +91,19 @@ def _drop_pooled_client(url, timeout):
         _HTTP_CLIENTS.pop(key, None)
 
 
-def _read_cache_key(url, action, payload):
+def _read_cache_key(url, action, payload, token=''):
+    # A cached identity or member lookup belongs to one set of credentials:
+    # another account or token on the same node must ask the node again.
+    node = str(url) + ('#' + hashlib.sha256(str(token or '').encode()).hexdigest()[:16] if token else '')
     data = payload if isinstance(payload, dict) else {}
     if action == 'get_login_info':
-        return (str(url), action, '')
+        return (node, action, '')
     if action == 'get_group_info':
-        return (str(url), action, str(data.get('group_id', '')))
+        return (node, action, str(data.get('group_id', '')))
     if action == 'get_group_member_info':
-        return (str(url), action, f"{data.get('group_id', '')}:{data.get('user_id', '')}")
+        return (node, action, f"{data.get('group_id', '')}:{data.get('user_id', '')}")
     if action == 'get_msg':
-        return (str(url), action, str(data.get('message_id', '')))
+        return (node, action, str(data.get('message_id', '')))
     return None
 
 
@@ -128,7 +132,7 @@ class Client:
             raise OneBotError('该接口不在允许范围内，管理操作需要审批。')
         writing = action in WRITES
         ttl = _READ_CACHE_TTLS.get(action, 0.0) if (self.transport is None and not writing) else 0.0
-        cache_key = _read_cache_key(self.url, action, payload) if ttl > 0 else None
+        cache_key = _read_cache_key(self.url, action, payload, self.token) if ttl > 0 else None
         if cache_key is not None and not (isinstance(payload, dict) and payload.get('no_cache')):
             now_mono = time.monotonic()
             with _CACHE_LOCK:
@@ -228,6 +232,10 @@ _probe_cache = {}
 def invalidate_availability():
     with _probe_lock:
         _probe_cache.clear()
+    # Called whenever the connection or account changes; lookups cached for
+    # the previous credentials must not answer for the new ones either.
+    with _CACHE_LOCK:
+        _READ_CACHE.clear()
 
 
 def available_client():

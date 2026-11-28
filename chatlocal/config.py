@@ -1,5 +1,6 @@
 import json
 import os
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -80,6 +81,7 @@ def settings():
                                    ('LEARNING_API_KEY', ''), ('LEARNING_API_KEY_HOST', ''),
                                    ('SEARCH_BASE', ''), ('SEARCH_API_KEY',''), ('AUTO_COLLECT_STICKERS','false'), ('MODEL_VISION', 'false'),
                                  ('MODEL_VISION_MODELS', ''), ('MODEL_VISION_VERIFIED', ''),
+                                 ('OBSERVATION_TOPIC_GROUP', ''),
                                  ('AGENT_REASONING_EFFORT', 'high'),
                                  *((k,str(v[0])) for k,v in AGENT_LIMITS.items())]}
 
@@ -149,3 +151,51 @@ def local_path(value):
     if not (path.is_relative_to(ROOT) or path.is_relative_to(DATA)):
         raise ValueError('仅允许程序目录或已确认的数据目录内的文件；导入文件请放入程序目录下的 imports 文件夹。')
     return path
+
+
+def stored_path(path):
+    """Path as saved in the database: relative to the program folder, else to the data folder.
+
+    Rows written while the data folder lived inside the program folder stay
+    readable unchanged. A data folder on another disk is recorded relative to
+    itself, so the reference still resolves after that folder is moved again.
+    """
+    path = Path(path).resolve()
+    for base in (ROOT, DATA):
+        if path.is_relative_to(base):
+            return path.relative_to(base).as_posix()
+    return str(path)
+
+
+def data_path(value):
+    """Resolve a path saved by ``stored_path``, or by an older program-folder-relative row."""
+    text = str(value or '')
+    path = Path(text).expanduser()
+    if not path.is_absolute() and text.strip():
+        try:
+            current = (DATA / path).resolve()
+            exists = current.exists()
+        except OSError:
+            exists = False
+        if exists:
+            return local_path(current)
+    return local_path(path)
+
+
+def write_bytes_atomic(path, data):
+    """Publish a content-addressed file in one step; a crash never leaves a partial file."""
+    path = Path(path)
+    temp = path.with_name(path.name + '.' + uuid.uuid4().hex + '.part')
+    try:
+        with temp.open('wb') as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp, path)
+    except OSError:
+        # A concurrent writer published identical content first and a reader
+        # holds it open on Windows: the file is already in place.
+        if not path.exists() or path.stat().st_size != len(data):
+            raise
+    finally:
+        temp.unlink(missing_ok=True)

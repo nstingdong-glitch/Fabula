@@ -68,8 +68,9 @@ python app.py
 | `MODEL_VISION_MODELS` | 声明支持图片的模型列表 |
 | `MODEL_VISION_VERIFIED` | 已通过真实图片请求验证的模型列表 |
 | `AUTO_COLLECT_STICKERS` | 是否自动收集表情包 |
+| `OBSERVATION_TOPIC_GROUP` | 可选，只在该群启用话题观察（填群号）；留空则不启用 |
 
-`config.example.json`、测试和 `chatlocal/controller_capabilities.py` 中的 QQ 号/群号均为占位值（如 `100000002`）。部署前请改成你自己的本地配置，且不要提交真实 ID。
+`config.example.json` 和测试中的 QQ 号/群号均为占位值（如 `100000002`）。部署前请改成你自己的本地配置，且不要提交真实 ID。
 
 ## 目录结构
 
@@ -89,20 +90,26 @@ data/                   本地数据目录（不提交，首次启动自动创�
 
 ## 测试
 
-`tests/` 下的模块建议逐个运行，避免共享全局状态互相影响：
+`tests/` 下的模块建议在仓库根目录逐个运行，避免共享全局状态互相影响：
 
 ```powershell
-python tests/test_world.py
-python tests/test_world_autonomy.py
-python tests/test_world_weather.py
-python tests/test_remediation.py
-python tests/test_snowluma_binding.py
-python tests/test_m2_3_e2e.py
-python tests/test_m3_1_feed.py
-python tests/test_godot_save.py
+python -m unittest tests.test_world
+python -m unittest tests.test_world_autonomy
+python -m unittest tests.test_world_weather
+python -m unittest tests.test_world_upgrade_v2
+python -m unittest tests.test_remediation
+python -m unittest tests.test_snowluma_binding
+python -m unittest tests.test_m2_3_e2e
+python -m unittest tests.test_m3_1_feed
+python -m unittest tests.test_godot_save
+python -m unittest tests.test_stage_interaction
+python -m unittest tests.test_data_folder
+python -m unittest tests.test_onebot_cache
+python -m unittest tests.test_storage_location
+python -m unittest tests.test_web_reader
 ```
 
-`test_world_upgrade_v2.py` 依赖 monorepo 的 `shared/world_manifest.json`，在独立仓库中不能直接运行。`scripts/test_*.py` 是独立回归脚本，可直接用 Python 运行。
+`test_world_upgrade_v2.py` 有两个用例依赖 monorepo 的 `shared/` 目录（manifest 与契约），独立仓库中会自动跳过。`scripts/test_*.py` 是独立回归脚本，可直接用 Python 运行。
 
 ## 数据与隐私
 

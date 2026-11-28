@@ -346,6 +346,10 @@ class GroupObservationMemorySmokeTest(unittest.TestCase):
     other = '100000002'
 
     def setUp(self):
+        # Topic observation is limited to the group named in the environment.
+        setting = patch.dict('os.environ', {'OBSERVATION_TOPIC_GROUP': self.group})
+        setting.start()
+        self.addCleanup(setting.stop)
         self.env = _IsolatedEnv('group-observation-memory')
         self.addCleanup(self.env.close)
         self.ctrl = self.env.ctrl

@@ -95,8 +95,12 @@ class RendererTests(unittest.TestCase):
         with patch.object(web_reader.socket, 'getaddrinfo', return_value=[(2, 1, 6, '', ('127.0.0.1', 443))]):
             with self.assertRaisesRegex(ValueError, 'private_destination'): workshop.fetch_avatar('123456789')
         fake = SimpleNamespace(request=Mock(), close=Mock(), getresponse=lambda _self:SimpleNamespace(status=302))
+        def offline_init(conn, host, address, timeout):
+            # The transport connects explicitly before the first request; stay offline.
+            conn.sock = None
+            conn.connect = lambda: None
         with patch.object(web_reader, 'public_destination', return_value=(allowed, 'q1.qlogo.cn', ['1.1.1.1'])), \
-             patch.object(web_reader.PinnedHTTPS, '__init__', return_value=None), \
+             patch.object(web_reader.PinnedHTTPS, '__init__', offline_init), \
              patch.object(web_reader.PinnedHTTPS, 'request', fake.request), \
              patch.object(web_reader.PinnedHTTPS, 'getresponse', fake.getresponse), \
              patch.object(web_reader.PinnedHTTPS, 'close', fake.close):

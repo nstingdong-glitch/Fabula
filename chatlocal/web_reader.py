@@ -15,6 +15,7 @@ import json
 import re
 import socket
 import ssl
+import threading
 import time
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 from urllib.request import getproxies
@@ -700,6 +701,27 @@ def extract_pdf_text(raw: bytes, *, max_chars: int = 12000, max_pages: int = 30)
     return title, joined
 
 
+def _resolve(host, timeout):
+    """``getaddrinfo`` has no timeout of its own; a stalled resolver must not outlive the deadline."""
+    outcome = []
+
+    def lookup():
+        try:
+            outcome.append(list(dict.fromkeys(x[4][0] for x in
+                                              socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM))))
+        except OSError as exc:
+            outcome.append(exc)
+
+    worker = threading.Thread(target=lookup, daemon=True)
+    worker.start()
+    worker.join(timeout)
+    if not outcome:
+        raise TimeoutError('dns_timeout')
+    if isinstance(outcome[0], OSError):
+        raise outcome[0]
+    return outcome[0]
+
+
 def public_destination(url, timeout=10):
     if (not isinstance(url, str) or len(url) > 2048
             or any(ord(c) < 32 or ord(c) == 127 for c in url)):
@@ -711,8 +733,7 @@ def public_destination(url, timeout=10):
     host = parsed.hostname.encode('idna').decode('ascii').lower().rstrip('.')
     if host.endswith(('.localhost', '.local', '.internal')) or host == 'localhost':
         raise ValueError('private_destination')
-    addresses = list(dict.fromkeys(x[4][0] for x in
-                     socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)))
+    addresses = _resolve(host, timeout)
     # Clash/Mihomo fake-IP is not a routable public destination. Obtain actual
     # public A records instead of permitting connections to the fake range.
     if (addresses and '.' in host and not host.replace('.', '').isdigit()
@@ -765,6 +786,33 @@ class PinnedHTTPS(http.client.HTTPSConnection):
             raise
 
 
+def connect_any(host, addresses, timeout, connection=None):
+    """Connect to the first address that answers; DNS order is not reachability."""
+    connection = connection or PinnedHTTPS
+    candidates = list(dict.fromkeys(addresses))[:4]
+    if not candidates:
+        raise ValueError('dns_unavailable')
+    failure = None
+    started = time.monotonic()
+    for index, address in enumerate(candidates):
+        left = timeout - (time.monotonic() - started)
+        if left <= 0:
+            raise TimeoutError('connect_timeout')
+        # Each remaining candidate gets an equal share of the time left.
+        conn = connection(host, address, left / (len(candidates) - index))
+        try:
+            conn.connect()
+        except OSError as exc:
+            failure = exc
+            conn.close()
+            continue
+        if conn.sock is not None:
+            # The request keeps whatever is left of the caller's deadline.
+            conn.sock.settimeout(max(.1, timeout - (time.monotonic() - started)))
+        return conn
+    raise failure
+
+
 def public_dns(host, timeout):
     """Resolve only the fake-IP case; the resolver itself is IP/TLS pinned."""
     conn = PinnedHTTPS('cloudflare-dns.com', '1.1.1.1', max(.1, min(10, timeout)))
@@ -803,7 +851,7 @@ def read_public_page(url, limits):
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise TimeoutError()
-            conn = PinnedHTTPS(host, addresses[0], remaining)
+            conn = connect_any(host, addresses, remaining)
             try:
                 parsed = urlsplit(current)
                 path = parsed.path + ('?' + parsed.query if parsed.query else '')

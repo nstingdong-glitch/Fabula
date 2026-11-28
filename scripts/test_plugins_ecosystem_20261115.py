@@ -906,6 +906,9 @@ class WebReaderPlanATest(unittest.TestCase):
                 self.sock = None
                 self.path = '/'
 
+            def connect(self):
+                self.sock = None
+
             def request(self, method, path, headers=None):
                 self.path = path
 

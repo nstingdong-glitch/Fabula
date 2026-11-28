@@ -33,8 +33,7 @@ TODAY_DIGEST_INTENT = re.compile(
     + r'|' + _DIGEST_DAY_TOKEN + r'.{0,6}(?:群聊|聊天记录|记录|话题|消息|内容)'
 )
 DAY_DIGEST_INTENT = TODAY_DIGEST_INTENT
-# The initial rollout is explicitly limited to the requested group.
-OBSERVATION_TOPIC_GROUP = '100000003'
+# The initial rollout is explicitly limited to one configured group.
 OBSERVATION_TOPIC_BATCH = 5
 GROUP_EVENT_RECALL = re.compile(
     r'聊天(?:原始)?记录|群聊(?:记录|历史)|本群历史|(?:群里|本群|大家).{0,8}(?:以前|之前|上次|曾经|那次|那天)'
@@ -69,6 +68,17 @@ DIGEST_COMMAND_NOISE = re.compile(
     r'^\s*[/／][A-Za-z]|已开启新会话|下一条消息将进入全新会话|旧对话历史保留'
     r'|权限不足.{0,10}(?:指令|命令)|不足以使用.{0,8}(?:指令|命令)'
     r'|通过\s*[/／]sid|管理员添加|(?:指令|命令).{0,10}(?:管理员权限|权限不够)')
+
+
+def observation_topic_group():
+    """The one group whose chat feeds topic observation: ``OBSERVATION_TOPIC_GROUP`` in ``.env``.
+
+    Empty, the default, keeps the feature off for every group rather than
+    watching a group number baked into the source.
+    """
+    from .config import settings
+    return str(settings().get('OBSERVATION_TOPIC_GROUP') or '').strip()
+
 
 CONTEXT_READ_NAMES = ('read_chat_image', 'read_reply_image')
 CONTEXT_TILE_EDGE = 1400
@@ -1781,7 +1791,7 @@ class ControllerCapabilities:
                                                message_id=e.mid,direct=bool(e.direct),event=social_event)
                 except (sqlite3.Error, OSError, ValueError):
                     pass
-        if e.group != OBSERVATION_TOPIC_GROUP:
+        if e.group != observation_topic_group():
             self.observe_hippocampus(e)
         if not is_bot and self.memory is not None and not str(e.group).startswith('private:'):
             try:
@@ -1799,7 +1809,7 @@ class ControllerCapabilities:
         except ValueError:return
         inserted = self.record_source(e)
         memory_command = self.memory_command(e)
-        if (inserted and e.group == OBSERVATION_TOPIC_GROUP
+        if (inserted and e.group == observation_topic_group()
                 and not memory_command and re.search(r'[一-鿿A-Za-z0-9]', e.text)
                 and not re.fullmatch(r'\[(?:图片|动画表情|表情|视频|语音|文件)\]', e.text.strip())):
             self._queue_observed_topics(cid)
@@ -1942,7 +1952,7 @@ class ControllerCapabilities:
         return speaker
 
     def group_history_request(self, e):
-        if str(getattr(e, 'group', '')) != OBSERVATION_TOPIC_GROUP or not self._history_allowed(e):
+        if str(getattr(e, 'group', '')) != observation_topic_group() or not self._history_allowed(e):
             return None
         text = self._strip_self_call(e.text).strip()
         if re.search(r'联网|网上(?:搜|查)|公开网(?:页|站)|全网|https?://', text):
@@ -2469,7 +2479,7 @@ class ControllerCapabilities:
                     if layer is not None:
                         layer.consolidate(conversation_id, lookback_hours=48,
                                           min_new_observations=OBSERVATION_TOPIC_BATCH,
-                                          bot_qqs=self._known_bot_qqs(OBSERVATION_TOPIC_GROUP))
+                                          bot_qqs=self._known_bot_qqs(observation_topic_group()))
                 except Exception as exc:
                     logging.getLogger(__name__).warning(
                         'Group topic observation could not be consolidated: %s', type(exc).__name__)

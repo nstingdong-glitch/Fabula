@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT))
-from chatlocal.config import local_path
+from chatlocal.config import data_path,local_path
 from chatlocal.store import Store
 from chatlocal.retrieval import make_plan,retrieve
 from chatlocal.llm import answer
@@ -42,7 +42,7 @@ def main():
             provenance=store.provenance(mid)
             assert provenance
             source=provenance[0]
-            path=local_path(source['archive'])
+            path=data_path(source['archive'])
             if source['hash'] not in archive_cache:
                 import hashlib
                 assert hashlib.sha256(path.read_bytes()).hexdigest()==source['hash']

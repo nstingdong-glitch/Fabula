@@ -11,7 +11,7 @@ import time
 import uuid
 from pathlib import Path
 
-from .config import ROOT, DATA
+from .config import ROOT, DATA, data_path, stored_path
 from .normalize import display_time
 
 MAX_BYTES = 32 * 1024 * 1024
@@ -225,7 +225,8 @@ class Artifacts:
 
     def cache_path(self,row):
         if not row.get('local_path'):return self.root/'absent'
-        path=(ROOT/row['local_path']).resolve()
+        try:path=data_path(row['local_path'])
+        except ValueError:raise ArtifactError('缓存路径无效。') from None
         if not path.is_relative_to(self.root.resolve()):raise ArtifactError('缓存路径无效。')
         return path
 
@@ -274,7 +275,7 @@ class Artifacts:
                         VALUES(?,?,?,?,?,?) ON CONFLICT(sha256) DO UPDATE SET local_path=excluded.local_path,
                         cache_status=CASE WHEN user_pinned OR referenced_by_answer THEN 'ARCHIVED' ELSE 'CACHED' END,
                         last_accessed_at=excluded.last_accessed_at''',
-                        (sha,size,mimetypes.guess_type(row['filename'])[0] or 'application/octet-stream',str(target.relative_to(ROOT)),now,now))
+                        (sha,size,mimetypes.guess_type(row['filename'])[0] or 'application/octet-stream',stored_path(target),now,now))
                     db.execute("UPDATE artifact_sources SET sha256=?,availability='CACHED' WHERE id=?",(sha,sid))
                     db.execute("UPDATE artifact_sources SET availability='CACHED' WHERE sha256=?",(sha,))
                 return self.get(sid)
