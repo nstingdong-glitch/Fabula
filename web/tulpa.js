@@ -5,11 +5,12 @@
   dialog.innerHTML=`<div class="tulpa-shell"><header class="tulpa-head"><h2>慢慢长出来的社交记忆</h2><button class="icon-button" aria-label="关闭 Tulpa 记忆">×</button></header><p class="tulpa-intro"></p><div class="tulpa-layout"><aside class="tulpa-directory"><input type="search" placeholder="搜索群聊或联系人" aria-label="搜索记忆会话"><div class="tulpa-list"></div></aside><section class="tulpa-detail"><p class="tulpa-empty">选择一个群或联系人，看看真实互动留下了什么。</p></section></div></div>`;
   document.body.append(dialog);
   const list=dialog.querySelector('.tulpa-list'),detail=dialog.querySelector('.tulpa-detail'),intro=dialog.querySelector('.tulpa-intro'),search=dialog.querySelector('input');
-  let state=null,selected=null,busy=false,serial=0,timer,lastDirectory='';
+  let state=null,selected=null,busy=false,serial=0,timer,refreshTimer=0,lastDirectory='';
   const labels={collecting:'正在积累',updating:'正在整理这一阶段',update_failed:'整理失败，15 分钟后重试',no_self_participation:'上一阶段无本人参与，未生成画像',await_model:'等待配置模型'};
   const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
   const progressText=s=>`下一次整理 ${Math.min(100,s.total-s.processed)}/100${s.updated_at?' · 最近更新 '+new Date(s.updated_at*1000).toLocaleString():''}`;
-  async function api(path,method='GET',body){const r=await fetch('/api/tulpa'+path,{method,cache:'no-store',headers:body?{'Content-Type':'application/json','X-Tulpa-UI':'1'}:{},body:body?JSON.stringify(body):undefined});const b=await r.json();if(!r.ok)throw Error(b.detail||'暂时无法读取记忆');return b;}
+  const api=(path,method='GET',body)=>window.FabulaApi.apiRequest('/api/tulpa'+path,{method,body});
+  const ids=raw=>{try{const v=JSON.parse(raw);return Array.isArray(v)?v:[];}catch{return [];}};
   function displayControl(c){toggle.disabled=false;toggle.textContent=c.enabled?'ON':'OFF';toggle.setAttribute('aria-checked',String(!!c.enabled));intro.textContent=c.enabled?'当前来源可明确记住、纠正或撤回。群聊中的稳定偏好和约定从真实入站本地提取，保留提出者与依据；普通闲聊不逐条调用模型。既有社交画像仍按每100条的批次整理。':'Tulpa 已暂停。已有记忆冻结，回复不使用成长记忆和成长案例；仍可从已导入聊天检索真实互动。聊天同步照常。再次开启仅从开启时刻继续。';}
   async function refresh(){state=await api('?q='+encodeURIComponent(search.value));displayControl(state.control);
     const current=state.scopes.find(s=>s.id===selected),status=detail.querySelector('.tulpa-running-status');
@@ -33,19 +34,22 @@
     }
     detail.append(node('h4','自动形成的记忆'),node('pre',d.automatic||'还在认识这个社交场景。达到门槛后才会整理，不会扫描全部旧历史。'));
     if(!d.valid)detail.append(node('p','支撑原文已变化或删除。这份旧推断已停用，重新整理后才会用于回复。','tulpa-error'));
-    if(d.status==='update_failed'||d.status==='await_model'){const retry=node('button','重新尝试整理','quiet-button');retry.onclick=async()=>{await api('/scopes/'+s.id+'/retry','POST',{});await show(s);};detail.append(retry);}
+    if(d.status==='update_failed'||d.status==='await_model'){const retry=node('button','重新尝试整理','quiet-button'),retryNote=node('p','','tulpa-status');retry.onclick=async()=>{if(retry.disabled)return;retry.disabled=true;retry.textContent='正在重新整理…';retryNote.textContent='';try{await api('/scopes/'+s.id+'/retry','POST',{});await show(s);}catch(e){retryNote.textContent=e.message;}finally{retry.disabled=false;retry.textContent='重新尝试整理';}};detail.append(retry,retryNote);}
     const evidence=node('details');evidence.append(node('summary','查看自动记忆的原文依据'),sourceButtons(d.sources));detail.append(evidence);
     detail.append(node('h4','你的修正与补充'),node('p','这里的内容优先于自动推断，后续自动整理不会覆盖。清空后恢复只参考自动记忆。','tulpa-status'));
     const input=node('textarea');input.value=d.manual;input.maxLength=6000;input.setAttribute('aria-label','人工记忆');detail.append(input);const save=node('button','保存人工记忆','primary-button'),message=node('p','','tulpa-status');save.onclick=async()=>{save.disabled=true;try{const v=await api('/scopes/'+s.id,'PATCH',{manual:input.value,revision:d.revision});d.revision=v.revision;message.textContent='已保存。自动整理不会覆盖你的修正。';}catch(e){message.textContent=e.message;}finally{save.disabled=false;}};detail.append(save,message);
     const episodes=node('details');episodes.append(node('summary','真实互动案例 · 最近 20 个'));if(!d.episodes.length)episodes.append(node('p','还没有可确认的回复案例。群聊需要明确引用；私聊按双方实际轮次记录。','tulpa-empty'));
-    d.episodes.forEach(e=>{const item=node('div',undefined,'tulpa-episode');item.append(node('div',new Date(e.timestamp).toLocaleString()+(e.valid?'':' · 原文已变化，停用')),node('div',`对方 ${JSON.parse(e.incoming).length} 条 → 本人 ${JSON.parse(e.outgoing).length} 条`),sourceButtons([...JSON.parse(e.incoming),...JSON.parse(e.outgoing)]));episodes.append(item);});detail.append(episodes);
+    d.episodes.forEach(e=>{const incoming=ids(e.incoming),outgoing=ids(e.outgoing);const item=node('div',undefined,'tulpa-episode');item.append(node('div',new Date(e.timestamp).toLocaleString()+(e.valid?'':' · 原文已变化，停用')),node('div',`对方 ${incoming.length} 条 → 本人 ${outgoing.length} 条`),sourceButtons([...incoming,...outgoing]));episodes.append(item);});detail.append(episodes);
     const history=node('details');history.append(node('summary','记忆更新记录'));d.history.forEach(h=>{const item=node('div',undefined,'tulpa-episode');item.append(node('div',(h.kind==='manual'?'人工修正':'自动整理')+' · '+new Date(h.created_at*1000).toLocaleString()),node('pre',h.body));history.append(item);});detail.append(history);
     list.querySelectorAll('.tulpa-card').forEach(b=>b.classList.toggle('selected',b.dataset.scopeId===String(s.id)));
   }catch(e){if(request===serial)detail.replaceChildren(node('p',e.message,'tulpa-error'));}}
+  function stopRefreshTimer(){if(refreshTimer){clearInterval(refreshTimer);refreshTimer=0;}}
+  function startRefreshTimer(){if(!dialog.open)return;stopRefreshTimer();refreshTimer=setInterval(()=>{if(dialog.open&&!document.hidden)refresh().catch(()=>{});},15000);}
+  dialog.addEventListener('close',stopRefreshTimer);
   dialog.querySelector('.tulpa-head button').onclick=()=>dialog.close();
-  nav.onclick=async()=>{if(!dialog.open)dialog.showModal();try{await refresh();}catch(e){detail.replaceChildren(node('p',e.message,'tulpa-error'));}};
+  nav.onclick=async()=>{if(!dialog.open)dialog.showModal();startRefreshTimer();try{await refresh();}catch(e){detail.replaceChildren(node('p',e.message,'tulpa-error'));}};
   toggle.onclick=async()=>{if(busy)return;busy=true;toggle.disabled=true;try{const c=await api('/control','POST',{enabled:toggle.getAttribute('aria-checked')!=='true'});displayControl(c);if(dialog.open)await refresh();}catch(e){toggle.title=e.message;}finally{busy=false;toggle.disabled=false;}};
   search.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>refresh().catch(()=>{}),250);};
   refresh().catch(()=>{toggle.title='记忆状态暂时不可用';});
-  setInterval(()=>{if(dialog.open&&!document.hidden)refresh().catch(()=>{});},15000);
+  document.addEventListener('tulpa-formal-activate',e=>{if(e.detail==='memory')startRefreshTimer();});
 })();

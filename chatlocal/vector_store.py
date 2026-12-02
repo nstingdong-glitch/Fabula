@@ -204,6 +204,8 @@ class VectorIndex:
         db = sqlite3.connect(path, timeout=30)
         db.row_factory = sqlite3.Row
         try:
+            db.execute('PRAGMA journal_mode=WAL')
+            db.execute('PRAGMA synchronous=NORMAL')
             with db:
                 yield db
         finally:

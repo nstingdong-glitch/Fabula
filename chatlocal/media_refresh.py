@@ -9,7 +9,7 @@ from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 
-from .config import ROOT,data_path
+from .config import ROOT,local_path
 from .import_scope import bounds
 from .media import omitted_sticker
 from .normalize import decode_export,normalize,stable_key,TZ
@@ -35,7 +35,7 @@ def prepare(store,body):
             AND (media_json!='[]' OR original_content IS NOT NULL)'''+condition+' ORDER BY id',(p,lo,hi,*ids)).fetchall()
     @lru_cache(maxsize=1)
     def archive(path,digest):
-        path=data_path(path)
+        path=local_path(path)
         if path.stat().st_size>100*1024*1024:raise ValueError('archive_too_large')
         if hashlib.sha256(path.read_bytes()).hexdigest()!=digest:raise ValueError('archive_changed')
         head,records,kind=decode_export(path)

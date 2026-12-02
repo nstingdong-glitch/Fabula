@@ -31,6 +31,20 @@ class ProviderError(ValueError):
     pass
 
 
+def _trust_env(url):
+    host = (urlparse(str(url or '')).hostname or '').lower()
+    return not (host in ('localhost', '::1') or host.startswith('127.'))
+
+
+def _cloud_vision_providers():
+    providers = {'openai', 'deepseek', 'gemini', 'vertex', 'custom'}
+    try:
+        providers.update(item['id'] for item in model_provider.presets() if item.get('id'))
+    except Exception:
+        pass
+    return frozenset(providers)
+
+
 def validate_answer(raw, evidence, *, inspections=None, unresolved_context_ids=(),file_evidence=None,analysis_evidence=None):
     by_id = {m['id']:m for m in evidence}
     allowed = set(by_id)
@@ -39,8 +53,9 @@ def validate_answer(raw, evidence, *, inspections=None, unresolved_context_ids=(
     unchecked_images = set()
     unchecked_voices={m['id'] for m in evidence if m.get('voice') and not m['voice'].get('transcript')}
     if inspections is not None:
+        cloud_providers = _cloud_vision_providers()
         inspected = {r.get('message_id') for r in inspections.values() if not r.get('error') and
-                     (r.get('ocr', '').strip() or (r.get('provider') in ('openai','deepseek') and r.get('description', '').strip()))}
+                     (r.get('ocr', '').strip() or (r.get('provider') in cloud_providers and r.get('description', '').strip()))}
         unchecked_images = {m['id'] for m in evidence if m.get('media') and not m.get('content', '').strip()} - inspected
     if not isinstance(raw, dict) or not isinstance(raw.get('claims'), list):
         raise ProviderError('模型没有返回约定的结构化结果；原始文本未作为可信答案显示。')
@@ -118,10 +133,10 @@ def probe(config=None, *, client=None):
         return dict(result, stage='not_configured', message='尚未配置 API Key。')
     owns = client is None
     client = client or httpx.Client(timeout=httpx.Timeout(8, connect=4),
-                                    follow_redirects=False, trust_env=False)
+                                    follow_redirects=False, trust_env=_trust_env(base))
     try:
         response = client.get(base + '/models',
-                              headers={'Authorization': 'Bearer ' + connection['key']})
+                              headers=model_provider.auth_headers(connection))
         if response.status_code in (401, 403):
             return dict(result, stage='auth', message='API Key 被拒绝；请检查 Key 与接口地址。')
         if response.status_code in (404, 405):
@@ -141,7 +156,11 @@ def probe(config=None, *, client=None):
         names = [name.strip()[:200] for name in names
                  if isinstance(name, str) and name.strip()]
         wanted = (model or '').strip().casefold()
-        if wanted and any(name.casefold() == wanted for name in names):
+        candidates = {wanted}
+        if connection.get('provider') == 'gemini' and wanted:
+            bare = wanted.removeprefix('models/')
+            candidates = {wanted, bare, 'models/' + bare}
+        if wanted and any(name.casefold() in candidates for name in names):
             return dict(result, ok=True, stage='ready',
                         message='网络、鉴权与模型列表均通过；实际推理仍待首次真实调用验证。')
         return dict(result, stage='model', available=names[:20],
@@ -194,9 +213,10 @@ def answer(question, retrieval, config=None):
             gate.started(reservation['id'])
             started = True
         # Do not follow redirects carrying a credential; do not log request/response bodies.
-        with httpx.Client(timeout=httpx.Timeout(100, connect=15), follow_redirects=False, trust_env=False) as client:
+        with httpx.Client(timeout=httpx.Timeout(100, connect=15), follow_redirects=False,
+                          trust_env=_trust_env(connection['base_url'])) as client:
             response = client.post(model_provider.chat_url(connection['base_url']), json=payload,
-                                   headers={'Authorization':'Bearer '+connection['key']})
+                                   headers=model_provider.auth_headers(connection))
             if response.status_code != 200:
                 if gate is not None:
                     gate.unknown(reservation['id'])
@@ -208,20 +228,28 @@ def answer(question, retrieval, config=None):
             gate.settle(reservation['id'], parsed['usage'])
             gate = None
         from .thought_traces import record_simple_completion
-        choice = (body.get('choices') or [{}])[0]
-        if choice.get('finish_reason') == 'length':
+        choices = body.get('choices') if isinstance(body, dict) else None
+        choice = choices[0] if isinstance(choices, list) and choices else {}
+        if isinstance(choice, dict) and choice.get('finish_reason') == 'length':
             record_simple_completion(component='llm_qa', source='local_qa', trigger='qa_answer',
                                      model=parsed.get('provider_model') or connection['model'], parsed=parsed,
                                      outcome='incomplete', outcome_reason='output_truncated', input_preview=question)
             raise ProviderError('模型回答超过输出上限，未展示截断结果；请缩小时间范围后重试。')
-        text = parsed['text']
-        if not text.strip() and parsed['reasoning']:
+        text = (parsed['text'] or '').strip()
+        if not text and parsed['reasoning']:
             record_simple_completion(component='llm_qa', source='local_qa', trigger='qa_answer',
                                      model=parsed.get('provider_model') or connection['model'], parsed=parsed,
                                      outcome='incomplete', outcome_reason='reasoning_only', input_preview=question)
             raise ProviderError('模型只返回了思考内容，没有可解析的答案；未把思考当结论。')
         if text.startswith('```'):
-            text = text.strip().removeprefix('```json').removeprefix('```').removesuffix('```').strip()
+            first_line, _, rest = text.partition('\n')
+            if rest and first_line.strip().startswith('```'):
+                text = rest
+            else:
+                text = text.removeprefix('```json').removeprefix('```')
+            if text.rstrip().endswith('```'):
+                text = text.rstrip().removesuffix('```')
+            text = text.strip()
         result = validate_answer(json.loads(text), retrieval['messages'])
         record_simple_completion(
             component='llm_qa', source='local_qa', trigger='qa_answer',

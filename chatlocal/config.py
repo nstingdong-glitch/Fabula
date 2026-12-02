@@ -1,6 +1,6 @@
 import json
 import os
-import uuid
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -143,59 +143,48 @@ def agent_options(config):
     return result
 
 
-def local_path(value):
-    path = Path(value).expanduser()
-    if not path.is_absolute():
-        path = ROOT / path
-    path = path.resolve()
-    if not (path.is_relative_to(ROOT) or path.is_relative_to(DATA)):
+def local_path(value, *, data_root=None):
+    raw = Path(value).expanduser()
+    root_dir = ROOT.resolve()
+    current_data = DATA.resolve()
+    effective_data = Path(data_root).resolve() if data_root is not None else current_data
+    if not raw.is_absolute():
+        parts = raw.parts
+        if parts and parts[0].lower() == 'data':
+            path = (effective_data / Path(*parts[1:])).resolve()
+        else:
+            path = (root_dir / raw).resolve()
+    else:
+        path = raw.resolve()
+    if not (path.is_relative_to(root_dir) or path.is_relative_to(current_data) or path.is_relative_to(effective_data)):
         raise ValueError('仅允许程序目录或已确认的数据目录内的文件；导入文件请放入程序目录下的 imports 文件夹。')
     return path
 
 
-def stored_path(path):
-    """Path as saved in the database: relative to the program folder, else to the data folder.
-
-    Rows written while the data folder lived inside the program folder stay
-    readable unchanged. A data folder on another disk is recorded relative to
-    itself, so the reference still resolves after that folder is moved again.
-    """
-    path = Path(path).resolve()
-    for base in (ROOT, DATA):
-        if path.is_relative_to(base):
-            return path.relative_to(base).as_posix()
-    return str(path)
-
-
-def data_path(value):
-    """Resolve a path saved by ``stored_path``, or by an older program-folder-relative row."""
-    text = str(value or '')
-    path = Path(text).expanduser()
-    if not path.is_absolute() and text.strip():
-        try:
-            current = (DATA / path).resolve()
-            exists = current.exists()
-        except OSError:
-            exists = False
-        if exists:
-            return local_path(current)
-    return local_path(path)
+def stored_path(path, *, base=None):
+    """Serialize a path inside DATA as portable 'data/<rel>' (or relative to ROOT, else absolute)."""
+    target = Path(path).resolve()
+    data_dir = Path(base).resolve() if base is not None else DATA.resolve()
+    if target.is_relative_to(data_dir):
+        rel = target.relative_to(data_dir).as_posix()
+        return 'data' if rel == '.' else f'data/{rel}'
+    root_dir = ROOT.resolve()
+    if target.is_relative_to(root_dir):
+        return target.relative_to(root_dir).as_posix()
+    return str(target)
 
 
-def write_bytes_atomic(path, data):
-    """Publish a content-addressed file in one step; a crash never leaves a partial file."""
-    path = Path(path)
-    temp = path.with_name(path.name + '.' + uuid.uuid4().hex + '.part')
+def atomic_write_bytes(path, data):
+    """Write bytes to a sibling temporary file, fsync, and atomically replace."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix='.' + target.name + '.', suffix='.tmp', dir=target.parent)
+    tmp = Path(tmp_name)
     try:
-        with temp.open('wb') as stream:
-            stream.write(data)
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temp, path)
-    except OSError:
-        # A concurrent writer published identical content first and a reader
-        # holds it open on Windows: the file is already in place.
-        if not path.exists() or path.stat().st_size != len(data):
-            raise
+        with os.fdopen(fd, 'wb') as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, target)
     finally:
-        temp.unlink(missing_ok=True)
+        tmp.unlink(missing_ok=True)

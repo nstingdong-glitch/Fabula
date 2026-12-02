@@ -20,6 +20,21 @@ _lock=threading.Lock()
 _ocr_cache={}
 
 
+def _trust_env(url):
+    host=(urlparse(str(url or '')).hostname or '').lower()
+    return not (host in ('localhost','::1') or host.startswith('127.'))
+
+
+def _cloud_vision_providers():
+    providers={'openai','deepseek','gemini','vertex','custom'}
+    try:
+        from . import model_provider
+        providers.update(item['id'] for item in model_provider.presets() if item.get('id'))
+    except Exception:
+        pass
+    return frozenset(providers)
+
+
 def vision_settings():
     from dotenv import dotenv_values
     values=dotenv_values(ROOT/'.env')
@@ -48,7 +63,17 @@ def with_vision_mode(config,mode=None):
         if not capability['declared_ok']:
             raise ValueError('当前模型未声明支持图片输入；请在 MODEL_VISION_MODELS 中明确配置后再开启原生识图。')
         if not config.get('API_KEY'):raise ValueError('请先在模型设置中填写 API Key，才能使用原生识图；开发版也可配置 .env。')
-        result.update(VISION_PROVIDER='deepseek',VISION_API_BASE=config['API_BASE'],
+        cloud_providers=_cloud_vision_providers()
+        provider=str(config.get('PROVIDER') or '').strip().lower()
+        if not provider or provider not in cloud_providers:
+            try:
+                from . import model_provider
+                provider=str(model_provider.connection(config,require_key=False).get('provider') or '').strip().lower()
+            except ValueError:
+                provider=''
+        if not provider or provider not in cloud_providers:
+            provider='custom'
+        result.update(VISION_PROVIDER=provider,VISION_API_BASE=config['API_BASE'],
                       VISION_API_KEY=config['API_KEY'],VISION_MODEL=config['MODEL'])
     return result
 
@@ -125,9 +150,9 @@ class VisionProvider:
     def inspect(self,media,question='',context=()):
         path=media_path(media)
         if not path:return dict(error='媒体不可用，无法看图。')
-        provider=self.config['VISION_PROVIDER']
-        if provider not in ('ocr','openai','deepseek'):
-            return dict(error='VISION_PROVIDER 只能为 ocr、openai 或 deepseek。')
+        provider=str(self.config.get('VISION_PROVIDER') or '').strip().lower()
+        if provider not in ({'ocr'} | _cloud_vision_providers()):
+            return dict(error=f'VISION_PROVIDER 只能为 ocr 或已支持的云端模型提供商（当前：{provider or "空"}）。')
         # Hash actual bytes too: replacing a cached file must invalidate analysis.
         digest=hashlib.sha256(path.read_bytes()).hexdigest()
         identity=[digest,provider,'rapidocr-3.9.2',self.config.get('VISION_MODEL')]
@@ -171,10 +196,10 @@ class VisionProvider:
             '读取可见文字并描述图像，表情含义必须区分可见事实和结合上下文的推测，不猜模糊字。'
             '只返回JSON对象，字段type,ocr,description,notes，均为字符串；ocr不超过6000字，其他各不超过800字。')
         from . import model_provider
+        provider_name=str(config.get('VISION_PROVIDER') or '').strip().lower()
         values=dict(API_BASE=base,API_KEY=config.get('VISION_API_KEY',''),
                     MODEL=config.get('VISION_MODEL') or '',
-                    PROVIDER=('' if config['VISION_PROVIDER']=='deepseek'
-                              else config.get('VISION_PROVIDER','')))
+                    PROVIDER=('' if provider_name=='deepseek' else provider_name))
         try:
             connection=model_provider.connection(values)
         except ValueError as exc:
@@ -204,9 +229,9 @@ class VisionProvider:
             return dict(error='预算账本暂时无法读写，本次识图未上传图片。',image_uploaded=False,
                         budget_refused=True,error_code='budget_unavailable')
         try:
-            with httpx.Client(timeout=40,trust_env=False,follow_redirects=False) as client:
+            with httpx.Client(timeout=40,trust_env=_trust_env(connection['base_url']),follow_redirects=False) as client:
                 response=client.post(model_provider.chat_url(connection['base_url']),
-                                     headers={'Authorization':'Bearer '+connection['key']},
+                                     headers=model_provider.auth_headers(connection),
                                      json=payload)
         except (httpx.ConnectError,httpx.ConnectTimeout):
             # Nothing reached the endpoint; release the reserved estimate.
@@ -229,7 +254,17 @@ class VisionProvider:
         _budget_finish(gate,reservation,'settle',usage)
         from .thought_traces import record_simple_completion
         try:
-            raw=json.loads(parsed['text'])
+            text=(parsed['text'] or '').strip()
+            if text.startswith('```'):
+                first_line,_,rest=text.partition('\n')
+                if rest and first_line.strip().startswith('```'):
+                    text=rest
+                else:
+                    text=text.removeprefix('```json').removeprefix('```')
+                if text.rstrip().endswith('```'):
+                    text=text.rstrip().removesuffix('```')
+                text=text.strip()
+            raw=json.loads(text)
         except (ValueError,TypeError):
             record_simple_completion(component='vision',source='vision',trigger='vision_inspect',
                                      model=connection['model'],parsed=parsed,outcome='failed',outcome_reason='invalid_response',

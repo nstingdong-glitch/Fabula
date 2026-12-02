@@ -108,7 +108,7 @@ class MemoryRaceAndStyleGuardTest(unittest.TestCase):
                     "INSERT INTO messages(dedup_key,platform,conversation_id,conversation,sender_id,sender,timestamp,content,is_self,source_id,conversation_type) "
                     "VALUES(?,?,?,?,?,?,?,?,?,?,'group')",
                     (f'k-{idx}', 'qq', cid, '群', '100000000' if is_self else '100000001',
-                     '星糖' if is_self else '群管理员', 1_800_000_000_000 + idx * 1000,
+                     '星糖' if is_self else '新进小叮当', 1_800_000_000_000 + idx * 1000,
                      f'群聊消息内容第{idx}条，大家继续测试对话。', is_self, f'src-{idx}'),
                 )
                 mid = cur.lastrowid
@@ -119,7 +119,7 @@ class MemoryRaceAndStyleGuardTest(unittest.TestCase):
                 tulpa_collect(db, mid)
 
         ev = ctrl_mod.Event('100000002', '100000001', 'poke:100000002:100000001:999', ' 拍了拍你', 1800000100.0, 1800000100.0, True, False, 0)
-        ev.nickname = '群管理员'
+        ev.nickname = '新进小叮当'
         msgs, _ = self.ctrl.messages(ev)
         self.assertIn('长期亲属关系', msgs[0]['content'])
         self.assertIn('唯一亲人（主人）', msgs[1]['content'])
@@ -252,7 +252,7 @@ class AttentionAndKinshipBindingTest(unittest.TestCase):
             res = ctrl._ingest_impl({
                 'post_type': 'message', 'message_type': 'group', 'group_id': 100000002,
                 'user_id': 100000001, 'self_id': 100000000, 'message_id': 'admin-q',
-                'time': int(now), 'sender': {'nickname': '群管理员'},
+                'time': int(now), 'sender': {'nickname': '新进小叮当'},
                 'message': [{'type': 'text', 'data': {'text': '？？？？'}}],
             })
             self.assertEqual(res, 'inflight_queued')
@@ -336,7 +336,7 @@ class AttentionAndKinshipBindingTest(unittest.TestCase):
             res_cont = ctrl._ingest_impl({
                 'post_type': 'message', 'message_type': 'group', 'group_id': 100000002,
                 'user_id': 100000001, 'self_id': 100000000, 'message_id': 'c-1',
-                'time': int(now), 'sender': {'nickname': '群管理员'},
+                'time': int(now), 'sender': {'nickname': '新进小叮当'},
                 'message': [{'type': 'text', 'data': {'text': '继续'}}],
             })
             self.assertEqual(res_cont, 'queued')
@@ -349,7 +349,7 @@ class AttentionAndKinshipBindingTest(unittest.TestCase):
             res_priv = ctrl._ingest_impl({
                 'post_type': 'message', 'message_type': 'private',
                 'user_id': 100000001, 'self_id': 100000000, 'message_id': 'c-2',
-                'time': int(now), 'sender': {'nickname': '群管理员'},
+                'time': int(now), 'sender': {'nickname': '新进小叮当'},
                 'message': [{'type': 'text', 'data': {'text': '继续'}}],
             })
             self.assertEqual(res_priv, 'queued')
@@ -364,7 +364,7 @@ class AttentionAndKinshipBindingTest(unittest.TestCase):
                 parsed_ev, parsed_err = ctrl2.parse({
                     'post_type': 'message', 'message_type': 'group', 'group_id': 100000002,
                     'user_id': 100000001, 'self_id': 100000000, 'message_id': 'c-3',
-                    'time': int(now), 'sender': {'nickname': '群管理员'},
+                    'time': int(now), 'sender': {'nickname': '新进小叮当'},
                     'message': [{'type': 'text', 'data': {'text': '继续'}}],
                 }, now)
                 self.assertEqual(parsed_err, '')
@@ -377,7 +377,7 @@ class AttentionAndKinshipBindingTest(unittest.TestCase):
             res_slash = ctrl._ingest_impl({
                 'post_type': 'message', 'message_type': 'group', 'group_id': 100000002,
                 'user_id': 100000001, 'self_id': 100000000, 'message_id': 'c-4',
-                'time': int(now), 'sender': {'nickname': '群管理员'},
+                'time': int(now), 'sender': {'nickname': '新进小叮当'},
                 'message': [{'type': 'text', 'data': {'text': '/继续'}}],
             })
             self.assertEqual(res_slash, 'admin_resume')
@@ -387,7 +387,7 @@ class AttentionAndKinshipBindingTest(unittest.TestCase):
             res_pause = ctrl._ingest_impl({
                 'post_type': 'message', 'message_type': 'group', 'group_id': 100000002,
                 'user_id': 100000001, 'self_id': 100000000, 'message_id': 'c-5',
-                'time': int(now), 'sender': {'nickname': '群管理员'},
+                'time': int(now), 'sender': {'nickname': '新进小叮当'},
                 'message': [{'type': 'text', 'data': {'text': '/暂停'}}],
             })
             self.assertEqual(res_pause, 'admin_pause')
@@ -397,7 +397,7 @@ class AttentionAndKinshipBindingTest(unittest.TestCase):
             res_real_resume = ctrl._ingest_impl({
                 'post_type': 'message', 'message_type': 'group', 'group_id': 100000002,
                 'user_id': 100000001, 'self_id': 100000000, 'message_id': 'c-6',
-                'time': int(now), 'sender': {'nickname': '群管理员'},
+                'time': int(now), 'sender': {'nickname': '新进小叮当'},
                 'message': [{'type': 'text', 'data': {'text': '继续'}}],
             })
             self.assertEqual(res_real_resume, 'admin_resume')
@@ -414,7 +414,7 @@ class AttentionAndKinshipBindingTest(unittest.TestCase):
             res_blocked = ctrl._ingest_impl({
                 'post_type': 'message', 'message_type': 'group', 'group_id': 100000002,
                 'user_id': 100000001, 'self_id': 100000000, 'message_id': 'c-7',
-                'time': int(now), 'sender': {'nickname': '群管理员'},
+                'time': int(now), 'sender': {'nickname': '新进小叮当'},
                 'message': [{'type': 'text', 'data': {'text': '继续'}}],
             })
             self.assertEqual(res_blocked, 'admin_resume')

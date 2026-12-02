@@ -15,27 +15,48 @@ from .sync_state import now
 def _file_lock(name):
     import msvcrt
     path=ROOT/'.tmp'/name
-    with path.open('a+b') as handle:
-        handle.seek(0);handle.write(b'0');handle.flush();handle.seek(0)
+    mode='r+b' if path.exists() else 'w+b'
+    with path.open(mode) as handle:
+        # msvcrt needs one byte to lock; never append on every open or the lock
+        # file grows without bound.
+        handle.seek(0,os.SEEK_END)
+        if handle.tell()==0:
+            handle.write(b'0');handle.flush()
+        handle.seek(0)
         try:msvcrt.locking(handle.fileno(),msvcrt.LK_NBLCK,1)
         except OSError:raise ValueError('正在读取或导入数据，请稍后重试。') from None
         try:yield
-        finally:handle.seek(0);msvcrt.locking(handle.fileno(),msvcrt.LK_UNLCK,1)
+        finally:
+            handle.seek(0)
+            try:msvcrt.locking(handle.fileno(),msvcrt.LK_UNLCK,1)
+            except OSError:pass
 
 
 @contextmanager
-def message_commit_lock():
+def message_commit_lock(*, _allow_during_migration=False):
     """Serialize media/archive mutation, message commits, and user deletion."""
+    if not _allow_during_migration:
+        from .storage_location import StorageError, assert_data_writable
+        try:
+            assert_data_writable()
+        except StorageError as exc:
+            raise ValueError(str(exc)) from None
     with _file_lock('message-commit.lock'):yield
 
 
 @contextmanager
-def ingestion_lock(*,commit=True):
+def ingestion_lock(*,commit=True, _allow_during_migration=False):
     # Cold source reading can coexist with a short live commit. Existing
     # historical import/deletion callers keep both locks by default.
+    if not _allow_during_migration:
+        from .storage_location import StorageError, assert_data_writable
+        try:
+            assert_data_writable()
+        except StorageError as exc:
+            raise ValueError(str(exc)) from None
     with _file_lock('ingestion.lock'):
         if commit:
-            with message_commit_lock():yield
+            with message_commit_lock(_allow_during_migration=_allow_during_migration):yield
         else:yield
 
 

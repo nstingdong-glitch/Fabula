@@ -57,6 +57,12 @@ class QQSender:
             raise SendError('发送接口必须是不含凭据参数的 localhost HTTP(S) 地址。')
 
     def call(self,action,payload,*,sending=False):
+        if sending:
+            from .storage_location import StorageError, assert_data_writable
+            try:
+                assert_data_writable()
+            except StorageError as exc:
+                raise SendError(str(exc), 'migration_frozen', 'storage_migration') from None
         from .snowluma_managed import guard
         try:guard(self.config, fresh=('auto' if sending else False))
         except ValueError as exc:
@@ -64,7 +70,10 @@ class QQSender:
         allowed={'get_login_info','get_group_info','get_group_member_info','get_friend_list','get_group_msg_history','get_friend_msg_history','get_msg'}
         if action not in (allowed|({'send_group_msg','send_private_msg'} if sending else set())):raise SendError('接口不在发送适配器白名单中。')
         ttl = _READ_CACHE_TTLS.get(action, 0.0) if (self.transport is None and not sending) else 0.0
-        cache_key = _read_cache_key(self.url, action, payload, self.config['REPLY_ONEBOT_TOKEN']) if ttl > 0 else None
+        token = self.config.get('REPLY_ONEBOT_TOKEN', '')
+        managed = self.config.get('_managed') if isinstance(self.config, dict) else None
+        account = managed.get('account', '') if isinstance(managed, dict) else ''
+        cache_key = _read_cache_key(self.url, action, payload, token=token, account=account) if ttl > 0 else None
         if cache_key is not None and not (isinstance(payload, dict) and payload.get('no_cache')):
             now_mono = time.monotonic()
             with _CACHE_LOCK:
@@ -72,7 +81,6 @@ class QQSender:
                 if hit is not None and hit[0] > now_mono:
                     return json.loads(hit[1])
         try:
-            token=self.config['REPLY_ONEBOT_TOKEN']
             headers={'Authorization':'Bearer '+token} if token else {}
             if self.transport is not None:
                 with httpx.Client(timeout=httpx.Timeout(20,connect=4),trust_env=False,follow_redirects=False,transport=self.transport) as client:

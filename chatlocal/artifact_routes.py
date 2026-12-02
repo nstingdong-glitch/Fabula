@@ -1,4 +1,5 @@
 """Local file library API and a modest metadata-only reconciliation worker."""
+from contextlib import asynccontextmanager
 import json
 import subprocess
 import sys
@@ -11,15 +12,12 @@ from .config import ROOT
 from .store import Store
 from .artifacts import Artifacts,ArtifactError
 from .artifact_onebot import OneBot,config,receive_event
+from .desktop_routes import read_json_object,verify_local_request
 
 
 def install_artifact_routes(app,store=None):
     store=store or Store();layer=Artifacts(store);stop=threading.Event();lock=threading.Lock()
     state=dict(running=False,result=None,error=None)
-    def origin(request):
-        if request.headers.get('origin') and request.headers['origin']!=str(request.base_url).rstrip('/'):
-            raise HTTPException(403,'仅限本机同源页面')
-        if request.headers.get('sec-fetch-site')=='cross-site':raise HTTPException(403)
     def start(fn):
         with lock:
             if state['running']:raise HTTPException(409,'文件任务正在运行')
@@ -49,17 +47,21 @@ def install_artifact_routes(app,store=None):
                     except HTTPException:pass
                     while state['running'] and not stop.wait(1):pass
             stop.wait(30)
-    @app.on_event('startup')
-    def startup():
-        # Only directories the user explicitly enabled; no default group crawl.
-        with store.connect() as db:db.execute('UPDATE artifact_inventory SET last_attempt=NULL')
-        threading.Thread(target=timer,daemon=True,name='artifact-reconciliation').start()
-    @app.on_event('shutdown')
-    def shutdown():stop.set()
+    previous=app.router.lifespan_context
+    @asynccontextmanager
+    async def artifact_lifespan(application):
+        async with previous(application) as lifespan_state:
+            # Only directories the user explicitly enabled; no default group crawl.
+            with store.connect() as db:db.execute('UPDATE artifact_inventory SET last_attempt=NULL')
+            stop.clear()
+            threading.Thread(target=timer,daemon=True,name='artifact-reconciliation').start()
+            try:yield lifespan_state
+            finally:stop.set()
+    app.router.lifespan_context=artifact_lifespan
 
     @app.get('/api/artifacts/status')
     def status(request:Request):
-        origin(request)
+        verify_local_request(request)
         with store.connect() as db:
             counts=dict(db.execute('SELECT platform,count(*) FROM artifact_sources GROUP BY platform'))
             cache=db.execute('SELECT count(*),coalesce(sum(CASE WHEN local_path IS NOT NULL THEN size ELSE 0 END),0) FROM artifacts').fetchone()
@@ -72,19 +74,19 @@ def install_artifact_routes(app,store=None):
 
     @app.get('/api/artifacts')
     def search(request:Request,query:str='',platform:str='',conversation_id:str='',extension:str='',sender:str='',start:str='',end:str='',offset:int=0,body:bool=False):
-        origin(request)
+        verify_local_request(request)
         try:return layer.search(dict(query=query[:600],platform=platform,conversation_id=conversation_id,extension=extension,sender=sender[:200],start=start,end=end,offset=offset,limit=20),body=body)
         except (ValueError,TypeError):raise HTTPException(400,'筛选格式无效') from None
 
     @app.get('/api/artifacts/{sid}/chunks')
     def chunks(request:Request,sid:int,offset:int=0):
-        origin(request)
+        verify_local_request(request)
         try:return layer.chunks(sid,offset,8)
         except ArtifactError as exc:raise HTTPException(404,str(exc)) from None
 
     @app.get('/api/artifacts/{sid}/chunk/{chunk_id}')
     def exact_chunk(request:Request,sid:int,chunk_id:int):
-        origin(request)
+        verify_local_request(request)
         try:
             source=layer.get(sid)
             with store.connect() as db:
@@ -95,13 +97,13 @@ def install_artifact_routes(app,store=None):
 
     @app.get('/api/artifacts/{sid}')
     def get(request:Request,sid:int):
-        origin(request)
+        verify_local_request(request)
         try:return layer.public(layer.get(sid))
         except ArtifactError as exc:raise HTTPException(404,str(exc)) from None
 
     @app.get('/api/artifacts/{sid}/content')
     def content(request:Request,sid:int):
-        origin(request)
+        verify_local_request(request)
         try:
             row=layer.get(sid);path=layer.cache_path(row)
             if not row['local_path'] or not path.is_file():raise ArtifactError('原文件未缓存，请先在文件页按需取得。')
@@ -112,8 +114,8 @@ def install_artifact_routes(app,store=None):
 
     @app.post('/api/artifacts/{sid}/action')
     async def action(request:Request,sid:int):
-        origin(request);body=await request.json()
-        if not isinstance(body,dict):raise HTTPException(400,'操作格式无效')
+        verify_local_request(request,write=True)
+        body=await read_json_object(request,detail='操作格式无效')
         action=body.get('action')
         if action not in ('prepare','materialize','locate','pin','evict'):raise HTTPException(400,'未知操作')
         if type(body.get('confirmed',False)) is not bool:raise HTTPException(400,'确认格式无效')
@@ -126,7 +128,7 @@ def install_artifact_routes(app,store=None):
 
     @app.post('/api/artifacts-discover')
     async def discover(request:Request):
-        origin(request)
+        verify_local_request(request,write=True)
         def work():
             try:
                 run=subprocess.run([sys.executable,str(ROOT/'scripts/discover_artifacts.py')],cwd=ROOT,capture_output=True,
@@ -138,7 +140,10 @@ def install_artifact_routes(app,store=None):
 
     @app.post('/api/artifacts-inventory')
     async def inventory(request:Request):
-        origin(request);body=await request.json();cid=body.get('conversation_id')
+        verify_local_request(request,write=True)
+        body=await read_json_object(request,detail='群目录同步参数格式无效')
+        cid=body.get('conversation_id')
+        if not isinstance(cid,str) or not cid.strip():raise HTTPException(400,'请先选择已知QQ群')
         with store.connect() as db:
             row=db.execute("SELECT conversation FROM messages WHERE platform='qq' AND conversation_type='group' AND conversation_id=? LIMIT 1",(cid,)).fetchone()
             if not row:raise HTTPException(400,'请先选择已知QQ群')
@@ -147,10 +152,16 @@ def install_artifact_routes(app,store=None):
 
     @app.post('/api/artifacts-onebot-event')
     async def event(request:Request):
-        if int(request.headers.get('content-length','0'))>65536:raise HTTPException(413)
+        verify_local_request(request)
+        raw_length=request.headers.get('content-length')
+        if raw_length is not None:
+            try:content_length=int(raw_length)
+            except (ValueError,TypeError):raise HTTPException(400,'Content-Length 格式无效') from None
+            if content_length<0:raise HTTPException(400,'Content-Length 格式无效')
+            if content_length>65536:raise HTTPException(413)
         body=bytearray()
         async for part in request.stream():
             body.extend(part)
             if len(body)>65536:raise HTTPException(413)
         try:return receive_event(store,bytes(body),request.headers.get('x-signature'))
-        except (ArtifactError,ValueError,KeyError,TypeError):raise HTTPException(403,'事件无效') from None
+        except (ArtifactError,ValueError,KeyError,TypeError,AttributeError):raise HTTPException(403,'事件无效') from None

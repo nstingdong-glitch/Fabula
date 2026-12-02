@@ -443,7 +443,7 @@ class PokeGatewayFixTests(unittest.TestCase):
         res1 = ctrl.ingest({
             'post_type': 'message', 'message_type': 'group',
             'group_id': 100000002, 'user_id': 100000001, 'self_id': 100000000,
-            'message_id': '100000008', 'time': self.clock_now,
+            'message_id': '559071212', 'time': self.clock_now,
             'message': [{'type': 'at', 'data': {'qq': '100000000'}}, {'type': 'text', 'data': {'text': ' 测试'}}],
         })
         self.assertEqual(res1, 'queued')
@@ -479,7 +479,7 @@ class PokeGatewayFixTests(unittest.TestCase):
             ('controller_message', 'DONE'),
         ])
         self.assertEqual([(a['message_key'], a['status']) for a in actions], [
-            ('100000008', 'sent'),
+            ('559071212', 'sent'),
             ('poke:100000002:100000001:1795075386', 'sent'),
         ])
         self.assertIsNone(getattr(ctrl.sender._event_context, 'guard', None))

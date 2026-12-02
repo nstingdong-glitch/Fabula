@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT))
-from chatlocal.config import ROOT
+from chatlocal.config import DATA,ROOT
 from chatlocal.artifacts import TEXT_TYPES,MAX_CONFIRMED_BYTES
 
 MAX_CHUNKS=1200
@@ -122,7 +122,7 @@ def parse(path,extension):
 
 if __name__=='__main__':
     output=Path(sys.argv[3]).resolve()
-    if not output.is_relative_to(ROOT):raise ValueError('输出须在工作目录内')
+    if not (output.is_relative_to(ROOT.resolve()) or output.is_relative_to(DATA.resolve())):raise ValueError('输出须在工作目录或数据目录内')
     try:result=parse(Path(sys.argv[1]),sys.argv[2])
     except Exception as exc:
         result=dict(error=str(exc) if isinstance(exc,ValueError) else '解析器失败：'+type(exc).__name__)

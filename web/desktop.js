@@ -81,7 +81,7 @@
     try {
     const [loaded,prefs]=await Promise.all([api('status'),api('preferences')]),s=loaded.settings;
     if((!target||target==='model')&&(!modelDirty||force)){
-      el('desktop-api-base').value=s.api_base||'';el('desktop-provider').value=[...el('desktop-provider').options].find(o=>o.dataset.base===s.api_base)?.value||'custom';el('desktop-model').value=s.model||'';el('desktop-api-key').value='';el('desktop-api-key').required=!s.has_api_key;
+      el('desktop-api-base').value=s.api_base||'';el('desktop-provider').value=[...el('desktop-provider').options].find(o=>o.dataset.base===s.api_base)?.value||[...el('desktop-provider').options].find(o=>o.value===(s.model_status?.provider||s.provider))?.value||'custom';el('desktop-model').value=s.model||'';el('desktop-api-key').value='';el('desktop-api-key').required=!s.has_api_key;
       el('desktop-auto-collect').checked=!!s.auto_collect_stickers;el('desktop-model-vision').checked=!!s.model_vision;
       el('desktop-api-key').placeholder=s.has_api_key?'已保存 · 留空保留现有密钥':'输入自己的API Key';
       el('desktop-key-hint').textContent=s.has_api_key?'密钥已保存，不会回显；留空保留。':'离开页面会清除尚未保存的密钥输入。';revisions.model=loaded.settings_revision||null;

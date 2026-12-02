@@ -11,7 +11,7 @@ import time
 import uuid
 from pathlib import Path
 
-from .config import ROOT, DATA, data_path, stored_path
+from .config import ROOT, DATA, local_path, stored_path
 from .normalize import display_time
 
 MAX_BYTES = 32 * 1024 * 1024
@@ -225,8 +225,10 @@ class Artifacts:
 
     def cache_path(self,row):
         if not row.get('local_path'):return self.root/'absent'
-        try:path=data_path(row['local_path'])
-        except ValueError:raise ArtifactError('缓存路径无效。') from None
+        try:
+            path=local_path(row['local_path'], data_root=self.store.path.parent)
+        except ValueError:
+            raise ArtifactError('缓存路径无效。') from None
         if not path.is_relative_to(self.root.resolve()):raise ArtifactError('缓存路径无效。')
         return path
 

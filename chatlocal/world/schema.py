@@ -4,8 +4,8 @@ import sqlite3
 
 from .manifest import (
     DEFAULT_ACTOR, DEFAULT_OUTFIT_ACCESSORY, DEFAULT_OUTFIT_COLOR,
-    DEFAULT_ZONE, LEGACY_ZONE_MAP, OUTFIT_ACCESSORIES, OUTFIT_COLORS,
-    START_COINS, START_INVENTORY, normalize_zone_id,
+    DEFAULT_ZONE, LEGACY_ORCHARD_TO_SLOT, LEGACY_ZONE_MAP, ORCHARD_SLOT_IDS,
+    OUTFIT_ACCESSORIES, OUTFIT_COLORS, START_COINS, START_INVENTORY, normalize_zone_id,
 )
 
 _CREATE_SQL = '''
@@ -101,6 +101,17 @@ CREATE TABLE IF NOT EXISTS world_orchard_trees (
     growth_sec REAL NOT NULL DEFAULT 0.0,
     updated_at REAL NOT NULL DEFAULT 0.0,
     PRIMARY KEY (bot_account, persona_id, tree_id)
+);
+CREATE TABLE IF NOT EXISTS world_orchard_slots (
+    bot_account TEXT NOT NULL,
+    persona_id TEXT NOT NULL,
+    slot_id TEXT NOT NULL,
+    crop_id TEXT NOT NULL,
+    stage_index INTEGER NOT NULL DEFAULT 0,
+    growth_sec REAL NOT NULL DEFAULT 0.0,
+    watered_until_unix REAL NOT NULL DEFAULT 0.0,
+    updated_at REAL NOT NULL DEFAULT 0.0,
+    PRIMARY KEY (bot_account, persona_id, slot_id)
 );
 CREATE TABLE IF NOT EXISTS world_kitchen (
     bot_account TEXT NOT NULL,
@@ -303,6 +314,63 @@ _PET_STATE_MIGRATIONS = (
 )
 
 
+def migrate_legacy_orchard_table(db: sqlite3.Connection, account: str | None = None,
+                                 persona: str | None = None) -> int:
+    """One-time migration from legacy world_orchard_trees into slot-based world_orchard_slots."""
+    if account is not None and persona is not None:
+        scopes = [(account, persona)]
+    else:
+        rows = db.execute('SELECT DISTINCT bot_account, persona_id FROM world_orchard_trees').fetchall()
+        scopes = [(str(r[0]), str(r[1])) for r in rows]
+    migrated_total = 0
+    for acc, per in scopes:
+        legacy_rows = db.execute(
+            'SELECT tree_id, crop_id, stage_index, growth_sec, updated_at '
+            'FROM world_orchard_trees WHERE bot_account=? AND persona_id=? ORDER BY tree_id ASC',
+            (acc, per),
+        ).fetchall()
+        if not legacy_rows:
+            continue
+        existing_slots = {
+            str(r[0]) for r in db.execute(
+                'SELECT slot_id FROM world_orchard_slots WHERE bot_account=? AND persona_id=?',
+                (acc, per),
+            ).fetchall()
+        }
+        overflow = []
+        for lr in legacy_rows:
+            tid = str(lr['tree_id'])
+            crop_id = str(lr['crop_id'] or tid)
+            shifted_stage = max(2, min(4, int(lr['stage_index']) + 2))
+            entry = (crop_id, shifted_stage, max(0.0, float(lr['growth_sec'] or 0.0)), float(lr['updated_at'] or 0.0))
+            target_slot = LEGACY_ORCHARD_TO_SLOT.get(tid, '')
+            if target_slot and target_slot not in existing_slots:
+                db.execute(
+                    'INSERT OR REPLACE INTO world_orchard_slots('
+                    'bot_account,persona_id,slot_id,crop_id,stage_index,growth_sec,watered_until_unix,updated_at) '
+                    'VALUES(?,?,?,?,?,?,0.0,?)',
+                    (acc, per, target_slot, *entry),
+                )
+                existing_slots.add(target_slot)
+                migrated_total += 1
+            else:
+                overflow.append(entry)
+        for entry in overflow:
+            for sid in ORCHARD_SLOT_IDS:
+                if sid not in existing_slots:
+                    db.execute(
+                        'INSERT OR REPLACE INTO world_orchard_slots('
+                        'bot_account,persona_id,slot_id,crop_id,stage_index,growth_sec,watered_until_unix,updated_at) '
+                        'VALUES(?,?,?,?,?,?,0.0,?)',
+                        (acc, per, sid, *entry),
+                    )
+                    existing_slots.add(sid)
+                    migrated_total += 1
+                    break
+        db.execute('DELETE FROM world_orchard_trees WHERE bot_account=? AND persona_id=?', (acc, per))
+    return migrated_total
+
+
 def initialize(db: sqlite3.Connection) -> None:
     """Create all World tables and migrate legacy columns and zone IDs in place."""
     db.executescript(_CREATE_SQL)
@@ -315,6 +383,7 @@ def initialize(db: sqlite3.Connection) -> None:
         db.execute('UPDATE world_pet_state SET zone_id=? WHERE zone_id=?', (new_id, old_id))
         db.execute('UPDATE world_pet_state SET override_zone=? WHERE override_zone=?', (new_id, old_id))
         db.execute('UPDATE world_activity_log SET zone_id=? WHERE zone_id=?', (new_id, old_id))
+    migrate_legacy_orchard_table(db)
 
 
 def migrate_godot_save_if_needed(db: sqlite3.Connection, account: str, persona: str, now: float) -> bool:
@@ -383,22 +452,57 @@ def migrate_godot_save_if_needed(db: sqlite3.Connection, account: str, persona: 
     )
 
     orchard_existing = db.execute(
-        'SELECT count(*) FROM world_orchard_trees WHERE bot_account=? AND persona_id=?',
+        'SELECT count(*) FROM world_orchard_slots WHERE bot_account=? AND persona_id=?',
         (account, persona),
     ).fetchone()[0]
+    orchard_slots_data = data.get('orchard_slots')
     orchard_data = data.get('orchard_trees')
-    if orchard_existing == 0 and isinstance(orchard_data, dict) and orchard_data:
+    if orchard_existing == 0 and isinstance(orchard_slots_data, dict):
+        for sid in ORCHARD_SLOT_IDS:
+            sstate = orchard_slots_data.get(sid)
+            if not isinstance(sstate, dict) or not sstate.get('crop_id'):
+                continue
+            db.execute(
+                'INSERT OR REPLACE INTO world_orchard_slots('
+                'bot_account,persona_id,slot_id,crop_id,stage_index,growth_sec,watered_until_unix,updated_at) '
+                'VALUES(?,?,?,?,?,?,?,?)',
+                (account, persona, sid, str(sstate['crop_id']),
+                 max(0, min(4, int(sstate.get('stage_index', 0)))),
+                 max(0.0, float(sstate.get('growth_sec', 0.0))),
+                 max(0.0, float(sstate.get('watered_until_unix', 0.0))), now),
+            )
+    elif orchard_existing == 0 and isinstance(orchard_data, dict) and orchard_data:
+        used_slots: set[str] = set()
+        overflow = []
         for tree_id, tstate in orchard_data.items():
             if not isinstance(tstate, dict):
                 continue
             crop_id = str(tstate.get('crop_id') or tree_id)
-            db.execute(
-                'INSERT OR REPLACE INTO world_orchard_trees('
-                'bot_account,persona_id,tree_id,crop_id,stage_index,growth_sec,updated_at) '
-                'VALUES(?,?,?,?,?,?,?)',
-                (account, persona, str(tree_id), crop_id,
-                 int(tstate.get('stage_index', 2)), float(tstate.get('growth_sec', 0.0)), now),
-            )
+            shifted_stage = max(2, min(4, int(tstate.get('stage_index', 2)) + 2))
+            entry = (crop_id, shifted_stage, max(0.0, float(tstate.get('growth_sec', 0.0))),
+                     max(0.0, float(tstate.get('watered_until_unix', 0.0))))
+            target_slot = LEGACY_ORCHARD_TO_SLOT.get(str(tree_id), '')
+            if target_slot and target_slot not in used_slots:
+                db.execute(
+                    'INSERT OR REPLACE INTO world_orchard_slots('
+                    'bot_account,persona_id,slot_id,crop_id,stage_index,growth_sec,watered_until_unix,updated_at) '
+                    'VALUES(?,?,?,?,?,?,?,?)',
+                    (account, persona, target_slot, *entry, now),
+                )
+                used_slots.add(target_slot)
+            else:
+                overflow.append(entry)
+        for entry in overflow:
+            for sid in ORCHARD_SLOT_IDS:
+                if sid not in used_slots:
+                    db.execute(
+                        'INSERT OR REPLACE INTO world_orchard_slots('
+                        'bot_account,persona_id,slot_id,crop_id,stage_index,growth_sec,watered_until_unix,updated_at) '
+                        'VALUES(?,?,?,?,?,?,?,?)',
+                        (account, persona, sid, *entry, now),
+                    )
+                    used_slots.add(sid)
+                    break
 
     kitchen_existing = db.execute(
         'SELECT 1 FROM world_kitchen WHERE bot_account=? AND persona_id=?',

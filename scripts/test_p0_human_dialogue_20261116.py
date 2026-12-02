@@ -107,7 +107,7 @@ class P0BotIsolationAndThrottleTest(unittest.TestCase):
         self.assertTrue(is_likely_bot_name('AIBot'))
         self.assertFalse(is_likely_bot_name('Alice'))
         self.assertFalse(is_likely_bot_name('Aiden'))
-        self.assertFalse(is_likely_bot_name('群管理员'))
+        self.assertFalse(is_likely_bot_name('新进小叮当'))
 
     def test_growth_feedback_excludes_bots_but_accepts_humans(self):
         chat_store = TempStore(self.root / 'chats.sqlite3')
@@ -141,7 +141,7 @@ class P0BotIsolationAndThrottleTest(unittest.TestCase):
         cap.observe(ai_named_event)
 
         human_event = ctrl_mod.Event('100000002', '100000001', 'h1', '这句挺自然的，不错', self.now, self.now, True, False, 0.0, reply_ids=('bot_msg_1',))
-        human_event.nickname = '群管理员'
+        human_event.nickname = '新进小叮当'
         cap.observe(human_event)
 
         with chat_store.connect() as db:
@@ -253,7 +253,7 @@ class P0ControllerHydrationAndTaggingTest(unittest.TestCase):
             db.execute(
                 'INSERT INTO messages(dedup_key,platform,conversation_id,conversation,sender_id,sender,timestamp,content,is_self,source_id,reply_to) '
                 'VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-                ('d2', 'qq', '100000000:group:100000002:persona:dragon_girl', 'g', '100000001', '群管理员',
+                ('d2', 'qq', '100000000:group:100000002:persona:dragon_girl', 'g', '100000001', '新进小叮当',
                  int((self.now - 60) * 1000), '刚聊到哪儿了？', 0, 'm_human', None),
             )
 
@@ -282,7 +282,7 @@ class P0ControllerHydrationAndTaggingTest(unittest.TestCase):
             self.assertEqual([x.mid for x in c.history['100000002']], ['m_bot', 'm_human'])
 
             ev = ctrl_mod.Event('100000002', '100000001', 'm_cur', '接上文聊聊', self.now, self.now, True, False, 0.0)
-            ev.nickname = '群管理员'
+            ev.nickname = '新进小叮当'
             msgs, _ = c.messages(ev)
             user_payload = json.loads(msgs[1]['content'])
             by_id = {r['id']: r for r in user_payload['recent_messages']}

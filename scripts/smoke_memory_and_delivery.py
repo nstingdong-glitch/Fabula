@@ -323,7 +323,7 @@ class _IsolatedEnv:
 
     def attach_model(self, handler):
         model = ctrl_mod.DeepSeek(self.cfg, budget=self.budget)
-        model.key = 'TEST_ONLY_FAKE_KEY'
+        model.key = 'sk-fake-test'
         model.http = _FakeHTTP(handler)
         self.ctrl.model = model
         return model
@@ -346,10 +346,6 @@ class GroupObservationMemorySmokeTest(unittest.TestCase):
     other = '100000002'
 
     def setUp(self):
-        # Topic observation is limited to the group named in the environment.
-        setting = patch.dict('os.environ', {'OBSERVATION_TOPIC_GROUP': self.group})
-        setting.start()
-        self.addCleanup(setting.stop)
         self.env = _IsolatedEnv('group-observation-memory')
         self.addCleanup(self.env.close)
         self.ctrl = self.env.ctrl

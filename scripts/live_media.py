@@ -11,7 +11,7 @@ import sqlite3
 import time
 from contextlib import closing
 
-from chatlocal.config import DB,data_path
+from chatlocal.config import DB,local_path
 
 
 class WeChatMediaRetries:
@@ -76,7 +76,7 @@ class WeChatMediaRetries:
             match=re.fullmatch('/messages/([0-9]+)',source['pointer'])
             if not match:continue
             try:
-                path=data_path(source['archive'])
+                path=local_path(source['archive'])
                 # Live batches are small. Do not load a large historical export
                 # repeatedly on the realtime hot path.
                 if path.stat().st_size>2*1024*1024:continue
@@ -102,7 +102,7 @@ class QQMediaRetries(WeChatMediaRetries):
             match=re.fullmatch('/messages/([0-9]+)',source['pointer'])
             if not match:continue
             try:
-                path=data_path(source['archive'])
+                path=local_path(source['archive'])
                 if path.stat().st_size>2*1024*1024:continue
                 data=path.read_bytes()
                 if hashlib.sha256(data).hexdigest()!=source['hash']:continue

@@ -12,7 +12,7 @@ import tempfile
 import threading
 from pathlib import Path
 
-from . import config
+from .config import DATA, ROOT
 
 DEFAULTS = dict(
     show_reasoning=True, onboarding_dismissed=False, theme='warm-claude', character='claude',
@@ -32,16 +32,16 @@ MANIFEST_LIMIT = 100
 _LOCK = threading.RLock()
 
 
-def _preferences_path(root=None):
-    base = Path(root).resolve() if root else config.ROOT
-    # Preferences live beside the chat database, which may sit outside the
-    # program folder once the user moves the data location.
-    folder = config.DATA if base == config.ROOT else base / 'data'
-    return folder / 'ui-preferences.json'
+def _preferences_path(root=None, path=None):
+    if path is not None:
+        return Path(path)
+    if root is None or Path(root).resolve() == ROOT.resolve():
+        return DATA / 'ui-preferences.json'
+    return Path(root) / 'data' / 'ui-preferences.json'
 
 
 def _asset_root(root=None):
-    return Path(root or config.ROOT) / 'web'
+    return Path(root or ROOT) / 'web'
 
 
 def _clean_text(value, field):
@@ -83,11 +83,11 @@ def _framing(value):
     return dict(mode=mode, interaction_enabled=enabled, free=result)
 
 
-def read(root=None):
-    path = _preferences_path(root)
+def read(root=None, *, path=None):
+    pref_path = _preferences_path(root, path)
     defaults = json.loads(json.dumps(DEFAULTS))
     try:
-        raw = json.loads(path.read_text(encoding='utf-8'))
+        raw = json.loads(pref_path.read_text(encoding='utf-8'))
     except (OSError, ValueError):
         return dict(defaults, source='error',
                     note='偏好文件缺失或损坏，已使用默认值；未覆盖原文件。')
@@ -112,11 +112,11 @@ def read(root=None):
     return result
 
 
-def save_theme_character(body, root=None):
+def save_theme_character(body, root=None, *, path=None):
     if not isinstance(body, dict) or set(body) - {'show_reasoning', 'onboarding_dismissed', 'theme', 'character', 'framing'}:
         raise ValueError('偏好字段无效。')
     with _LOCK:
-        current = read(root)
+        current = read(root, path=path)
         value = json.loads(json.dumps(DEFAULTS))
         value['show_reasoning'] = current['show_reasoning']
         value['onboarding_dismissed'] = current['onboarding_dismissed']
@@ -151,14 +151,16 @@ def save_theme_character(body, root=None):
             merged = dict(value['framing'])
             merged.update(body['framing'] if isinstance(body['framing'], dict) else {})
             value['framing'] = _framing(merged)
-        path = _preferences_path(root)
-        path.parent.mkdir(parents=True, exist_ok=True)
+        pref_path = _preferences_path(root, path)
+        pref_path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(prefix='ui-prefs-', suffix='.json',
-                                         dir=path.parent, delete=False) as handle:
+                                         dir=pref_path.parent, delete=False) as handle:
             temp = Path(handle.name)
             handle.write(json.dumps(value, ensure_ascii=False, sort_keys=True).encode('utf-8'))
+            handle.flush()
+            os.fsync(handle.fileno())
         try:
-            os.replace(temp, path)
+            os.replace(temp, pref_path)
         finally:
             temp.unlink(missing_ok=True)
     return dict(value, source='save',

@@ -55,7 +55,7 @@ def summarize(payload,config=None):
     try:
         with httpx.Client(timeout=httpx.Timeout(90,connect=15),follow_redirects=False,trust_env=False) as client:
             response=client.post(model_provider.chat_url(connection['base_url']),json=body,
-                                 headers={'Authorization':'Bearer '+connection['key']})
+                                 headers=model_provider.auth_headers(connection))
             if response.status_code!=200:
                 if gate is not None:
                     gate.unknown(reservation['id']);gate=None

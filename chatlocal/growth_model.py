@@ -46,7 +46,7 @@ def reflect(payload, guard):
             stage='request'
             with httpx.Client(timeout=httpx.Timeout(90,connect=15),follow_redirects=False,trust_env=False) as client:
                 response=client.post(model_provider.chat_url(connection['base_url']),json=body,
-                                     headers={'Authorization':'Bearer '+connection['key']})
+                                     headers=model_provider.auth_headers(connection))
                 response.raise_for_status()
                 stage='response'
                 data=response.json()

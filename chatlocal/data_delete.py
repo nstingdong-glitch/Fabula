@@ -4,7 +4,7 @@ import json
 import sqlite3
 from contextlib import closing
 from pathlib import Path
-from .config import DATA,DB,data_path,stored_path,write_bytes_atomic
+from .config import ROOT,DATA,DB,atomic_write_bytes,local_path,stored_path
 from .import_scope import bounds
 
 
@@ -58,7 +58,7 @@ def _purge(store,body,expected,progress=None):
     """Caller holds ingestion lock. Preview binds exact rows, not only a count."""
     before=sum(p.stat().st_size for p in [store.path,Path(str(store.path)+'-wal')] if p.exists())
     archive_root=(store.path.parent/'sources').resolve()
-    media_root=(DATA/'media' if store.path.resolve()==DB.resolve() else store.path.parent/'media').resolve()
+    media_root=(store.path.parent/'media').resolve()
     removable=set();created=set();media_candidates=set();warnings=[]
     try:
         from .mcp_access import _runtime_sequence
@@ -78,7 +78,7 @@ def _purge(store,body,expected,progress=None):
             db.execute('UPDATE message_counter SET value=max(value,(SELECT coalesce(max(id),0) FROM messages)) WHERE id=1')
             sources=db.execute('SELECT DISTINCT s.* FROM sources s JOIN provenance p ON p.source_hash=s.hash JOIN purge_ids d ON d.id=p.message_id').fetchall()
             for source in sources:
-                old=data_path(source['archive'])
+                old=local_path(source['archive'], data_root=store.path.parent)
                 if not old.is_relative_to(archive_root):raise ValueError('来源归档路径异常，未删除。')
                 removed={r[0] for r in db.execute('SELECT pointer FROM provenance WHERE source_hash=? AND message_id IN (SELECT id FROM purge_ids)',(source['hash'],))}
                 kept={r[0] for r in db.execute('SELECT pointer FROM provenance WHERE source_hash=? AND message_id NOT IN (SELECT id FROM purge_ids)',(source['hash'],))}
@@ -88,7 +88,9 @@ def _purge(store,body,expected,progress=None):
                         raise ValueError('来源归档缺失或校验失败，未删除；请先修复归档。')
                     raw=redact_archive(old,removed-kept);digest=hashlib.sha256(raw).hexdigest()
                     new=archive_root/(digest+old.suffix)
-                    if not new.exists():write_bytes_atomic(new,raw);created.add(new)
+                    if not new.exists():
+                        atomic_write_bytes(new,raw)
+                        created.add(new)
                     elif hashlib.sha256(new.read_bytes()).hexdigest()!=digest:raise ValueError('清理后的归档校验失败。')
                     db.execute('INSERT OR IGNORE INTO sources VALUES(?,?,?,?,?,?,?)',(digest,source['filename'],stored_path(new),source['format'],source['imported_at'],source['total'],source['skipped']))
                     db.execute('INSERT OR IGNORE INTO provenance SELECT message_id,?,pointer FROM provenance WHERE source_hash=?',(digest,source['hash']))
@@ -118,7 +120,7 @@ def _purge(store,body,expected,progress=None):
             for (raw,) in db.execute("SELECT media_json FROM messages WHERE media_json!='[]'"):
                 referenced.update(i.get('local_path') for i in json.loads(raw) if i.get('local_path'))
             for value in media_candidates-referenced:
-                path=data_path(value)
+                path=local_path(value, data_root=store.path.parent)
                 if path.is_relative_to(media_root):removable.add(path)
     except BaseException:
         # Only newly created replacement files are eligible; original archives

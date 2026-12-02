@@ -53,7 +53,7 @@ def client_processes():
         while more:
             name=entry.exe.lower()
             if name in ('qq.exe','weixin.exe','wechat.exe'):
-                row=dict(client='qq' if name=='qq.exe' else 'wechat',version=None,queryable=False,memory_read_allowed=False,elevated=None)
+                row=dict(client='qq' if name=='qq.exe' else 'wechat',version=None,queryable=False,elevated=None)
                 process=k.OpenProcess(0x1000,False,entry.pid)
                 if process:
                     try:
@@ -74,8 +74,6 @@ def client_processes():
                                 if a.GetTokenInformation(token,20,ctypes.byref(elevated),4,ctypes.byref(size)):row['elevated']=bool(elevated.value)
                             finally:k.CloseHandle(token)
                     finally:k.CloseHandle(process)
-                handle=k.OpenProcess(0x10|0x400,False,entry.pid)
-                if handle:row['memory_read_allowed']=True;k.CloseHandle(handle)
                 if row not in result:result.append(row)
             more=k.Process32NextW(snapshot,ctypes.byref(entry))
     finally:k.CloseHandle(snapshot)
@@ -170,13 +168,12 @@ def collect(root=ROOT):
         except (OSError,ValueError):
             if 'build_version' not in report:report['build_version']='unreadable'
     if product.get('edition')=='xiaofeiyu':report['build_edition']='xiaofeiyu'
-    # Hash a fixed code allowlist to distinguish unpatched/mixed installations.
+    # Hash a fixed core-code allowlist to distinguish unpatched/mixed installations.
     report['components']={}
-    for name in ('chatlocal/wechat_keys.py','tools/wechat-reader/wechatauto/db.py','tools/qq-reader/chatlog_keeper/_qq_sqlite_proxy.py',
-                 'scripts/export_qq.py','scripts/qq_message_types.py','tools/qq-reader/chatlog_keeper/_qq_sqlite_helper.py',
-                 'scripts/live_reader.py','scripts/live_vfs.py','scripts/live_wechat.py','scripts/reader_media.py',
-                 'scripts/qq_labels.py','chatlocal/qq_labels.py',
-                 '_internal/qq-live-lock.dll'):
+    for name in ('app.py','desktop/serve.py','desktop/diagnose.py','chatlocal/llm.py',
+                 'chatlocal/onebot.py','chatlocal/controller_managed.py','chatlocal/storage_location.py',
+                 'chatlocal/vector_store.py','chatlocal/config.py','chatlocal/product_transport.py',
+                 'controller/controller.py','controller/persona_core.py','controller/style_guard.py'):
         path=root/name
         report['components'][name]=hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
     helper=root/'tools/qq-reader/chatlog_keeper/_qq_sqlite_helper.py'
@@ -259,6 +256,7 @@ def live_summary(path):
 
 
 def serve(bind,ready):
+    if not ready:raise ValueError('Ready path required')
     # One explicit local-use address, including campus/shared 100.64/10, never
     # all interfaces/public IPs. No permanent listener or automatic startup.
     address=ipaddress.ip_address(bind)
@@ -268,11 +266,17 @@ def serve(bind,ready):
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             if self.path!='/diagnostics' or self.headers.get('Origin') or not hmac.compare_digest(self.headers.get('Authorization','').encode('utf-8'),('Bearer '+token).encode('ascii')):
+                # Five consecutive bad pairing codes mean probing, not a typo.
+                self.server.pairing_failures+=1
+                if self.server.pairing_failures>=5:self.server.stop_requested=True
                 self.send_error(403);return
+            self.server.pairing_failures=0
             self.send_response(200);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Cache-Control','no-store')
             self.send_header('Content-Length',str(len(payload)));self.end_headers();self.wfile.write(payload)
         def log_message(self,*args):pass
     class Server(HTTPServer):
+        pairing_failures=0
+        stop_requested=False
         def get_request(self):
             sock,addr=super().get_request();sock.settimeout(2);return sock,addr
     server=Server((bind,0),Handler);server.timeout=1
@@ -283,7 +287,7 @@ def serve(bind,ready):
         staged.write_text(json.dumps(dict(url='http://'+bind+':'+str(server.server_port)+'/diagnostics',token=token)),encoding='utf-8')
         os.replace(staged,ready)
         deadline=time.monotonic()+600
-        while time.monotonic()<deadline:server.handle_request()
+        while time.monotonic()<deadline and not server.stop_requested:server.handle_request()
     finally:server.server_close();ready.unlink(missing_ok=True)
 
 

@@ -10,11 +10,16 @@ import json
 import os
 import shutil
 import sqlite3
+import threading
 import time
-from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 from .config import DATA, DATA_POINTER, DATA_WARNING, ROOT
+
+_MIGRATION_LOCK = threading.Lock()
+_FREEZE_LOCK = threading.RLock()
+_MIGRATING_DIRS = set()
+_FROZEN_DIRS = set()
 
 SQLITE_SUFFIXES = ('.sqlite3', '.db')
 SKIP_SUFFIXES = ('-wal', '-shm', '-journal')
@@ -38,6 +43,21 @@ class StorageError(Exception):
     def __init__(self, code, message, status=400):
         super().__init__(message)
         self.code, self.status = code, status
+
+
+def is_data_frozen(data_dir=None):
+    target = (Path(data_dir) if data_dir is not None else DATA).resolve()
+    with _FREEZE_LOCK:
+        return target in _MIGRATING_DIRS or target in _FROZEN_DIRS
+
+
+def assert_data_writable(data_dir=None):
+    if is_data_frozen(data_dir):
+        raise StorageError(
+            'migration_frozen',
+            '数据目录正在迁移或已完成迁移待重启，已暂停写入旧目录以避免丢失数据；请完全退出并重新打开 Fabula。',
+            409,
+        )
 
 
 def _pointer():
@@ -100,6 +120,7 @@ def status():
         free_bytes=free, pointer=str(DATA_POINTER), recorded=str(recorded) if recorded else '',
         previous=str(pointer.get('previous') or ''), fallback=bool(DATA_WARNING),
         warning=DATA_WARNING, pending_restart=bool(recorded and recorded != DATA.resolve()),
+        writes_frozen=is_data_frozen(DATA),
         scope=list(SCOPE), note=NOTE,
         privacy='记忆保存在本机。只有按需检索或实际调用模型时，相关片段才会发送给当前模型服务商；'
                 '打开本页或查看路径不会触发模型调用。')
@@ -164,10 +185,10 @@ def _sqlite_files(folder):
 SQLITE_HEADER = b'SQLite format 3\x00'
 
 
-def _is_sqlite(path):
+def _is_sqlite_file(path):
     try:
-        with path.open('rb') as stream:
-            return stream.read(16) == SQLITE_HEADER
+        with open(path, 'rb') as handle:
+            return handle.read(len(SQLITE_HEADER)) == SQLITE_HEADER
     except OSError:
         return False
 
@@ -176,26 +197,28 @@ def _copy_database(source, target):
     """Copy a SQLite database with its online backup; keep other containers as bytes.
 
     QQ snapshots store ``SQLite header 3.`` containers (encrypted, not readable
-    by sqlite3). ``.db`` is just an extension there, so those files are copied
-    byte-for-byte. A real database that cannot be backed up aborts the move:
-    copying only its main file could silently drop committed WAL pages.
+    by sqlite3). ``.db`` is just an extension there, so a failed backup must not
+    abort the whole migration: those files are copied byte-for-byte. Real
+    SQLite databases must succeed via online backup and never fall back to raw
+    byte copies that drop WAL state and bypass integrity verification.
     """
+    if not _is_sqlite_file(source):
+        shutil.copy2(source, target)
+        return False
     try:
         con = sqlite3.connect(str(source), timeout=15)
         try:
-            dest = sqlite3.connect(str(target))
+            dest = sqlite3.connect(str(target), timeout=15)
             try:
+                dest.execute('PRAGMA journal_mode=WAL')
+                dest.execute('PRAGMA synchronous=NORMAL')
                 con.backup(dest)
             finally:
                 dest.close()
         finally:
             con.close()
-    except sqlite3.DatabaseError:
-        if _is_sqlite(source):
-            raise StorageError('database_unavailable',
-                               f'数据库 {source.name} 被占用或已损坏，未完成备份；未执行迁移。', 409) from None
-        shutil.copy2(source, target)
-        return False
+    except sqlite3.DatabaseError as exc:
+        raise StorageError('backup_failed', f'数据库备份失败（可能被占用或已损坏）：{source.name}（{exc}）', 409) from None
     return True
 
 
@@ -213,63 +236,6 @@ def _verify_database(source, target):
         raise StorageError('verify_failed', f'数据库复本校验失败：{source.name}', 409)
 
 
-def _changed_since(path, since_ns):
-    """A SQLite file also changes through its write-ahead log."""
-    try:
-        return max(p.stat().st_mtime_ns for p in (path, Path(str(path) + '-wal'), Path(str(path) + '-journal'))
-                   if p.exists()) >= since_ns
-    except OSError:
-        return True
-
-
-def _copy_pass(source, target, since_ns=None):
-    """Copy the data tree; with ``since_ns`` only what changed since that instant."""
-    copied, databases = 0, []
-    for root, dirs, names in os.walk(source, followlinks=False):
-        for name in dirs:
-            if (Path(root) / name).is_symlink():
-                raise StorageError('unsafe_path', f'数据目录包含链接，未迁移：{name}', 409)
-        dirs[:] = [name for name in dirs if name not in EXCLUDED_DIRS]
-        for name in names:
-            path = Path(root) / name
-            if path.is_symlink():
-                raise StorageError('unsafe_path', f'数据目录包含链接，未迁移：{path}', 409)
-            if path.name.endswith(SKIP_SUFFIXES):
-                continue
-            if since_ns is not None and not _changed_since(path, since_ns):
-                continue
-            dest = target / path.relative_to(source)
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            try:
-                if path.suffix.lower() in SQLITE_SUFFIXES:
-                    if _copy_database(path, dest):
-                        databases.append((path, dest))
-                else:
-                    shutil.copy2(path, dest)
-            except FileNotFoundError:
-                # Atomic temp files from live state can vanish mid-copy.
-                continue
-            copied += 1
-    return copied, databases
-
-
-@contextmanager
-def _imports_held():
-    """Hold both import fences so no message batch is half-committed in the copy."""
-    from .sync import ingestion_lock
-    with ExitStack() as stack:
-        for attempt in range(20):
-            try:
-                stack.enter_context(ingestion_lock())
-                break
-            except ValueError as exc:
-                # A live commit only holds the fence for a moment; give it time.
-                if '正在读取或导入数据' not in str(exc) or attempt == 19:
-                    raise
-                time.sleep(.5)
-        yield
-
-
 def _write_pointer(target):
     value = dict(version=1, current=str(target), previous=str(DATA.resolve()),
                  updated_at=time.time())
@@ -278,45 +244,90 @@ def _write_pointer(target):
     os.replace(temp, DATA_POINTER)
 
 
-def migrate(folder, confirmed):
+def migrate(folder, confirmed, *, quiesce=None):
     if confirmed is not True:
         raise StorageError('confirm_required', '迁移前需要确认范围与重启要求。')
-    plan = preview(folder)
-    source, target = Path(plan['source']), Path(plan['target'])
-    created = False
-    existed = target.exists()
-    if existed and any(target.iterdir()):
-        raise StorageError('folder_not_empty', '目标文件夹在确认前已变为非空；未执行迁移。')
+    if not _MIGRATION_LOCK.acquire(blocking=False):
+        raise StorageError('migration_in_progress', '数据迁移正在进行中，请稍候。', 409)
+    source = None
     try:
-        if not target.exists():
-            target.mkdir(parents=True)
-            created = True
-        with _imports_held():
-            started = time.time_ns()
-            copied, databases = _copy_pass(source, target)
+        plan = preview(folder)
+        source, target = Path(plan['source']).resolve(), Path(plan['target'])
+        with _FREEZE_LOCK:
+            if source in _FROZEN_DIRS:
+                raise StorageError('already_migrated', '当前数据目录已完成迁移并等待重启，请先完全退出并重新打开 Fabula。', 409)
+            _MIGRATING_DIRS.add(source)
+        created = False
+        existed = target.exists()
+        if existed and any(target.iterdir()):
+            raise StorageError('folder_not_empty', '目标文件夹在确认前已变为非空；未执行迁移。')
+        from .sync import ingestion_lock
+        try:
+            lock_ctx = ingestion_lock(commit=True, _allow_during_migration=True)
+            lock_ctx.__enter__()
+        except ValueError as exc:
+            raise StorageError('migration_busy', f'当前正在读取或导入数据，请等待完成后再迁移（{exc}）。', 409) from None
+        try:
+            if callable(quiesce):
+                quiesce()
+            if not target.exists():
+                target.mkdir(parents=True)
+                created = True
+            copied = 0
+            databases = []
+            for root, dirs, names in os.walk(source, followlinks=False):
+                for name in dirs:
+                    if (Path(root) / name).is_symlink():
+                        raise StorageError('unsafe_path', f'数据目录包含链接，未迁移：{name}', 409)
+                dirs[:] = [name for name in dirs if name not in EXCLUDED_DIRS]
+                for name in names:
+                    path = Path(root) / name
+                    if path.is_symlink():
+                        raise StorageError('unsafe_path', f'数据目录包含链接，未迁移：{path}', 409)
+                    if path.name.endswith(SKIP_SUFFIXES):
+                        continue
+                    relative = path.relative_to(source)
+                    dest = target / relative
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    try:
+                        if path.suffix.lower() in SQLITE_SUFFIXES:
+                            if _copy_database(path, dest):
+                                databases.append((path, dest))
+                        else:
+                            shutil.copy2(path, dest)
+                    except FileNotFoundError:
+                        # Atomic temp files from live state can vanish mid-copy.
+                        continue
+                    copied += 1
             for src, dest in databases:
                 _verify_database(src, dest)
-            # The application keeps running while it is copied. Pick up what it
-            # wrote meanwhile; whatever it writes after this stays in the old folder.
-            late, changed = _copy_pass(source, target, since_ns=started)
-            for src, dest in changed:
-                _verify_database(src, dest)
-            copied += late
-        _write_pointer(target)
+            _write_pointer(target)
+        except BaseException:
+            if created:
+                shutil.rmtree(target, ignore_errors=True)
+            elif existed:
+                for child in target.iterdir():
+                    if child.is_dir():
+                        shutil.rmtree(child, ignore_errors=True)
+                    else:
+                        child.unlink(missing_ok=True)
+            raise
+        finally:
+            lock_ctx.__exit__(None, None, None)
+        with _FREEZE_LOCK:
+            _MIGRATING_DIRS.discard(source)
+            _FROZEN_DIRS.add(source)
+        return dict(ok=True, source=str(source), target=str(target), copied=copied,
+                    databases=len(databases), bytes=plan['bytes'], restart_required=True,
+                    writes_frozen=True, old_kept=True,
+                    note='迁移与校验已完成，已暂停旧目录写入与后台发送以防丢失新数据；旧目录保留，请完全退出并重新打开 Fabula。')
     except BaseException:
-        if created:
-            shutil.rmtree(target, ignore_errors=True)
-        elif existed:
-            for child in target.iterdir():
-                if child.is_dir():
-                    shutil.rmtree(child, ignore_errors=True)
-                else:
-                    child.unlink(missing_ok=True)
+        if source is not None:
+            with _FREEZE_LOCK:
+                _MIGRATING_DIRS.discard(source)
         raise
-    return dict(ok=True, source=str(source), target=str(target), copied=copied,
-                databases=len({path for path, _ in databases} | {path for path, _ in changed}),
-                bytes=plan['bytes'], restart_required=True, old_kept=True,
-                note='迁移与校验已完成，旧目录保留。请立即完全退出并重新打开 Fabula；在此之前产生的新数据只写入旧目录。')
+    finally:
+        _MIGRATION_LOCK.release()
 
 
 def open_folder():

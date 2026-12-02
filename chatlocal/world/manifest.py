@@ -68,7 +68,18 @@ START_INVENTORY = {
     'item_flour': 6,
     'item_butter': 6,
     'item_honey': 4,
+    'item_sapling_apple': 2,
+    'item_sapling_peach': 2,
+    'item_sapling_cherry': 1,
 }
+ORCHARD_SLOT_IDS = ('orchard_slot_0', 'orchard_slot_1', 'orchard_slot_2')
+LEGACY_ORCHARD_TO_SLOT = {
+    'orchard_apple': 'orchard_slot_0',
+    'orchard_pear': 'orchard_slot_1',
+    'orchard_plum': 'orchard_slot_2',
+}
+ORCHARD_WATER_SPEED_MULT = 1.8
+ORCHARD_WATER_DURATION_SEC = 7200.0
 PANTRY_ITEMS = ('item_flour', 'item_butter', 'item_honey')
 PANTRY_LOW_THRESHOLD = 2
 PANTRY_REFILL_TARGET = 4
@@ -337,9 +348,15 @@ _ITEM_KEYWORD_MAP = (
     (('草莓派', '草莓馅饼', 'pie'), 'strawberry_pie'),
     (('蜂蜜烤梨派', '烤梨派', '梨派', 'pear_pie'), 'item_dish_pear_pie'),
     (('紫李果酱挞', '紫李挞', '果酱挞', '李子挞', 'plum_tart'), 'item_dish_plum_tart'),
+    (('蜜桃奶油塔', '水蜜桃塔', '蜜桃塔', 'peach_tart'), 'item_dish_peach_tart'),
+    (('樱桃果酱派', '樱桃派', 'cherry_pie'), 'item_dish_cherry_pie'),
+    (('香橙蜂蜜茶', '香橙茶', '金桔茶', 'orange_tea'), 'item_dish_orange_tea'),
     (('金蜜梨', '雪梨', '鸭梨', '梨子', 'pear'), 'item_pear'),
     (('暮星紫李', '紫李', '李子', 'plum'), 'item_plum'),
     (('暮园红苹果', '红苹果', '苹果', 'apple'), 'item_apple'),
+    (('水蜜桃', '蜜桃', '桃子', 'peach'), 'item_peach'),
+    (('星露樱桃', '樱桃', '车厘子', 'cherry'), 'item_cherry'),
+    (('金桔香橙', '香橙', '橙子', '金桔', 'orange'), 'item_orange'),
     (('番茄浓汤', '番茄汤'), 'item_dish_tomato_soup'),
     (('胡萝卜小蛋糕', '胡萝卜蛋糕'), 'item_dish_carrot_cake'),
     (('现摘草莓', '鲜草莓', '新鲜草莓', '摘草莓'), 'fresh_strawberry'),

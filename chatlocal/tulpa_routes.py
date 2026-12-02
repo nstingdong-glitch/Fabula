@@ -8,7 +8,7 @@ from .tulpa import Tulpa,MemoryWorker
 
 
 def install_tulpa_routes(app,store=None,background=True):
-    layer=Tulpa(store or Store());worker=MemoryWorker(layer);app.state.tulpa=layer
+    layer=Tulpa(store or Store());worker=MemoryWorker(layer);app.state.tulpa=layer;app.state.tulpa_memory_worker=worker
     def origin(request):
         if (request.headers.get('origin') and request.headers['origin']!=str(request.base_url).rstrip('/')) or request.headers.get('sec-fetch-site')=='cross-site':
             raise HTTPException(403,'仅限本机同源页面。')

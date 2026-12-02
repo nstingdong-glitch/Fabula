@@ -206,12 +206,47 @@ def install_product_routes(app):
         except Exception as exc:
             storage_error(exc)
 
+    def _quiesce_for_migration():
+        onboarding.halt.set()
+        for obj, method in (
+            (controller, 'close'),
+            (getattr(app.state, 'tulpa_growth_worker', None), 'stop'),
+            (getattr(app.state, 'tulpa_world_ticker', None), 'stop'),
+            (getattr(app.state, 'tulpa_sticker_importer', None), 'stop'),
+            (getattr(app.state, 'tulpa_memory_worker', None), 'stop'),
+            (getattr(app.state, 'tulpa_live', None), 'stop'),
+        ):
+            fn = getattr(obj, method, None) if obj is not None else None
+            if callable(fn):
+                try:
+                    fn()
+                except Exception:
+                    pass
+        mcp_service = getattr(app.state, 'tulpa_mcp', None)
+        if mcp_service is not None:
+            try:
+                mcp_service.tools.chat.stop_all(reason='数据目录正在迁移，已暂停读写')
+            except Exception:
+                pass
+        try:
+            from . import voice as voice_mod
+            with voice_mod._guard:
+                services = list(voice_mod._services.values())
+            for svc in services:
+                try:
+                    svc.close()
+                except Exception:
+                    pass
+        except Exception:
+            pass
+
     @app.post('/api/desktop/storage/migrate')
     def storage_migrate(request: Request, body: dict):
         local(request, True)
         from .storage_location import migrate
         try:
-            return migrate(body.get('folder'), body.get('confirmed') is True)
+            return migrate(body.get('folder'), body.get('confirmed') is True,
+                           quiesce=_quiesce_for_migration)
         except Exception as exc:
             storage_error(exc)
 

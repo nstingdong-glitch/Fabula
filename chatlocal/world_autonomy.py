@@ -117,6 +117,11 @@ def _clamp_int(value, low, high, default):
     return max(low, min(high, number))
 
 
+def _trust_env(url):
+    host = (urlparse(str(url or '')).hostname or '').lower()
+    return not (host in ('localhost', '::1') or host.startswith('127.'))
+
+
 class WorldAutonomy:
     def __init__(self, store, world, *, clock=time.time):
         self.store = store
@@ -690,11 +695,11 @@ class WorldAutonomy:
             gate.started(reservation['id'])
             started = True
             client = httpx.Client(timeout=httpx.Timeout(REQUEST_TIMEOUT, connect=CONNECT_TIMEOUT),
-                                  follow_redirects=False, trust_env=False)
+                                  follow_redirects=False, trust_env=_trust_env(connection['base_url']))
             try:
                 response = client.post(model_provider.chat_url(connection['base_url']),
                                        json=payload,
-                                       headers={'Authorization': 'Bearer ' + connection['key']})
+                                       headers=model_provider.auth_headers(connection))
             finally:
                 client.close()
             if response.status_code != 200:
@@ -719,15 +724,23 @@ class WorldAutonomy:
                 pass
             return dict(text=str(parsed.get('text') or ''), billed=True,
                         request_id=request_id, usage=parsed.get('usage') or {})
-        except httpx.HTTPError:
+        except (httpx.ConnectError, httpx.ConnectTimeout):
+            billed = False
             try:
                 gate.release(reservation['id'], reason='connect_failed')
             except BudgetError:
+                billed = True
                 try:
                     gate.unknown(reservation['id'])
                 except BudgetError:
                     pass
-            return dict(error='connect_failed', billed=started, request_id=request_id)
+            return dict(error='connect_failed', billed=billed, request_id=request_id)
+        except httpx.HTTPError:
+            try:
+                gate.unknown(reservation['id'])
+            except BudgetError:
+                pass
+            return dict(error='request_failed', billed=True, request_id=request_id)
         except Exception:
             if started:
                 try:

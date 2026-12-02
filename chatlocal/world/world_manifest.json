@@ -725,8 +725,35 @@
             11
           ],
           "facing": "right",
-          "label": "红苹果树",
+          "label": "后院果园",
           "default_pose": "sitting_rest"
+        },
+        "orchard_slot_0": {
+          "tile": [
+            6,
+            4
+          ],
+          "facing": "up",
+          "label": "左果树坑",
+          "default_pose": "harvesting_crops"
+        },
+        "orchard_slot_1": {
+          "tile": [
+            10,
+            4
+          ],
+          "facing": "up",
+          "label": "中果树坑",
+          "default_pose": "harvesting_crops"
+        },
+        "orchard_slot_2": {
+          "tile": [
+            15,
+            4
+          ],
+          "facing": "up",
+          "label": "右果树坑",
+          "default_pose": "harvesting_crops"
         },
         "orchard_apple": {
           "tile": [
@@ -1883,6 +1910,60 @@
       "description": "晚安薰衣草的种子，种在前院高架花箱。"
     },
     {
+      "id": "item_sapling_apple",
+      "name": "红苹果树苗",
+      "category": "sapling",
+      "icon": "res://assets/art/items/crops/icon_sapling_apple.png",
+      "sell_price": 30,
+      "buy_price": 60,
+      "description": "暮园红苹果的果树苗，种在后院果树坑里，成熟后可循环结果。"
+    },
+    {
+      "id": "item_sapling_pear",
+      "name": "金蜜梨树苗",
+      "category": "sapling",
+      "icon": "res://assets/art/items/crops/icon_sapling_pear.png",
+      "sell_price": 32,
+      "buy_price": 65,
+      "description": "金蜜梨的果树苗，种在后院果树坑里，结出的甜梨最适合烤梨派。"
+    },
+    {
+      "id": "item_sapling_plum",
+      "name": "暮星紫李树苗",
+      "category": "sapling",
+      "icon": "res://assets/art/items/crops/icon_sapling_plum.png",
+      "sell_price": 35,
+      "buy_price": 70,
+      "description": "暮星紫李的果树苗，种在后院果树坑里，挂果后紫润晶莹。"
+    },
+    {
+      "id": "item_sapling_peach",
+      "name": "水蜜桃树苗",
+      "category": "sapling",
+      "icon": "res://assets/art/items/crops/icon_sapling_peach.png",
+      "sell_price": 38,
+      "buy_price": 75,
+      "description": "水蜜桃的果树苗，开花时满树粉瓣飘落，熟果甜软多汁。"
+    },
+    {
+      "id": "item_sapling_cherry",
+      "name": "星露樱桃树苗",
+      "category": "sapling",
+      "icon": "res://assets/art/items/crops/icon_sapling_cherry.png",
+      "sell_price": 40,
+      "buy_price": 80,
+      "description": "星露樱桃的果树苗，盛开粉樱并结出成串亮红樱桃。"
+    },
+    {
+      "id": "item_sapling_orange",
+      "name": "金桔香橙树苗",
+      "category": "sapling",
+      "icon": "res://assets/art/items/crops/icon_sapling_orange.png",
+      "sell_price": 38,
+      "buy_price": 75,
+      "description": "金桔香橙的常绿柑橘树苗，白花清香、硕果金灿。"
+    },
+    {
       "id": "item_strawberry",
       "name": "星夜草莓",
       "category": "crop",
@@ -1976,6 +2057,57 @@
       "anchor_id": "tea_bar",
       "line": "挂着一层薄霜的暮星紫李，酸酸甜甜超适合熬果酱~",
       "description": "后院紫李树结出的深紫甜李，制作紫李果酱挞的核心原料。"
+    },
+    {
+      "id": "item_peach",
+      "name": "水蜜桃",
+      "category": "crop",
+      "icon": "res://assets/art/items/crops/icon_peach.png",
+      "sell_price": 48,
+      "buy_price": 72,
+      "satiety": 15,
+      "hydration": 16,
+      "mood_boost": 0.1,
+      "energy_boost": 0.08,
+      "bond_exp": 7,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "粉扑扑的大水蜜桃，咬下去满口蜜汁香甜软糯~",
+      "description": "后院水蜜桃树结出的粉润蜜桃，制作蜜桃奶油塔的核心原料。"
+    },
+    {
+      "id": "item_cherry",
+      "name": "星露樱桃",
+      "category": "crop",
+      "icon": "res://assets/art/items/crops/icon_cherry.png",
+      "sell_price": 52,
+      "buy_price": 78,
+      "satiety": 13,
+      "hydration": 15,
+      "mood_boost": 0.11,
+      "energy_boost": 0.08,
+      "bond_exp": 7,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "晶莹剔透的星露樱桃，一颗接一颗根本停不下来~",
+      "description": "后院樱桃树结出的亮红甜樱桃，制作樱桃果酱派的核心原料。"
+    },
+    {
+      "id": "item_orange",
+      "name": "金桔香橙",
+      "category": "crop",
+      "icon": "res://assets/art/items/crops/icon_orange.png",
+      "sell_price": 50,
+      "buy_price": 75,
+      "satiety": 14,
+      "hydration": 18,
+      "mood_boost": 0.1,
+      "energy_boost": 0.09,
+      "bond_exp": 7,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "剥开金桔香橙满屋都是阳光柑橘香，泡蜂蜜茶一定绝配~",
+      "description": "后院香橙树结出的金黄甜橙，制作香橙蜂蜜茶的核心原料。"
     },
     {
       "id": "item_flour",
@@ -2111,6 +2243,60 @@
       "anchor_id": "tea_bar",
       "line": "酸甜浓郁的紫李果酱挞，亮晶晶的果酱像暮色里的星光~",
       "description": "暮星紫李慢熬成的宝石果酱填入黄油挞壳，酸甜轻盈配茶正好。"
+    },
+    {
+      "id": "item_dish_peach_tart",
+      "name": "蜜桃奶油塔",
+      "category": "dish",
+      "feed_category": "snack",
+      "icon": "res://assets/art/items/dishes/icon_peach_tart.png",
+      "sell_price": 135,
+      "buy_price": 175,
+      "satiety": 32,
+      "hydration": 8,
+      "mood_boost": 0.16,
+      "energy_boost": 0.12,
+      "bond_exp": 11,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "粉嫩多汁的蜜桃奶油塔！奶油软绵绵的，像咬下一口甜甜的云朵~",
+      "description": "新鲜水蜜桃切片铺满绵密香草奶油与酥脆黄油塔底，粉甜治愈。"
+    },
+    {
+      "id": "item_dish_cherry_pie",
+      "name": "樱桃果酱派",
+      "category": "dish",
+      "feed_category": "snack",
+      "icon": "res://assets/art/items/dishes/icon_cherry_pie.png",
+      "sell_price": 140,
+      "buy_price": 182,
+      "satiety": 35,
+      "hydration": 5,
+      "mood_boost": 0.16,
+      "energy_boost": 0.13,
+      "bond_exp": 11,
+      "pose": "eating_snack",
+      "anchor_id": "tea_bar",
+      "line": "刚出炉的樱桃果酱派冒着热气，酸甜红宝石馅配焦香酥皮太棒啦~",
+      "description": "满载星露樱桃熬制的宝石果酱与编织金黄酥皮，温热酸甜。"
+    },
+    {
+      "id": "item_dish_orange_tea",
+      "name": "香橙蜂蜜茶",
+      "category": "dish",
+      "feed_category": "drink",
+      "icon": "res://assets/art/items/dishes/icon_orange_tea.png",
+      "sell_price": 115,
+      "buy_price": 150,
+      "satiety": 8,
+      "hydration": 40,
+      "mood_boost": 0.14,
+      "energy_boost": 0.12,
+      "bond_exp": 10,
+      "pose": "drinking_tea",
+      "anchor_id": "tea_bar",
+      "line": "暖呼呼的香橙蜂蜜茶，柑橘清香和百花蜜一起化在心里啦~",
+      "description": "金桔香橙鲜切片配温润百花蜜慢泡而成的阳光果茶，清香润喉。"
     },
     {
       "id": "hot_cocoa",
@@ -2661,20 +2847,34 @@
       "growth_stages": [
         {
           "stage_index": 0,
-          "stage_name": "flowering",
+          "stage_name": "sapling",
           "days_required": 1,
           "stage_seconds": 3600,
           "sprite_frame": 0
         },
         {
           "stage_index": 1,
+          "stage_name": "young",
+          "days_required": 1,
+          "stage_seconds": 3600,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 2,
+          "stage_name": "flowering",
+          "days_required": 1,
+          "stage_seconds": 3600,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 3,
           "stage_name": "unripe",
           "days_required": 1,
           "stage_seconds": 3600,
           "sprite_frame": 1
         },
         {
-          "stage_index": 2,
+          "stage_index": 4,
           "stage_name": "mature",
           "days_required": 0,
           "stage_seconds": 0,
@@ -2683,8 +2883,8 @@
       ],
       "regrow_days": 1,
       "regrow_sec": 7200,
-      "regrow_stage_index": 0,
-      "seed_item_id": "",
+      "regrow_stage_index": 2,
+      "seed_item_id": "item_sapling_apple",
       "harvest_item_id": "item_apple",
       "yield_min": 2,
       "yield_max": 3,
@@ -2693,7 +2893,7 @@
         "silver": 0.22,
         "gold": 0.08
       },
-      "buy_seed_price": 0,
+      "buy_seed_price": 60,
       "sell_price": 38,
       "assets": {
         "sprite_sheet": "res://assets/art/scenes/back_yard/prop_tree_apple_fruits.png",
@@ -2707,7 +2907,7 @@
         ],
         "icon": "res://assets/art/items/crops/icon_apple.png"
       },
-      "description": "后院左上角的红苹果树，依次经历开花、青果与挂满红苹果的丰收周期。"
+      "description": "后院果园的红苹果树，从幼苗长成大树后循环经历开花、青果与红苹果丰收。"
     },
     {
       "id": "orchard_pear",
@@ -2729,20 +2929,34 @@
       "growth_stages": [
         {
           "stage_index": 0,
+          "stage_name": "sapling",
+          "days_required": 1,
+          "stage_seconds": 3600,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 1,
+          "stage_name": "young",
+          "days_required": 1,
+          "stage_seconds": 3600,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 2,
           "stage_name": "flowering",
           "days_required": 1,
           "stage_seconds": 4200,
           "sprite_frame": 0
         },
         {
-          "stage_index": 1,
+          "stage_index": 3,
           "stage_name": "unripe",
           "days_required": 1,
           "stage_seconds": 4200,
           "sprite_frame": 1
         },
         {
-          "stage_index": 2,
+          "stage_index": 4,
           "stage_name": "mature",
           "days_required": 0,
           "stage_seconds": 0,
@@ -2751,8 +2965,8 @@
       ],
       "regrow_days": 1,
       "regrow_sec": 8400,
-      "regrow_stage_index": 0,
-      "seed_item_id": "",
+      "regrow_stage_index": 2,
+      "seed_item_id": "item_sapling_pear",
       "harvest_item_id": "item_pear",
       "yield_min": 2,
       "yield_max": 3,
@@ -2761,7 +2975,7 @@
         "silver": 0.24,
         "gold": 0.08
       },
-      "buy_seed_price": 0,
+      "buy_seed_price": 65,
       "sell_price": 42,
       "assets": {
         "sprite_sheet": "res://assets/art/scenes/back_yard/prop_tree_pear_fruits.png",
@@ -2775,7 +2989,7 @@
         ],
         "icon": "res://assets/art/items/crops/icon_pear.png"
       },
-      "description": "后院中上方的金蜜梨树，成熟后挂满蜜金甜梨，是蜂蜜烤梨派的主角。"
+      "description": "后院果园的金蜜梨树，成熟后挂满蜜金甜梨，是蜂蜜烤梨派的主角。"
     },
     {
       "id": "orchard_plum",
@@ -2796,20 +3010,34 @@
       "growth_stages": [
         {
           "stage_index": 0,
+          "stage_name": "sapling",
+          "days_required": 1,
+          "stage_seconds": 3600,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 1,
+          "stage_name": "young",
+          "days_required": 1,
+          "stage_seconds": 4200,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 2,
           "stage_name": "flowering",
           "days_required": 1,
           "stage_seconds": 4800,
           "sprite_frame": 0
         },
         {
-          "stage_index": 1,
+          "stage_index": 3,
           "stage_name": "unripe",
           "days_required": 1,
           "stage_seconds": 4800,
           "sprite_frame": 1
         },
         {
-          "stage_index": 2,
+          "stage_index": 4,
           "stage_name": "mature",
           "days_required": 0,
           "stage_seconds": 0,
@@ -2818,8 +3046,8 @@
       ],
       "regrow_days": 1,
       "regrow_sec": 9600,
-      "regrow_stage_index": 0,
-      "seed_item_id": "",
+      "regrow_stage_index": 2,
+      "seed_item_id": "item_sapling_plum",
       "harvest_item_id": "item_plum",
       "yield_min": 2,
       "yield_max": 3,
@@ -2828,7 +3056,7 @@
         "silver": 0.25,
         "gold": 0.09
       },
-      "buy_seed_price": 0,
+      "buy_seed_price": 70,
       "sell_price": 45,
       "assets": {
         "sprite_sheet": "res://assets/art/scenes/back_yard/prop_tree_plum_fruits.png",
@@ -2842,7 +3070,251 @@
         ],
         "icon": "res://assets/art/items/crops/icon_plum.png"
       },
-      "description": "后院右上方的暮星紫李树，熟透后紫润晶莹，熬成紫李果酱挞超美味。"
+      "description": "后院果园的暮星紫李树，熟透后紫润晶莹，熬成紫李果酱挞超美味。"
+    },
+    {
+      "id": "orchard_peach",
+      "name": "水蜜桃",
+      "category": "fruit",
+      "plot_type": "orchard_tree",
+      "grid_size": [
+        1,
+        1
+      ],
+      "seasons": [
+        "spring",
+        "summer"
+      ],
+      "requires_trellis": false,
+      "water_needed_per_day": false,
+      "water_duration_sec": 7200,
+      "growth_stages": [
+        {
+          "stage_index": 0,
+          "stage_name": "sapling",
+          "days_required": 1,
+          "stage_seconds": 3600,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 1,
+          "stage_name": "young",
+          "days_required": 1,
+          "stage_seconds": 3600,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 2,
+          "stage_name": "flowering",
+          "days_required": 1,
+          "stage_seconds": 4200,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 3,
+          "stage_name": "unripe",
+          "days_required": 1,
+          "stage_seconds": 4200,
+          "sprite_frame": 1
+        },
+        {
+          "stage_index": 4,
+          "stage_name": "mature",
+          "days_required": 0,
+          "stage_seconds": 0,
+          "sprite_frame": 2
+        }
+      ],
+      "regrow_days": 1,
+      "regrow_sec": 8400,
+      "regrow_stage_index": 2,
+      "seed_item_id": "item_sapling_peach",
+      "harvest_item_id": "item_peach",
+      "yield_min": 2,
+      "yield_max": 3,
+      "quality_weights": {
+        "normal": 0.66,
+        "silver": 0.25,
+        "gold": 0.09
+      },
+      "buy_seed_price": 75,
+      "sell_price": 48,
+      "assets": {
+        "sprite_sheet": "res://assets/art/scenes/back_yard/prop_tree_peach_fruits.png",
+        "frame_size": [
+          256,
+          192
+        ],
+        "pivot": [
+          128,
+          96
+        ],
+        "icon": "res://assets/art/items/crops/icon_peach.png"
+      },
+      "description": "满树粉桃花的蜜桃树，熟透后结出粉润多汁的大水蜜桃，是蜜桃奶油塔的主角。"
+    },
+    {
+      "id": "orchard_cherry",
+      "name": "星露樱桃",
+      "category": "fruit",
+      "plot_type": "orchard_tree",
+      "grid_size": [
+        1,
+        1
+      ],
+      "seasons": [
+        "spring",
+        "summer"
+      ],
+      "requires_trellis": false,
+      "water_needed_per_day": false,
+      "water_duration_sec": 7200,
+      "growth_stages": [
+        {
+          "stage_index": 0,
+          "stage_name": "sapling",
+          "days_required": 1,
+          "stage_seconds": 3600,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 1,
+          "stage_name": "young",
+          "days_required": 1,
+          "stage_seconds": 4200,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 2,
+          "stage_name": "flowering",
+          "days_required": 1,
+          "stage_seconds": 4200,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 3,
+          "stage_name": "unripe",
+          "days_required": 1,
+          "stage_seconds": 4800,
+          "sprite_frame": 1
+        },
+        {
+          "stage_index": 4,
+          "stage_name": "mature",
+          "days_required": 0,
+          "stage_seconds": 0,
+          "sprite_frame": 2
+        }
+      ],
+      "regrow_days": 1,
+      "regrow_sec": 9000,
+      "regrow_stage_index": 2,
+      "seed_item_id": "item_sapling_cherry",
+      "harvest_item_id": "item_cherry",
+      "yield_min": 2,
+      "yield_max": 4,
+      "quality_weights": {
+        "normal": 0.64,
+        "silver": 0.26,
+        "gold": 0.1
+      },
+      "buy_seed_price": 80,
+      "sell_price": 52,
+      "assets": {
+        "sprite_sheet": "res://assets/art/scenes/back_yard/prop_tree_cherry_fruits.png",
+        "frame_size": [
+          256,
+          192
+        ],
+        "pivot": [
+          128,
+          96
+        ],
+        "icon": "res://assets/art/items/crops/icon_cherry.png"
+      },
+      "description": "开出柔粉樱花并结出成串亮红樱桃的果树，熬成樱桃果酱派酸甜诱人。"
+    },
+    {
+      "id": "orchard_orange",
+      "name": "金桔香橙",
+      "category": "fruit",
+      "plot_type": "orchard_tree",
+      "grid_size": [
+        1,
+        1
+      ],
+      "seasons": [
+        "autumn",
+        "winter",
+        "spring"
+      ],
+      "requires_trellis": false,
+      "water_needed_per_day": false,
+      "water_duration_sec": 7200,
+      "growth_stages": [
+        {
+          "stage_index": 0,
+          "stage_name": "sapling",
+          "days_required": 1,
+          "stage_seconds": 3600,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 1,
+          "stage_name": "young",
+          "days_required": 1,
+          "stage_seconds": 3600,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 2,
+          "stage_name": "flowering",
+          "days_required": 1,
+          "stage_seconds": 4500,
+          "sprite_frame": 0
+        },
+        {
+          "stage_index": 3,
+          "stage_name": "unripe",
+          "days_required": 1,
+          "stage_seconds": 4500,
+          "sprite_frame": 1
+        },
+        {
+          "stage_index": 4,
+          "stage_name": "mature",
+          "days_required": 0,
+          "stage_seconds": 0,
+          "sprite_frame": 2
+        }
+      ],
+      "regrow_days": 1,
+      "regrow_sec": 9000,
+      "regrow_stage_index": 2,
+      "seed_item_id": "item_sapling_orange",
+      "harvest_item_id": "item_orange",
+      "yield_min": 2,
+      "yield_max": 3,
+      "quality_weights": {
+        "normal": 0.66,
+        "silver": 0.25,
+        "gold": 0.09
+      },
+      "buy_seed_price": 75,
+      "sell_price": 50,
+      "assets": {
+        "sprite_sheet": "res://assets/art/scenes/back_yard/prop_tree_orange_fruits.png",
+        "frame_size": [
+          256,
+          192
+        ],
+        "pivot": [
+          128,
+          96
+        ],
+        "icon": "res://assets/art/items/crops/icon_orange.png"
+      },
+      "description": "常绿清香的柑橘果树，结满灿金香橙，是暖冬香橙蜂蜜茶的最佳原料。"
     }
   ],
   "recipes": [
@@ -3119,6 +3591,141 @@
         "table_prop": "res://assets/art/items/dishes/table_plum_tart.png"
       },
       "flavor_text": "将暮星紫李慢火熬成紫宝石般的果酱，填进黄油花边挞壳，酸甜轻盈最配傍晚花茶。"
+    },
+    {
+      "id": "recipe_peach_tart",
+      "name": "蜜桃奶油塔",
+      "station": "brick_oven",
+      "category": "dessert",
+      "unlock_condition": {
+        "type": "default"
+      },
+      "ingredients": [
+        {
+          "item_id": "item_peach",
+          "count": 2
+        },
+        {
+          "item_id": "item_flour",
+          "count": 1
+        },
+        {
+          "item_id": "item_butter",
+          "count": 1
+        },
+        {
+          "item_id": "item_honey",
+          "count": 1
+        }
+      ],
+      "cook_time_sec": 720.0,
+      "stamina_cost": 5,
+      "energy_restore": 42,
+      "mood_restore": 40,
+      "result_item_id": "item_dish_peach_tart",
+      "result_count": 1,
+      "sell_price": 135,
+      "taste_tags": [
+        "sweet",
+        "fruity",
+        "creamy"
+      ],
+      "buff": {
+        "type": "move_speed_pct",
+        "value": 0.12,
+        "duration_min": 180
+      },
+      "assets": {
+        "icon": "res://assets/art/items/dishes/icon_peach_tart.png",
+        "table_prop": "res://assets/art/items/dishes/table_peach_tart.png"
+      },
+      "flavor_text": "把新鲜水蜜桃切成粉润花瓣铺在香草奶油上，咬下去满嘴都是夏日果甜。"
+    },
+    {
+      "id": "recipe_cherry_pie",
+      "name": "樱桃果酱派",
+      "station": "brick_oven",
+      "category": "dessert",
+      "unlock_condition": {
+        "type": "default"
+      },
+      "ingredients": [
+        {
+          "item_id": "item_cherry",
+          "count": 2
+        },
+        {
+          "item_id": "item_flour",
+          "count": 1
+        },
+        {
+          "item_id": "item_butter",
+          "count": 1
+        }
+      ],
+      "cook_time_sec": 720.0,
+      "stamina_cost": 5,
+      "energy_restore": 44,
+      "mood_restore": 40,
+      "result_item_id": "item_dish_cherry_pie",
+      "result_count": 1,
+      "sell_price": 140,
+      "taste_tags": [
+        "sweet",
+        "tart",
+        "warm"
+      ],
+      "buff": {
+        "type": "stamina_cost_reduce",
+        "value": 0.14,
+        "duration_min": 180
+      },
+      "assets": {
+        "icon": "res://assets/art/items/dishes/icon_cherry_pie.png",
+        "table_prop": "res://assets/art/items/dishes/table_cherry_pie.png"
+      },
+      "flavor_text": "将星露樱桃慢熬出宝石色果酱，盖上焦糖编织酥皮烤到金黄冒泡，满屋都是暖香。"
+    },
+    {
+      "id": "recipe_orange_tea",
+      "name": "香橙蜂蜜茶",
+      "station": "tea_kettle",
+      "category": "tea",
+      "unlock_condition": {
+        "type": "default"
+      },
+      "ingredients": [
+        {
+          "item_id": "item_orange",
+          "count": 2
+        },
+        {
+          "item_id": "item_honey",
+          "count": 1
+        }
+      ],
+      "cook_time_sec": 360.0,
+      "stamina_cost": 3,
+      "energy_restore": 42,
+      "mood_restore": 34,
+      "result_item_id": "item_dish_orange_tea",
+      "result_count": 1,
+      "sell_price": 115,
+      "taste_tags": [
+        "citrus",
+        "warm",
+        "sweet"
+      ],
+      "buff": {
+        "type": "stamina_cost_reduce",
+        "value": 0.16,
+        "duration_min": 180
+      },
+      "assets": {
+        "icon": "res://assets/art/items/dishes/icon_orange_tea.png",
+        "table_prop": "res://assets/art/items/dishes/table_orange_tea.png"
+      },
+      "flavor_text": "把金桔香橙鲜片与百花蜜轻轻焖出清香，捧在手里像握住一小杯午后暖阳。"
     }
   ],
   "shops": [
@@ -3170,6 +3777,36 @@
           "item_id": "item_seed_tomato",
           "price": 30,
           "daily_stock": 10
+        },
+        {
+          "item_id": "item_sapling_apple",
+          "price": 60,
+          "daily_stock": 4
+        },
+        {
+          "item_id": "item_sapling_pear",
+          "price": 65,
+          "daily_stock": 4
+        },
+        {
+          "item_id": "item_sapling_plum",
+          "price": 70,
+          "daily_stock": 4
+        },
+        {
+          "item_id": "item_sapling_peach",
+          "price": 75,
+          "daily_stock": 4
+        },
+        {
+          "item_id": "item_sapling_cherry",
+          "price": 80,
+          "daily_stock": 4
+        },
+        {
+          "item_id": "item_sapling_orange",
+          "price": 75,
+          "daily_stock": 4
         }
       ]
     },
@@ -3325,6 +3962,7 @@
         "id": "caramel_classic",
         "name": "焦糖经典",
         "chat_label": "焦糖棕小裙子",
+        "sprite_dir": "res://assets/art/characters/xingtang/outfits/caramel_classic/",
         "swatch": "#A9633B",
         "accent": "#F4E2C8",
         "dress_hue": 0.058,
@@ -3339,6 +3977,7 @@
         "id": "strawberry_cream",
         "name": "草莓奶油",
         "chat_label": "草莓奶油粉裙子",
+        "sprite_dir": "res://assets/art/characters/xingtang/outfits/strawberry_cream/",
         "swatch": "#D96678",
         "accent": "#FFEFF2",
         "dress_hue": 0.968,
@@ -3353,6 +3992,7 @@
         "id": "starry_lavender",
         "name": "星夜薰衣草",
         "chat_label": "星空紫裙子",
+        "sprite_dir": "res://assets/art/characters/xingtang/outfits/starry_lavender/",
         "swatch": "#7D68B8",
         "accent": "#EFEAFF",
         "dress_hue": 0.722,
@@ -3367,6 +4007,7 @@
         "id": "matcha_lime",
         "name": "抹茶青柠",
         "chat_label": "抹茶青柠小裙子",
+        "sprite_dir": "res://assets/art/characters/xingtang/outfits/matcha_lime/",
         "swatch": "#6B9C60",
         "accent": "#F1F9E8",
         "dress_hue": 0.305,
@@ -3386,8 +4027,13 @@
         "slot": "none",
         "icon": "",
         "texture": "",
+        "worn_sheet": "",
+        "worn_hframes": 1,
+        "worn_vframes": 1,
+        "hide_in_poses": [],
+        "pose_offsets": {},
         "scale": 1.0,
-        "description": "不加额外配饰，只留原本的小星星发夹。"
+        "description": "不加额外配饰，清爽干净的原装短发。"
       },
       {
         "id": "acc_star_candy_clip",
@@ -3396,6 +4042,120 @@
         "slot": "hair_clip",
         "icon": "res://assets/art/characters/xingtang/accessories/acc_star_candy_clip.png",
         "texture": "res://assets/art/characters/xingtang/accessories/acc_star_candy_clip.png",
+        "worn_sheet": "res://assets/art/characters/xingtang/accessories/worn/acc_star_candy_clip_4dir.png",
+        "worn_hframes": 4,
+        "worn_vframes": 1,
+        "hide_in_poses": [],
+        "pose_offsets": {
+          "idle": [
+            0,
+            0
+          ],
+          "walk": [
+            0,
+            0
+          ],
+          "carry_idle": [
+            0,
+            -3
+          ],
+          "desk_read": [
+            0,
+            42
+          ],
+          "desk_read_shelf": [
+            -11,
+            4
+          ],
+          "sofa_phone": [
+            0,
+            7
+          ],
+          "sit_tea_eat": [
+            0,
+            7
+          ],
+          "sit_journal": [
+            -6,
+            9
+          ],
+          "sit_bed": [
+            0,
+            6
+          ],
+          "sleep": [
+            0,
+            18
+          ],
+          "pet_cat": [
+            0,
+            11
+          ],
+          "crouch_inspect": [
+            4,
+            11
+          ],
+          "interact_reach": [
+            -4,
+            2
+          ],
+          "scoop_water": [
+            0,
+            4
+          ],
+          "cook": [
+            2,
+            0
+          ],
+          "stargaze": [
+            -4,
+            3
+          ],
+          "mirror_pose": [
+            -2,
+            4
+          ],
+          "read_letter": [
+            -4,
+            5
+          ],
+          "harvest_tree": [
+            -3,
+            4
+          ],
+          "actions_desk_read": [
+            -12,
+            3
+          ],
+          "actions_sofa_phone": [
+            -12,
+            9
+          ],
+          "actions_sit_tea_eat": [
+            -16,
+            4
+          ],
+          "actions_till": [
+            0,
+            14
+          ],
+          "actions_sow": [
+            5,
+            13
+          ],
+          "actions_water": [
+            8,
+            6
+          ],
+          "actions_harvest": [
+            5,
+            13
+          ],
+          "actions_sleep": [
+            8,
+            36
+          ]
+        },
         "scale": 0.44,
         "description": "装满彩色星星糖的招牌迷你玻璃罐发夹。"
       },
@@ -3406,6 +4166,122 @@
         "slot": "head_top",
         "icon": "res://assets/art/characters/xingtang/accessories/acc_straw_hat.png",
         "texture": "res://assets/art/characters/xingtang/accessories/acc_straw_hat.png",
+        "worn_sheet": "res://assets/art/characters/xingtang/accessories/worn/acc_straw_hat_4dir.png",
+        "worn_hframes": 4,
+        "worn_vframes": 1,
+        "hide_in_poses": [
+          "sleep"
+        ],
+        "pose_offsets": {
+          "idle": [
+            0,
+            0
+          ],
+          "walk": [
+            0,
+            0
+          ],
+          "carry_idle": [
+            0,
+            -3
+          ],
+          "desk_read": [
+            0,
+            42
+          ],
+          "desk_read_shelf": [
+            -11,
+            4
+          ],
+          "sofa_phone": [
+            0,
+            7
+          ],
+          "sit_tea_eat": [
+            0,
+            7
+          ],
+          "sit_journal": [
+            -6,
+            9
+          ],
+          "sit_bed": [
+            0,
+            6
+          ],
+          "sleep": [
+            0,
+            18
+          ],
+          "pet_cat": [
+            0,
+            11
+          ],
+          "crouch_inspect": [
+            4,
+            11
+          ],
+          "interact_reach": [
+            -4,
+            2
+          ],
+          "scoop_water": [
+            0,
+            4
+          ],
+          "cook": [
+            2,
+            0
+          ],
+          "stargaze": [
+            -4,
+            3
+          ],
+          "mirror_pose": [
+            -2,
+            4
+          ],
+          "read_letter": [
+            -4,
+            5
+          ],
+          "harvest_tree": [
+            -3,
+            4
+          ],
+          "actions_desk_read": [
+            -12,
+            3
+          ],
+          "actions_sofa_phone": [
+            -12,
+            9
+          ],
+          "actions_sit_tea_eat": [
+            -16,
+            4
+          ],
+          "actions_till": [
+            0,
+            14
+          ],
+          "actions_sow": [
+            5,
+            13
+          ],
+          "actions_water": [
+            8,
+            6
+          ],
+          "actions_harvest": [
+            5,
+            13
+          ],
+          "actions_sleep": [
+            8,
+            36
+          ]
+        },
         "scale": 0.9,
         "description": "系着薰衣草丝带和小白花的园艺草帽。"
       },
@@ -3416,6 +4292,120 @@
         "slot": "head_top",
         "icon": "res://assets/art/characters/xingtang/accessories/acc_starry_nightcap.png",
         "texture": "res://assets/art/characters/xingtang/accessories/acc_starry_nightcap.png",
+        "worn_sheet": "res://assets/art/characters/xingtang/accessories/worn/acc_starry_nightcap_4dir.png",
+        "worn_hframes": 4,
+        "worn_vframes": 1,
+        "hide_in_poses": [],
+        "pose_offsets": {
+          "idle": [
+            0,
+            0
+          ],
+          "walk": [
+            0,
+            0
+          ],
+          "carry_idle": [
+            0,
+            -3
+          ],
+          "desk_read": [
+            0,
+            42
+          ],
+          "desk_read_shelf": [
+            -11,
+            4
+          ],
+          "sofa_phone": [
+            0,
+            7
+          ],
+          "sit_tea_eat": [
+            0,
+            7
+          ],
+          "sit_journal": [
+            -6,
+            9
+          ],
+          "sit_bed": [
+            0,
+            6
+          ],
+          "sleep": [
+            0,
+            18
+          ],
+          "pet_cat": [
+            0,
+            11
+          ],
+          "crouch_inspect": [
+            4,
+            11
+          ],
+          "interact_reach": [
+            -4,
+            2
+          ],
+          "scoop_water": [
+            0,
+            4
+          ],
+          "cook": [
+            2,
+            0
+          ],
+          "stargaze": [
+            -4,
+            3
+          ],
+          "mirror_pose": [
+            -2,
+            4
+          ],
+          "read_letter": [
+            -4,
+            5
+          ],
+          "harvest_tree": [
+            -3,
+            4
+          ],
+          "actions_desk_read": [
+            -12,
+            3
+          ],
+          "actions_sofa_phone": [
+            -12,
+            9
+          ],
+          "actions_sit_tea_eat": [
+            -16,
+            4
+          ],
+          "actions_till": [
+            0,
+            14
+          ],
+          "actions_sow": [
+            5,
+            13
+          ],
+          "actions_water": [
+            8,
+            6
+          ],
+          "actions_harvest": [
+            5,
+            13
+          ],
+          "actions_sleep": [
+            8,
+            36
+          ]
+        },
         "scale": 0.84,
         "description": "缀着金色小星星与绒球的薰衣草紫睡帽。"
       },
@@ -3426,6 +4416,120 @@
         "slot": "hair_clip",
         "icon": "res://assets/art/characters/xingtang/accessories/acc_strawberry_bow.png",
         "texture": "res://assets/art/characters/xingtang/accessories/acc_strawberry_bow.png",
+        "worn_sheet": "res://assets/art/characters/xingtang/accessories/worn/acc_strawberry_bow_4dir.png",
+        "worn_hframes": 4,
+        "worn_vframes": 1,
+        "hide_in_poses": [],
+        "pose_offsets": {
+          "idle": [
+            0,
+            0
+          ],
+          "walk": [
+            0,
+            0
+          ],
+          "carry_idle": [
+            0,
+            -3
+          ],
+          "desk_read": [
+            0,
+            42
+          ],
+          "desk_read_shelf": [
+            -11,
+            4
+          ],
+          "sofa_phone": [
+            0,
+            7
+          ],
+          "sit_tea_eat": [
+            0,
+            7
+          ],
+          "sit_journal": [
+            -6,
+            9
+          ],
+          "sit_bed": [
+            0,
+            6
+          ],
+          "sleep": [
+            0,
+            18
+          ],
+          "pet_cat": [
+            0,
+            11
+          ],
+          "crouch_inspect": [
+            4,
+            11
+          ],
+          "interact_reach": [
+            -4,
+            2
+          ],
+          "scoop_water": [
+            0,
+            4
+          ],
+          "cook": [
+            2,
+            0
+          ],
+          "stargaze": [
+            -4,
+            3
+          ],
+          "mirror_pose": [
+            -2,
+            4
+          ],
+          "read_letter": [
+            -4,
+            5
+          ],
+          "harvest_tree": [
+            -3,
+            4
+          ],
+          "actions_desk_read": [
+            -12,
+            3
+          ],
+          "actions_sofa_phone": [
+            -12,
+            9
+          ],
+          "actions_sit_tea_eat": [
+            -16,
+            4
+          ],
+          "actions_till": [
+            0,
+            14
+          ],
+          "actions_sow": [
+            5,
+            13
+          ],
+          "actions_water": [
+            8,
+            6
+          ],
+          "actions_harvest": [
+            5,
+            13
+          ],
+          "actions_sleep": [
+            8,
+            36
+          ]
+        },
         "scale": 0.56,
         "description": "草莓红波点丝带蝴蝶结，中央嵌着小金星。"
       },
@@ -3436,6 +4540,122 @@
         "slot": "shoulder",
         "icon": "res://assets/art/characters/xingtang/accessories/acc_knit_shawl.png",
         "texture": "res://assets/art/characters/xingtang/accessories/acc_knit_shawl.png",
+        "worn_sheet": "res://assets/art/characters/xingtang/accessories/worn/acc_knit_shawl_4dir.png",
+        "worn_hframes": 4,
+        "worn_vframes": 1,
+        "hide_in_poses": [
+          "sleep"
+        ],
+        "pose_offsets": {
+          "idle": [
+            0,
+            0
+          ],
+          "walk": [
+            0,
+            0
+          ],
+          "carry_idle": [
+            0,
+            -2
+          ],
+          "desk_read": [
+            0,
+            28
+          ],
+          "desk_read_shelf": [
+            -10,
+            2
+          ],
+          "sofa_phone": [
+            0,
+            4
+          ],
+          "sit_tea_eat": [
+            0,
+            5
+          ],
+          "sit_journal": [
+            -5,
+            7
+          ],
+          "sit_bed": [
+            0,
+            4
+          ],
+          "sleep": [
+            0,
+            14
+          ],
+          "pet_cat": [
+            0,
+            8
+          ],
+          "crouch_inspect": [
+            3,
+            8
+          ],
+          "interact_reach": [
+            -4,
+            2
+          ],
+          "scoop_water": [
+            0,
+            3
+          ],
+          "cook": [
+            2,
+            0
+          ],
+          "stargaze": [
+            -4,
+            2
+          ],
+          "mirror_pose": [
+            -2,
+            3
+          ],
+          "read_letter": [
+            -3,
+            3
+          ],
+          "harvest_tree": [
+            -2,
+            3
+          ],
+          "actions_desk_read": [
+            -10,
+            2
+          ],
+          "actions_sofa_phone": [
+            -10,
+            6
+          ],
+          "actions_sit_tea_eat": [
+            -14,
+            3
+          ],
+          "actions_till": [
+            0,
+            10
+          ],
+          "actions_sow": [
+            4,
+            9
+          ],
+          "actions_water": [
+            6,
+            4
+          ],
+          "actions_harvest": [
+            4,
+            9
+          ],
+          "actions_sleep": [
+            8,
+            28
+          ]
+        },
         "scale": 0.72,
         "description": "软绵绵的奶油针织蕾丝披肩，系着焦糖蝴蝶结。"
       },
@@ -3446,6 +4666,122 @@
         "slot": "head_crown",
         "icon": "res://assets/art/characters/xingtang/accessories/acc_lavender_crown.png",
         "texture": "res://assets/art/characters/xingtang/accessories/acc_lavender_crown.png",
+        "worn_sheet": "res://assets/art/characters/xingtang/accessories/worn/acc_lavender_crown_4dir.png",
+        "worn_hframes": 4,
+        "worn_vframes": 1,
+        "hide_in_poses": [
+          "sleep"
+        ],
+        "pose_offsets": {
+          "idle": [
+            0,
+            0
+          ],
+          "walk": [
+            0,
+            0
+          ],
+          "carry_idle": [
+            0,
+            -3
+          ],
+          "desk_read": [
+            0,
+            42
+          ],
+          "desk_read_shelf": [
+            -11,
+            4
+          ],
+          "sofa_phone": [
+            0,
+            7
+          ],
+          "sit_tea_eat": [
+            0,
+            7
+          ],
+          "sit_journal": [
+            -6,
+            9
+          ],
+          "sit_bed": [
+            0,
+            6
+          ],
+          "sleep": [
+            0,
+            18
+          ],
+          "pet_cat": [
+            0,
+            11
+          ],
+          "crouch_inspect": [
+            4,
+            11
+          ],
+          "interact_reach": [
+            -4,
+            2
+          ],
+          "scoop_water": [
+            0,
+            4
+          ],
+          "cook": [
+            2,
+            0
+          ],
+          "stargaze": [
+            -4,
+            3
+          ],
+          "mirror_pose": [
+            -2,
+            4
+          ],
+          "read_letter": [
+            -4,
+            5
+          ],
+          "harvest_tree": [
+            -3,
+            4
+          ],
+          "actions_desk_read": [
+            -12,
+            3
+          ],
+          "actions_sofa_phone": [
+            -12,
+            9
+          ],
+          "actions_sit_tea_eat": [
+            -16,
+            4
+          ],
+          "actions_till": [
+            0,
+            14
+          ],
+          "actions_sow": [
+            5,
+            13
+          ],
+          "actions_water": [
+            8,
+            6
+          ],
+          "actions_harvest": [
+            5,
+            13
+          ],
+          "actions_sleep": [
+            8,
+            36
+          ]
+        },
         "scale": 0.82,
         "description": "用前院紫薰衣草和小白雏菊编成的柔美花环。"
       }

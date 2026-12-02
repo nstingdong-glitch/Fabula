@@ -6,8 +6,20 @@ from pathlib import Path
 
 from PIL import Image
 
-from .config import DATA, ROOT, data_path, stored_path, write_bytes_atomic
+from . import config as _cfg
+from .config import DATA, ROOT, atomic_write_bytes, local_path, stored_path
 from .normalize import safe_reply
+
+_INITIAL_DATA = DATA
+_INITIAL_ROOT = ROOT
+
+
+def _data_dir():
+    return DATA if DATA != _INITIAL_DATA else _cfg.DATA
+
+
+def _root_dir():
+    return ROOT if ROOT != _INITIAL_ROOT else _cfg.ROOT
 
 MAX_MEDIA_BYTES=20*1024*1024
 MAX_PIXELS=30_000_000
@@ -49,12 +61,12 @@ def cache_image(data,kind='image',load_stickers=True,**metadata):
         return omitted_sticker(kind,**metadata)
     ext,mime=FORMATS[fmt]
     digest=hashlib.sha256(data).hexdigest()
-    target=DATA/'media'/digest[:2]/(digest+'.'+ext)
-    target.parent.mkdir(parents=True,exist_ok=True)
-    # A file left half-written by an earlier crash is replaced, never reused.
-    if not target.exists() or target.stat().st_size!=len(data): write_bytes_atomic(target,data)
+    data_dir = _data_dir()
+    target = data_dir / 'media' / digest[:2] / (digest + '.' + ext)
+    if not target.exists() or target.stat().st_size!=len(data) or hashlib.sha256(target.read_bytes()).hexdigest()!=digest:
+        atomic_write_bytes(target,data)
     return dict(kind='gif' if frames>1 and fmt=='GIF' else kind,status='available',
-                local_path=stored_path(target),sha256=digest,format=fmt.lower(),
+                local_path=stored_path(target, base=data_dir),sha256=digest,format=fmt.lower(),
                 mime=mime,width=size[0],height=size[1],frames=frames,animated=frames>1,metadata=metadata)
 
 
@@ -62,6 +74,9 @@ def import_media(entries,load_stickers=True):
     """An export may reference project-local files only; never arbitrary host paths."""
     if not isinstance(entries,list) or len(entries)>16: raise ValueError('每条消息最多16项媒体')
     result=[]
+    data_dir = _data_dir()
+    media_root = (data_dir / 'media').resolve()
+    imports_root = (_root_dir() / 'imports').resolve()
     for item in entries:
         if not isinstance(item,dict): raise ValueError('media 项必须是对象')
         kind=item.get('kind',item.get('type','image'))
@@ -74,8 +89,8 @@ def import_media(entries,load_stickers=True):
         if not path:
             result.append(unavailable(kind,**metadata));continue
         try:
-            source=data_path(path)
-            if not (source.is_relative_to(DATA/'media') or source.is_relative_to(ROOT/'imports')):
+            source=local_path(path, data_root=data_dir)
+            if not (source.is_relative_to(media_root) or source.is_relative_to(imports_root)):
                 raise ValueError('媒体路径必须位于data/media或imports')
             if source.stat().st_size>MAX_MEDIA_BYTES: raise ValueError('媒体过大')
             result.append(cache_image(source.read_bytes(),kind,load_stickers=load_stickers,**metadata))
@@ -86,8 +101,9 @@ def import_media(entries,load_stickers=True):
 
 def media_path(item):
     if item.get('status')!='available' or not item.get('local_path'): return None
-    path=data_path(item['local_path'])
-    if not path.is_relative_to(DATA/'media') or not path.is_file(): return None
+    data_dir = _data_dir()
+    path=local_path(item['local_path'], data_root=data_dir)
+    if not path.is_relative_to((data_dir/'media').resolve()) or not path.is_file(): return None
     if path.suffix not in {'.'+v[0] for v in FORMATS.values()}: return None
     return path
 

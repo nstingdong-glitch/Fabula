@@ -1,6 +1,16 @@
 'use strict';
 // Approval lives beside the composer, never inside model-produced HTML.
 const groupAdminState={sid:null,loading:false,signature:'',operations:[],available:false,changing:false,busy:new Set()};
+let groupAdminTimer=0;
+function syncGroupAdminTimer(){
+  const panel=$('group-admin-panel');
+  const visible=Boolean(panel&&!panel.hidden&&panel.isConnected);
+  if(document.documentElement.dataset.dailyProduct==='true'||document.hidden||!visible){
+    if(groupAdminTimer){clearInterval(groupAdminTimer);groupAdminTimer=0;}
+    return;
+  }
+  if(!groupAdminTimer)groupAdminTimer=setInterval(()=>{if(!document.hidden)void refreshGroupAdmin();},1500);
+}
 const groupAdminLabels={PENDING:'等待审批',EXECUTING:'正在执行',SUCCEEDED:'已执行',REJECTED:'已拒绝',FAILED:'未执行成功',UNKNOWN:'结果未知，请在 QQ 核对',EXPIRED:'审批已过期',CANCELLED:'已取消'};
 async function groupAdminApi(path='',body,method='POST') {
   const response=await fetch('/api/group-admin'+path,body===undefined?{cache:'no-store'}:{method,
@@ -18,11 +28,11 @@ function renderGroupAdmin(){
   const panel=$('group-admin-panel'),normal=groupAdminOrdinaryChat();
   $('group-admin-policy-control').hidden=!normal||!groupAdminState.available;
   $('group-admin-policy').disabled=groupAdminState.changing||state.loading;
-  if(!normal){panel.hidden=true;$('group-admin-policy-note').hidden=true;return;}
+  if(!normal){panel.hidden=true;$('group-admin-policy-note').hidden=true;syncGroupAdminTimer();return;}
   const pending=groupAdminState.operations.filter(o=>['PENDING','EXECUTING'].includes(o.status));
   const recent=groupAdminState.operations.filter(o=>!['PENDING','EXECUTING'].includes(o.status)).slice(0,8);
   const signature=JSON.stringify([state.sid,groupAdminState.operations,[...groupAdminState.busy]]);
-  if(signature===groupAdminState.signature){panel.hidden=!pending.length&&!recent.length;return;}
+  if(signature===groupAdminState.signature){panel.hidden=!pending.length&&!recent.length;syncGroupAdminTimer();return;}
   groupAdminState.signature=signature;
   const fragment=document.createDocumentFragment();
   for(const item of pending){
@@ -55,7 +65,7 @@ function renderGroupAdmin(){
     }
     fragment.append(history);
   }
-  panel.replaceChildren(fragment);panel.hidden=!pending.length&&!recent.length;
+  panel.replaceChildren(fragment);panel.hidden=!pending.length&&!recent.length;syncGroupAdminTimer();
   if(typeof fitInput==='function')fitInput();
 }
 async function decideGroupAdmin(item,allow){
@@ -71,9 +81,14 @@ async function decideGroupAdmin(item,allow){
   finally{groupAdminState.busy.delete(item.id);renderGroupAdmin();void refreshGroupAdmin();}
 }
 async function refreshGroupAdmin(){
+  if(document.documentElement.dataset.dailyProduct==='true')return;
   if(!state.ready||groupAdminState.loading)return;
   if(!groupAdminOrdinaryChat()){renderGroupAdmin();return;}
-  const sid=state.sid||'';
+  if(!state.sid){
+    if(groupAdminState.operations.length){groupAdminState.operations=[];groupAdminState.signature='';}
+    renderGroupAdmin();return;
+  }
+  const sid=state.sid;
   if(groupAdminState.sid!==sid){groupAdminState.sid=sid;groupAdminState.operations=[];groupAdminState.signature='';renderGroupAdmin();}
   groupAdminState.loading=true;
   try{
@@ -100,6 +115,8 @@ $('group-admin-policy').addEventListener('change',async()=>{
   }catch(error){toast(error.message);}
   finally{groupAdminState.changing=false;void refreshGroupAdmin();}
 });
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshGroupAdmin();});
-setInterval(()=>{if(!document.hidden)void refreshGroupAdmin();},1500);
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)void refreshGroupAdmin();
+  syncGroupAdminTimer();
+});
 void refreshGroupAdmin();

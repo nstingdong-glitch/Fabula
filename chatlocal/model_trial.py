@@ -8,14 +8,16 @@ Every accepted trial owns exactly one budget reservation whose ``call_id`` is
 the caller's ``request_id``. A replay of the same id returns the original
 state without sending another request, so double clicks cannot bill twice.
 Cancellation is cooperative: the worker checks the flag before sending and the
-HTTP client is closed to abort an in-flight response. Once a request may have
-reached the provider, the outcome stays ``unknown`` instead of being released
-as zero.
+in-flight async task is cancelled cleanly on its own event loop. Once a request
+may have reached the provider, the outcome stays ``unknown`` instead of being
+released as zero.
 """
+import asyncio
 import json
 import re
 import threading
 import time
+from urllib.parse import urlparse
 
 import httpx
 
@@ -47,9 +49,37 @@ def _valid_id(value):
     return isinstance(value, str) and ID_PATTERN.fullmatch(value) is not None
 
 
+def _trust_env(url):
+    host = (urlparse(str(url or '')).hostname or '').lower()
+    return not (host in ('localhost', '::1') or host.startswith('127.'))
+
+
+async def _send_trial_request(url, payload, headers, trust_env, event, holder):
+    async with httpx.AsyncClient(
+        timeout=httpx.Timeout(REQUEST_TIMEOUT, connect=CONNECT_TIMEOUT),
+        follow_redirects=False,
+        trust_env=trust_env,
+    ) as client:
+        loop = asyncio.get_running_loop()
+        task = asyncio.create_task(client.post(url, json=payload, headers=headers))
+        with _runs_lock:
+            holder['loop'] = loop
+            holder['task'] = task
+            cancelled = event.is_set()
+        if cancelled:
+            task.cancel()
+        try:
+            return await task
+        finally:
+            with _runs_lock:
+                holder.pop('task', None)
+                holder.pop('loop', None)
+
+
 def _payload(config):
     connection = model_provider.connection(config)
-    limit = 512 if connection['capabilities'].get('thinking') == 'forced' else MAX_OUTPUT_TOKENS
+    caps = connection['capabilities']
+    limit = 512 if (caps.get('thinking') == 'forced' or caps.get('default_thinking')) else MAX_OUTPUT_TOKENS
     payload, _ = model_provider.build_body(
         connection,
         [{'role': 'system', 'content': '你是连接测试端点，只回应用户给定的测试指令。'},
@@ -84,13 +114,14 @@ def begin(root, body, config, current_revision, *, source='native_agent'):
                          '试聊请求必须包含 request_id、settings_revision 和 confirm=true。')
     request_id = body['request_id']
     payload = _body(config, body['settings_revision'], current_revision)
-    estimate = estimate_tokens(len(json.dumps(payload, ensure_ascii=False)), MAX_OUTPUT_TOKENS)
+    max_output_tokens = payload.get('max_tokens', MAX_OUTPUT_TOKENS)
+    estimate = estimate_tokens(len(json.dumps(payload, ensure_ascii=False)), max_output_tokens)
     try:
         gate, reservation = begin_required_default(
             source=source, estimated_tokens=estimate, task_id='model_trial',
             call_id=request_id,
             detail={'model': config['MODEL'], 'path': 'model.trial', 'trial': True,
-                    'settings_revision': current_revision, 'max_output_tokens': MAX_OUTPUT_TOKENS})
+                    'settings_revision': current_revision, 'max_output_tokens': max_output_tokens})
     except BudgetError as exc:
         raise TrialError(exc.code, str(exc), status=exc.status, **exc.extra) from None
     if reservation.get('replayed'):
@@ -134,15 +165,14 @@ def _worker(gate, reservation_id, request_id, config, payload, event, holder):
         gate.started(reservation_id)
         gate.ledger.annotate(reservation_id, dict(
             trial_state='running', stage='running', started_at=time.time()))
-        client = httpx.Client(timeout=httpx.Timeout(REQUEST_TIMEOUT, connect=CONNECT_TIMEOUT),
-                              follow_redirects=False, trust_env=False)
-        holder['client'] = client
-        try:
-            response = client.post(model_provider.chat_url(base), json=payload,
-                                   headers={'Authorization': 'Bearer ' + key})
-        finally:
-            holder.pop('client', None)
-            client.close()
+        response = asyncio.run(_send_trial_request(
+            model_provider.chat_url(base),
+            payload,
+            model_provider.auth_headers(connection),
+            _trust_env(base),
+            event,
+            holder,
+        ))
         if event.is_set():
             # A late body must never be shown as success once the user cancelled.
             gate.unknown(reservation_id)
@@ -217,11 +247,22 @@ def _worker(gate, reservation_id, request_id, config, payload, event, holder):
             model=connection['model'], parsed=parsed, outcome='replied',
             input_preview='模型试跑测试', output_preview=reply[:240],
         )
+        choices = body.get('choices') if isinstance(body, dict) else None
+        first_choice = choices[0] if isinstance(choices, list) and choices else {}
         gate.ledger.annotate(reservation_id, dict(
             trial_state='completed', stage='completed', billed=True,
             reply=reply, usage_tokens=usage_tokens(usage),
-            truncated=((body.get('choices') or [{}])[0].get('finish_reason') == 'length'),
+            truncated=(isinstance(first_choice, dict) and first_choice.get('finish_reason') == 'length'),
             message='试聊完成；该次推理已计入统一预算。',
+            finished_at=time.time()))
+    except asyncio.CancelledError:
+        try:
+            gate.unknown(reservation_id)
+        except BudgetError:
+            pass
+        gate.ledger.annotate(reservation_id, dict(
+            trial_state='cancelled', stage='cancelled', billed=True,
+            message='已取消；请求可能已到达供应商，用量标记为待核对。',
             finished_at=time.time()))
     except httpx.HTTPError as exc:
         if event.is_set():
@@ -349,11 +390,12 @@ def cancel(request_id):
         run = _runs.get(request_id)
         if run is not None:
             run['event'].set()
-            client = run['holder'].get('client')
-            if client is not None:
+            loop = run['holder'].get('loop')
+            task = run['holder'].get('task')
+            if loop is not None and task is not None and not loop.is_closed():
                 try:
-                    client.close()
-                except Exception:
+                    loop.call_soon_threadsafe(task.cancel)
+                except RuntimeError:
                     pass
     if run is None:
         # The worker may have finished between the read above and this lock;

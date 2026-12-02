@@ -13,7 +13,8 @@ VALID_VERBS = frozenset((
     'bake_start', 'bake_collect', 'feed_dish', 'refill_seed', 'refill_pantry',
     'pet', 'buy_item', 'sell_item', 'spin_gacha', 'activity', 'call_actor',
     'change_outfit', 'claim_mailbox', 'front_yard_afternoon_tea',
-    'harvest_orchard', 'water_rain_barrel',
+    'harvest_orchard', 'plant_orchard', 'water_orchard', 'uproot_orchard',
+    'water_rain_barrel',
 ))
 DEFAULT_COMMAND_TTL = 600.0
 
@@ -51,12 +52,14 @@ def evaluate_willingness(db: sqlite3.Connection, account: str, persona: str,
         'plant', 'water', 'harvest', 'bake_start', 'bake_collect',
         'refill_seed', 'refill_pantry', 'buy_item', 'sell_item', 'spin_gacha',
         'change_outfit', 'claim_mailbox', 'front_yard_afternoon_tea',
-        'harvest_orchard', 'water_rain_barrel',
+        'harvest_orchard', 'plant_orchard', 'water_orchard', 'uproot_orchard',
+        'water_rain_barrel',
     ):
         return 'accepted', '', ''
     if source == 'guide' and verb in (
         'change_outfit', 'claim_mailbox', 'front_yard_afternoon_tea',
-        'harvest_orchard', 'water_rain_barrel',
+        'harvest_orchard', 'plant_orchard', 'water_orchard', 'uproot_orchard',
+        'water_rain_barrel',
     ):
         return 'accepted', '', ''
 

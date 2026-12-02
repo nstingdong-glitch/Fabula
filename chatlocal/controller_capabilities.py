@@ -33,7 +33,18 @@ TODAY_DIGEST_INTENT = re.compile(
     + r'|' + _DIGEST_DAY_TOKEN + r'.{0,6}(?:群聊|聊天记录|记录|话题|消息|内容)'
 )
 DAY_DIGEST_INTENT = TODAY_DIGEST_INTENT
-# The initial rollout is explicitly limited to one configured group.
+
+
+def observation_topic_group():
+    """The one group whose chat feeds topic observation: ``OBSERVATION_TOPIC_GROUP`` in ``.env``.
+
+    Empty, the default, keeps the feature off for every group rather than
+    watching a group number baked into the source.
+    """
+    from .config import settings
+    return str(settings().get('OBSERVATION_TOPIC_GROUP') or '').strip()
+
+
 OBSERVATION_TOPIC_BATCH = 5
 GROUP_EVENT_RECALL = re.compile(
     r'聊天(?:原始)?记录|群聊(?:记录|历史)|本群历史|(?:群里|本群|大家).{0,8}(?:以前|之前|上次|曾经|那次|那天)'
@@ -68,17 +79,6 @@ DIGEST_COMMAND_NOISE = re.compile(
     r'^\s*[/／][A-Za-z]|已开启新会话|下一条消息将进入全新会话|旧对话历史保留'
     r'|权限不足.{0,10}(?:指令|命令)|不足以使用.{0,8}(?:指令|命令)'
     r'|通过\s*[/／]sid|管理员添加|(?:指令|命令).{0,10}(?:管理员权限|权限不够)')
-
-
-def observation_topic_group():
-    """The one group whose chat feeds topic observation: ``OBSERVATION_TOPIC_GROUP`` in ``.env``.
-
-    Empty, the default, keeps the feature off for every group rather than
-    watching a group number baked into the source.
-    """
-    from .config import settings
-    return str(settings().get('OBSERVATION_TOPIC_GROUP') or '').strip()
-
 
 CONTEXT_READ_NAMES = ('read_chat_image', 'read_reply_image')
 CONTEXT_TILE_EDGE = 1400

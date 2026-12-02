@@ -166,6 +166,7 @@
       nextCursor: null,
       hasMore: false,
       loading: false,
+      loadSeq: 0,
       detailLoading: false,
     };
   }
@@ -475,6 +476,15 @@
       });
     }
 
+    const DETAIL_CACHE_LIMIT = 50;
+    function cacheDetail(id, full) {
+      state.detailCache.delete(id);
+      state.detailCache.set(id, full);
+      while (state.detailCache.size > DETAIL_CACHE_LIMIT) {
+        state.detailCache.delete(state.detailCache.keys().next().value);
+      }
+    }
+
     async function selectTrace(id) {
       state.selectedId = id;
       renderFeed();
@@ -492,20 +502,20 @@
       try {
         const full = await api('/api/admin/thoughts/' + encodeURIComponent(id));
         if (activeRoot !== root) return;
-        state.detailCache.set(id, full);
+        cacheDetail(id, full);
         if (state.selectedId === id) {
           state.detailLoading = false;
           renderDetailPanel(detailHost, full, full);
         }
       } catch (e) {
-        if (activeRoot !== root) return;
+        if (activeRoot !== root || state.selectedId !== id) return;
         state.detailLoading = false;
         detailHost.replaceChildren(el('p', '详情读取失败：' + e.message, 'th-status'));
       }
     }
 
     async function load(append = false) {
-      if (state.loading) return;
+      const seq = ++state.loadSeq;
       state.loading = true;
       statusLine.textContent = append ? '正在加载更多记录…' : '正在加载思维链与工具轨迹…';
       if (currentMock) {
@@ -533,7 +543,7 @@
         if (state.filters.trace_id) p.set('trace_id', state.filters.trace_id);
         if (append && state.nextCursor) p.set('cursor', state.nextCursor);
         const data = await api('/api/admin/thoughts?' + p.toString());
-        if (activeRoot !== root) return;
+        if (seq !== state.loadSeq || activeRoot !== root) return;
         state.items = append ? state.items.concat(data.items || []) : (data.items || []);
         state.stats = data.stats || null;
         state.facets = data.facets || state.facets;
@@ -558,10 +568,10 @@
           ? `已加载 ${state.items.length} 条记录 · 最后更新 ${fmtTime(data.updated_at)}`
           : '暂无匹配的模型思考或工具调用记录（发起对话、动作或反思后将自动出现在这里）。';
       } catch (e) {
-        if (activeRoot !== root) return;
+        if (seq !== state.loadSeq || activeRoot !== root) return;
         statusLine.textContent = '读取失败：' + e.message;
       } finally {
-        state.loading = false;
+        if (seq === state.loadSeq) state.loading = false;
       }
     }
 

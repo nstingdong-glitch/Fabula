@@ -10,7 +10,12 @@ Capabilities are keyed by vendor profile plus an explicit model family table.
 A model name is never guessed from a loose substring such as "glm" or "flash";
 an unknown model receives conservative defaults and is flagged as unverified.
 """
-from urllib.parse import urlparse
+import json
+import threading
+import time
+import urllib.request
+from pathlib import Path
+from urllib.parse import urlencode, urlparse
 
 # Standard pay-as-you-go roots only. Coding-plan or gateway-only endpoints are
 # deliberately not used as general chat endpoints.
@@ -43,6 +48,14 @@ PRESETS = (
          base_url='https://api.moonshot.cn/v1',
          docs='https://platform.moonshot.cn/docs/',
          models=['kimi-k2-0905-preview', 'moonshot-v1-8k']),
+    dict(id='gemini', name='Google Gemini',
+         base_url='https://generativelanguage.googleapis.com/v1beta/openai',
+         docs='https://ai.google.dev/gemini-api/docs/openai',
+         models=['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.5-flash-lite', 'gemini-3.8-flash']),
+    dict(id='vertex', name='Google Vertex AI',
+         base_url='https://aiplatform.googleapis.com/v1/projects/fabula-516316/locations/global/endpoints/openapi',
+         docs='https://cloud.google.com/vertex-ai/generative-ai/docs/multimodal/call-vertex-using-openai-library',
+         models=['google/gemini-3.8-flash', 'google/gemini-4-hydrogen', 'google/gemini-4-neon', 'google/gemini-4-carbon']),
     dict(id='custom', name='OpenAI 兼容自定义地址',
          base_url='', docs='', models=[]),
 )
@@ -55,6 +68,8 @@ HOST_PROFILES = (
     ('api.siliconflow.cn', 'siliconflow'),
     ('dashscope.aliyuncs.com', 'dashscope'),
     ('api.moonshot.cn', 'moonshot'),
+    ('generativelanguage.googleapis.com', 'gemini'),
+    ('aiplatform.googleapis.com', 'vertex'),
 )
 
 # Explicit per-model capability records. ``thinking`` values:
@@ -104,6 +119,46 @@ MODEL_CAPABILITIES = {
         thinking='toggle', reasoning_effort=False, tool_choice='auto_only',
         json_mode=True, stream_usage=True, vision=False, sampling=('temperature',),
         timeout_seconds=60, max_output_tokens=4096),
+    ('gemini', 'gemini-2.5-flash'): dict(
+        thinking='none', default_thinking=True, reasoning_effort=True,
+        reasoning_levels=('minimal', 'low', 'medium', 'high'), tool_choice='full',
+        json_mode=True, stream_usage=True, vision=True,
+        sampling=('temperature', 'top_p'), timeout_seconds=60),
+    ('gemini', 'gemini-2.5-pro'): dict(
+        thinking='none', default_thinking=True, reasoning_effort=True,
+        reasoning_levels=('minimal', 'low', 'medium', 'high'), tool_choice='full',
+        json_mode=True, stream_usage=True, vision=True,
+        sampling=('temperature', 'top_p'), timeout_seconds=90),
+    ('gemini', 'gemini-2.5-flash-lite'): dict(
+        thinking='none', default_thinking=True, reasoning_effort=True,
+        reasoning_levels=('minimal', 'low', 'medium', 'high'), tool_choice='full',
+        json_mode=True, stream_usage=True, vision=True,
+        sampling=('temperature', 'top_p'), timeout_seconds=60),
+    ('gemini', 'gemini-3.8-flash'): dict(
+        thinking='none', default_thinking=True, reasoning_effort=True,
+        reasoning_levels=('minimal', 'low', 'medium', 'high'), tool_choice='full',
+        json_mode=True, stream_usage=True, vision=True,
+        sampling=('temperature', 'top_p'), timeout_seconds=60),
+    ('vertex', 'google/gemini-3.8-flash'): dict(
+        thinking='none', default_thinking=True, reasoning_effort=True,
+        reasoning_levels=('minimal', 'low', 'medium', 'high'), tool_choice='full',
+        json_mode=True, stream_usage=True, vision=True,
+        sampling=('temperature', 'top_p'), timeout_seconds=60),
+    ('vertex', 'google/gemini-4-hydrogen'): dict(
+        thinking='none', default_thinking=True, reasoning_effort=True,
+        reasoning_levels=('minimal', 'low', 'medium', 'high'), tool_choice='full',
+        json_mode=True, stream_usage=True, vision=True,
+        sampling=('temperature', 'top_p'), timeout_seconds=90),
+    ('vertex', 'google/gemini-4-neon'): dict(
+        thinking='none', default_thinking=True, reasoning_effort=True,
+        reasoning_levels=('minimal', 'low', 'medium', 'high'), tool_choice='full',
+        json_mode=True, stream_usage=True, vision=True,
+        sampling=('temperature', 'top_p'), timeout_seconds=90),
+    ('vertex', 'google/gemini-4-carbon'): dict(
+        thinking='none', default_thinking=True, reasoning_effort=True,
+        reasoning_levels=('minimal', 'low', 'medium', 'high'), tool_choice='full',
+        json_mode=True, stream_usage=True, vision=True,
+        sampling=('temperature', 'top_p'), timeout_seconds=90),
 }
 
 VENDOR_DEFAULTS = {
@@ -133,15 +188,23 @@ VENDOR_DEFAULTS = {
     'moonshot': dict(thinking='none', reasoning_effort=False, tool_choice='auto_only',
                      json_mode=True, stream_usage=True, vision=False,
                      sampling=('temperature', 'top_p'), timeout_seconds=60, context_tokens=128000),
+    'gemini': dict(thinking='none', default_thinking=True, reasoning_effort=True,
+                   reasoning_levels=('minimal', 'low', 'medium', 'high'), tool_choice='full',
+                   json_mode=True, stream_usage=True, vision=True,
+                   sampling=('temperature', 'top_p'), timeout_seconds=60, context_tokens=1000000),
+    'vertex': dict(thinking='none', default_thinking=True, reasoning_effort=True,
+                   reasoning_levels=('minimal', 'low', 'medium', 'high'), tool_choice='full',
+                   json_mode=True, stream_usage=True, vision=True,
+                   sampling=('temperature', 'top_p'), timeout_seconds=90, context_tokens=1000000),
     'custom': dict(thinking='none', reasoning_effort=False, tool_choice='auto_only',
-                   json_mode=False, stream_usage=False, vision=False,
+                   json_mode=False, stream_usage=True, vision=False,
                    sampling=('temperature', 'top_p'), timeout_seconds=60, context_tokens=64000),
 }
 
 PURPOSE_PREFIX = {'chat': '', 'learning': 'LEARNING_'}
 
 
-class ConnectionError(ValueError):
+class ProviderConfigError(ValueError):
     def __init__(self, code, message):
         super().__init__(message)
         self.code = code
@@ -162,6 +225,8 @@ def provider_for_base(base):
         host = (urlparse(str(base or '')).hostname or '').lower()
     except ValueError:
         return ''
+    if host.endswith('-aiplatform.googleapis.com'):
+        return 'vertex'
     for suffix, profile in HOST_PROFILES:
         if host == suffix or host.endswith('.' + suffix):
             return profile
@@ -175,13 +240,18 @@ def normalize_base(value):
     is appended later. Nothing here adds ``/v1``.
     """
     raw = str(value or '').strip().rstrip('/')
-    parsed = urlparse(raw)
-    if not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
-        raise ConnectionError('address', 'API 地址必须是完整根地址，且不能包含账号、查询参数或片段。')
+    try:
+        parsed = urlparse(raw)
+        hostname = parsed.hostname
+        _ = parsed.port
+    except ValueError:
+        raise ProviderConfigError('address', 'API 地址格式非法，无法解析。') from None
+    if not hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise ProviderConfigError('address', 'API 地址必须是完整根地址，且不能包含账号、查询参数或片段。')
     if (parsed.scheme != 'https'
             and not (parsed.scheme == 'http'
-                     and parsed.hostname in ('127.0.0.1', 'localhost', '::1'))):
-        raise ConnectionError('address', '云端 API 地址必须使用 HTTPS；本机服务允许 HTTP。')
+                     and hostname in ('127.0.0.1', 'localhost', '::1'))):
+        raise ProviderConfigError('address', '云端 API 地址必须使用 HTTPS；本机服务允许 HTTP。')
     return raw
 
 
@@ -199,7 +269,10 @@ def model_key(model):
 def capabilities(profile, model):
     """Capabilities for one vendor+model pair, never a name-substring guess."""
     profile = profile or provider_for_base('')
-    exact = MODEL_CAPABILITIES.get((profile, model_key(model)))
+    key = model_key(model)
+    exact = MODEL_CAPABILITIES.get((profile, key))
+    if exact is None and profile == 'vertex' and key and '/' not in key:
+        exact = MODEL_CAPABILITIES.get((profile, 'google/' + key))
     if exact is not None:
         result = dict(exact)
         result.update(profile=profile, model=str(model or ''), source='exact')
@@ -212,9 +285,9 @@ def capabilities(profile, model):
         return result
     base = dict(VENDOR_DEFAULTS.get(profile) or VENDOR_DEFAULTS['custom'])
     base.update(profile=profile, model=str(model or ''), source='vendor_default',
-                reasoning_levels=(), default_reasoning_effort='',
-                max_output_tokens=None,
+                default_reasoning_effort='', max_output_tokens=None,
                 note='未收录该型号的逐项能力，按厂商保守默认处理；工具与 JSON 仍由本地校验。')
+    base.setdefault('reasoning_levels', ())
     return base
 
 
@@ -238,13 +311,13 @@ def resolve(values, purpose='chat', *, require_key=True):
     if prefix and not key:
         key = str(values.get('API_KEY') or '').strip()
     if not base and not model:
-        raise ConnectionError('not_configured', '尚未配置模型地址与模型名称。')
+        raise ProviderConfigError('not_configured', '尚未配置模型地址与模型名称。')
     if not model:
-        raise ConnectionError('not_configured', '尚未填写模型名称。')
+        raise ProviderConfigError('not_configured', '尚未填写模型名称。')
     if not base:
-        raise ConnectionError('not_configured', '尚未填写 API 地址。')
+        raise ProviderConfigError('not_configured', '尚未填写 API 地址。')
     if require_key and not key:
-        raise ConnectionError('not_configured', '尚未配置 API Key。')
+        raise ProviderConfigError('not_configured', '尚未配置 API Key。')
     root = normalize_base(base)
     profile = provider_for_base(root) or str(values.get('PROVIDER') or '').strip()
     if profile not in {item['id'] for item in PRESETS}:
@@ -257,8 +330,8 @@ def resolve(values, purpose='chat', *, require_key=True):
         # that it belongs to the chat host; do not block the learning purpose.
         saved_host = ''
     host = (urlparse(root).hostname or '').lower()
-    if saved_host and host and saved_host != host and str(values.get('PROVIDER') or '') != 'custom':
-        raise ConnectionError(
+    if saved_host and host and saved_host != host:
+        raise ProviderConfigError(
             'key_host_mismatch',
             '当前 API Key 是为 %s 保存的，不能自动发送到 %s；请重新填写新服务的 Key。'
             % (saved_host, host))
@@ -271,7 +344,7 @@ def profile_status(values):
     """Read-only view of the current connection for the settings UI."""
     try:
         connection = resolve(values, require_key=False)
-    except ConnectionError as exc:
+    except ProviderConfigError as exc:
         return dict(ok=False, code=exc.code, message=str(exc),
                     presets=presets())
     caps = connection['capabilities']
@@ -284,3 +357,106 @@ def profile_status(values):
                     'stream_usage', 'thinking', 'reasoning_effort',
                     'sampling', 'timeout_seconds', 'source') if key in caps},
                 note=caps.get('note', ''), presets=presets())
+
+
+_VERTEX_TOKEN_LOCK = threading.Lock()
+_VERTEX_TOKEN_CACHE = {}
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *_args, **_kwargs):
+        return None
+
+
+def _load_service_account(raw_key):
+    text = str(raw_key or '').strip()
+    if not text:
+        return None
+    data = None
+    if text.startswith('{'):
+        try:
+            data = json.loads(text)
+        except ValueError:
+            return None
+    elif text.lower().endswith('.json'):
+        path = Path(text)
+        if not path.is_file():
+            return None
+        try:
+            data = json.loads(path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            return None
+    if (isinstance(data, dict)
+            and data.get('type') == 'service_account'
+            and isinstance(data.get('client_email'), str)
+            and isinstance(data.get('private_key'), str)):
+        return data
+    return None
+
+
+def _vertex_access_token(sa):
+    cache_key = (sa['client_email'], str(sa.get('private_key_id') or ''))
+    now = time.time()
+    with _VERTEX_TOKEN_LOCK:
+        cached = _VERTEX_TOKEN_CACHE.get(cache_key)
+        if cached and cached[1] - 300 > now:
+            return cached[0]
+    import jwt
+    iat = int(time.time())
+    token_uri = str(sa.get('token_uri') or 'https://oauth2.googleapis.com/token')
+    assertion = jwt.encode(
+        {
+            'iss': sa['client_email'],
+            'scope': 'https://www.googleapis.com/auth/cloud-platform',
+            'aud': token_uri,
+            'iat': iat,
+            'exp': iat + 3600,
+        },
+        sa['private_key'],
+        algorithm='RS256',
+    )
+    payload = urlencode({
+        'grant_type': 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+        'assertion': assertion,
+    }).encode('utf-8')
+    req = urllib.request.Request(
+        token_uri,
+        data=payload,
+        headers={'Content-Type': 'application/x-www-form-urlencoded'},
+        method='POST',
+    )
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
+    with opener.open(req, timeout=15) as resp:
+        body = json.loads(resp.read(65536).decode('utf-8'))
+    token = str(body.get('access_token') or '').strip()
+    expires_in = int(body.get('expires_in') or 3600)
+    if not token:
+        raise ProviderConfigError('auth', 'Vertex AI 服务账号换取访问令牌失败。')
+    with _VERTEX_TOKEN_LOCK:
+        _VERTEX_TOKEN_CACHE[cache_key] = (token, time.time() + max(60, expires_in))
+    return token
+
+
+def auth_headers(connection_or_provider, key=None):
+    """Build provider-appropriate auth headers without leaking credentials.
+
+    Vertex AI OpenAI-compatible endpoints accept ``x-goog-api-key`` for GCP/Vertex
+    API keys (e.g. ``AQ.*`` / ``AIza*``) and ``Authorization: Bearer`` for OAuth2
+    tokens (including service-account JSON file paths or inline JSON).
+    """
+    if isinstance(connection_or_provider, dict):
+        provider = (connection_or_provider.get('provider')
+                    or provider_for_base(connection_or_provider.get('base_url')))
+        raw_key = connection_or_provider.get('key', '') if key is None else key
+    else:
+        provider = str(connection_or_provider or '')
+        raw_key = '' if key is None else key
+    secret = str(raw_key or '').strip()
+    if provider == 'vertex':
+        sa = _load_service_account(secret)
+        if sa is not None:
+            return {'Authorization': 'Bearer ' + _vertex_access_token(sa)}
+        if secret.startswith('ya29.'):
+            return {'Authorization': 'Bearer ' + secret}
+        return {'x-goog-api-key': secret}
+    return {'Authorization': 'Bearer ' + secret}

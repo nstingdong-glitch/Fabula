@@ -302,7 +302,7 @@ def validate_avatar_url(url):
 
 
 def fetch_avatar(qq):
-    from .web_reader import PinnedHTTPS, connect_any, public_destination
+    from .web_reader import PinnedHTTPS, public_destination
     url = f'https://q1.qlogo.cn/g?b=qq&nk={qq}&s=640'
     validate_avatar_url(url)
     started = time.monotonic()
@@ -318,7 +318,7 @@ def fetch_avatar(qq):
                 raise
 
     parsed = validate_avatar_url(target)
-    conn = connect_any(host, addresses, max(.1, 3.5-(time.monotonic()-started)), DirectPinnedHTTPS)
+    conn = DirectPinnedHTTPS(host, addresses[0], max(.1, 3.5-(time.monotonic()-started)))
     try:
         conn.request('GET', parsed.path+'?'+parsed.query, headers={'Accept': 'image/*', 'Connection': 'close'})
         response = conn.getresponse()

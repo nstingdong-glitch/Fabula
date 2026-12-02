@@ -15,7 +15,7 @@ using Microsoft.Win32;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-// Native desktop shell for Tulpa. Derived from the pinned upstream source
+// Native desktop shell for Fabula. Derived from the pinned upstream source
 // d91c980 desktop/ChatWeave.cs (see coordination/native-shell-evidence/).
 //
 // Workbench adaptations for contract V1.2:
@@ -91,10 +91,11 @@ sealed class DesktopWindow:Form {
     readonly JavaScriptSerializer json=new JavaScriptSerializer();
     readonly NotifyIcon tray=new NotifyIcon();
     readonly string mutexId;
+    readonly object logLock=new object();
     Process backend;
     Job owner;
     string service="",token="",ready="";
-    bool closing=false,loaded=false,exitRequested=false,closePending=false,trayNotice=false,cleaned=false;
+    bool closing=false,loaded=false,exitRequested=false,closePending=false,trayNotice=false,cleaned=false,healthChecking=false;
     int generation;
     string startedAt="";
     public DesktopWindow(string id) {
@@ -112,30 +113,71 @@ sealed class DesktopWindow:Form {
         menu.Items.Add("打开 Fabula",null,delegate{ShowWindow();});
         if(Program.Connect=="") {
             var startup=new ToolStripMenuItem("开机启动（当前文件夹）");startup.CheckOnClick=true;
-            using(var key=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
-                startup.Checked=key!=null && (string)key.GetValue("Tulpa","")==StartupCommand();
+            string startupCmd=StartupCommand();
+            bool hasStartup=false;
+            try {
+                using(var key=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run",true)) {
+                    if(key!=null) {
+                        string fabulaVal=key.GetValue("Fabula","") as string ?? "";
+                        string legacyVal=key.GetValue("Tulpa","") as string ?? "";
+                        if(fabulaVal==startupCmd) {
+                            hasStartup=true;
+                            if(legacyVal!="")key.DeleteValue("Tulpa",false);
+                        } else if(legacyVal==startupCmd) {
+                            key.SetValue("Fabula",startupCmd);
+                            key.DeleteValue("Tulpa",false);
+                            hasStartup=true;
+                        }
+                    }
+                }
+            } catch {
+                try {
+                    using(var key=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
+                        hasStartup=key!=null && ((key.GetValue("Fabula","") as string ?? "")==startupCmd || (key.GetValue("Tulpa","") as string ?? "")==startupCmd);
+                } catch {}
+            }
+            startup.Checked=hasStartup;
             startup.Click+=delegate {
                 try {using(var key=Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run")) {
-                    if(startup.Checked)key.SetValue("Tulpa",StartupCommand());
-                    else if((string)key.GetValue("Tulpa","")==StartupCommand())key.DeleteValue("Tulpa",false);
+                    string cmd=StartupCommand();
+                    if(startup.Checked) {
+                        key.SetValue("Fabula",cmd);
+                        key.DeleteValue("Tulpa",false);
+                    } else {
+                        if((key.GetValue("Fabula","") as string ?? "")==cmd)key.DeleteValue("Fabula",false);
+                        if((key.GetValue("Tulpa","") as string ?? "")==cmd)key.DeleteValue("Tulpa",false);
+                    }
                 }}catch {startup.Checked=!startup.Checked;MessageBox.Show(this,"无法保存开机启动设置。","Fabula");}
             };
             menu.Items.Add(startup);
         }
         menu.Items.Add("彻底退出",null,delegate{exitRequested=true;Close();});
         tray.ContextMenuStrip=menu;tray.DoubleClick+=delegate{ShowWindow();};tray.Visible=true;
-        using(var stream=typeof(DesktopWindow).Assembly.GetManifestResourceStream("Tulpa.Logo.png"))
-        using(var image=Image.FromStream(stream))logo.Image=new Bitmap(image);
+        using(var stream=typeof(DesktopWindow).Assembly.GetManifestResourceStream("Fabula.Logo.png")??typeof(DesktopWindow).Assembly.GetManifestResourceStream("Tulpa.Logo.png"))
+            if(stream!=null)using(var image=Image.FromStream(stream))logo.Image=new Bitmap(image);
         logo.Size=new Size(96,96);logo.SizeMode=PictureBoxSizeMode.Zoom;logo.BackColor=Color.Transparent;
         title.Text="Fabula";title.Font=new Font("Segoe UI",30,FontStyle.Bold);title.ForeColor=Color.FromArgb(23,23,20);title.AutoSize=true;
         hint.Text="正在展开你的通信工作空间…";hint.AutoSize=true;hint.ForeColor=Color.FromArgb(115,114,108);
         Controls.Add(logo);Controls.Add(title);Controls.Add(hint);Resize+=delegate{CenterSplash();};CenterSplash();
         Shown+=async delegate{await Start();};FormClosing+=OnClosing;
         health.Interval=4000;health.Tick+=async delegate {
-            if(!closing&&loaded&&backend!=null&&backend.HasExited){health.Stop();ShowWindow();tray.Text="Fabula · 本机服务已停止";MessageBox.Show(this,"本机服务已停止。已保存的记录保留，请退出并重新打开 Fabula。","Fabula",MessageBoxButtons.OK,MessageBoxIcon.Information);}
-            else if(!closing&&loaded&&backend!=null&&!closePending&&!exitRequested){
-                var requested=await Task.Run(delegate{return Request("GET","/api/desktop/exit-request",null,2000);});
-                if(requested.Ok&&Flag(requested.Body,"requested")){exitRequested=true;Close();}
+            if(healthChecking)return;
+            healthChecking=true;
+            try {
+                if(closing||IsDisposed)return;
+                var proc=backend;
+                if(loaded&&proc!=null&&IsBackendExited()){
+                    health.Stop();
+                    ShowWindow();
+                    tray.Text="Fabula · 本机服务已停止";
+                    MessageBox.Show(this,"本机服务已停止。已保存的记录保留，请退出并重新打开 Fabula。","Fabula",MessageBoxButtons.OK,MessageBoxIcon.Information);
+                } else if(loaded&&proc!=null&&!closePending&&!exitRequested){
+                    var requested=await Task.Run(delegate{return Request("GET","/api/desktop/exit-request",null,2000);});
+                    if(!closing&&!IsDisposed&&requested.Ok&&Flag(requested.Body,"requested")){exitRequested=true;Close();}
+                }
+            } catch {} finally {
+                healthChecking=false;
+                if(closing)Cleanup();
             }
         };
     }
@@ -156,7 +198,48 @@ sealed class DesktopWindow:Form {
         } catch(IOException) {} catch(ArgumentException) {}
     }
     protected override void WndProc(ref Message m){if(m.Msg==Program.ActivateMessage)ShowWindow();base.WndProc(ref m);}
-    object GetJson(string path){var req=(HttpWebRequest)WebRequest.Create(service+path);req.Proxy=null;req.Timeout=2000;using(var r=req.GetResponse())using(var sr=new StreamReader(r.GetResponseStream()))return json.DeserializeObject(sr.ReadToEnd());}
+    object GetJson(string path){var req=(HttpWebRequest)WebRequest.Create(service+path);req.Proxy=null;req.Timeout=2000;using(var r=req.GetResponse())using(var sr=new StreamReader(r.GetResponseStream(),Encoding.UTF8))return json.DeserializeObject(sr.ReadToEnd());}
+    bool IsBackendExited(){if(backend==null)return true;try{return backend.HasExited;}catch{return true;}}
+    void RotateServiceLog(){
+        try{
+            string log=Path.Combine(Program.Root,".tmp","desktop-service.log");
+            string prev=Path.Combine(Program.Root,".tmp","desktop-service.prev.log");
+            if(File.Exists(log)&&new FileInfo(log).Length>524288){
+                if(File.Exists(prev))File.Delete(prev);
+                File.Move(log,prev);
+                File.WriteAllText(log,"",new UTF8Encoding(false));
+            }
+        }catch{}
+    }
+    string FormatWebView2Error(Exception ex,string dataDir){
+        string msg=ex!=null&&ex.Message!=null?ex.Message:"";
+        string lower=msg.ToLowerInvariant();
+        int hr=ex!=null?Marshal.GetHRForException(ex):0;
+        if(ex is WebView2RuntimeNotFoundException || ex is DllNotFoundException || hr==unchecked((int)0x80070002) || lower.Contains("couldn't find") || lower.Contains("webview2 runtime")){
+            return "未检测到可用的 Microsoft Edge WebView2 运行组件（随包目录 _internal\\WebView2 与系统运行环境均不可用）。\n\n请安装 Microsoft 官方 WebView2 Evergreen Runtime 后重新打开 Fabula：\nhttps://developer.microsoft.com/microsoft-edge/webview2/";
+        }
+        if(ex is UnauthorizedAccessException || ex is IOException || hr==unchecked((int)0x80070005) || hr==unchecked((int)0x80070020) || hr==unchecked((int)0x800700AA) || hr==unchecked((int)0x8007139F) || lower.Contains("user data") || lower.Contains("access") || lower.Contains("lock") || lower.Contains("denied")){
+            return "内置浏览器数据目录被占用或无写入权限：\n"+dataDir+"\n\n请确认没有残留的 Fabula 或 WebView2 进程占用该目录，或检查文件夹权限与安全软件拦截后重试。";
+        }
+        return "内置界面组件 WebView2 初始化失败："+msg+"\n\n可尝试重启 Fabula，或重新安装 Microsoft Edge WebView2 Runtime：\nhttps://developer.microsoft.com/microsoft-edge/webview2/";
+    }
+    bool HandleWebView2Failure(Exception ex,string dataDir){
+        try{if(Controls.Contains(view))Controls.Remove(view);}catch{}
+        string detail=FormatWebView2Error(ex,dataDir);
+        if(!String.IsNullOrEmpty(service)){
+            DialogResult choice=MessageBox.Show(this,detail+"\n\n本机服务已启动，是否改用系统默认浏览器打开 Fabula 作为应急使用？\n（选择“是”将在默认浏览器中打开，并在托盘保持服务运行；选择“否”将退出。）","Fabula 界面组件提示",MessageBoxButtons.YesNo,MessageBoxIcon.Warning);
+            if(choice==DialogResult.Yes){
+                try{Process.Start(new ProcessStartInfo(service+"/?desktop=1"){UseShellExecute=true});}
+                catch(Exception openEx){MessageBox.Show(this,"无法自动打开默认浏览器："+openEx.Message+"\n\n请手动访问："+service+"/?desktop=1","Fabula",MessageBoxButtons.OK,MessageBoxIcon.Information);}
+                hint.Text="已在默认浏览器打开："+service;CenterSplash();
+                tray.Text="Fabula · 浏览器应急模式";
+                return true;
+            }
+        } else {
+            MessageBox.Show(this,detail,"Fabula 界面组件提示",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+        }
+        return false;
+    }
 
     static string Str(Dictionary<string,object> value,string key){
         if(value==null||!value.ContainsKey(key)||value[key]==null)return "";
@@ -198,14 +281,14 @@ sealed class DesktopWindow:Form {
             var req=(HttpWebRequest)WebRequest.Create(service+path);
             req.Proxy=null;req.Method=method;req.Timeout=timeout;req.ReadWriteTimeout=timeout;
             req.ContentType="application/json";req.Headers["X-ChatWeave-UI"]="1";
-            req.UserAgent="TulpaShell/1.2";
+            req.UserAgent="FabulaShell/1.2";
             if(payload!=null){
                 byte[] raw=Encoding.UTF8.GetBytes(payload);
                 req.ContentLength=raw.Length;
                 using(var stream=req.GetRequestStream())stream.Write(raw,0,raw.Length);
             }
             using(var response=(HttpWebResponse)req.GetResponse())
-            using(var reader=new StreamReader(response.GetResponseStream())){
+            using(var reader=new StreamReader(response.GetResponseStream(),Encoding.UTF8)){
                 reply.Ok=true;reply.Status=(int)response.StatusCode;
                 try{reply.Body=(Dictionary<string,object>)json.DeserializeObject(reader.ReadToEnd());}
                 catch{reply.Body=new Dictionary<string,object>();}
@@ -214,7 +297,7 @@ sealed class DesktopWindow:Form {
             var response=exc.Response as HttpWebResponse;
             if(response!=null){
                 reply.Status=(int)response.StatusCode;
-                try{using(var reader=new StreamReader(response.GetResponseStream()))reply.Body=(Dictionary<string,object>)json.DeserializeObject(reader.ReadToEnd());}
+                try{using(var reader=new StreamReader(response.GetResponseStream(),Encoding.UTF8))reply.Body=(Dictionary<string,object>)json.DeserializeObject(reader.ReadToEnd());}
                 catch{reply.Body=new Dictionary<string,object>();}
             }
             reply.Error=exc.Message;
@@ -264,7 +347,7 @@ sealed class DesktopWindow:Form {
         var exit=ReadJson(ShellExitPath());
         var report=ReadJson(ExitReportPath());
         var state=new Dictionary<string,object>{
-            {"schema",1},{"written_by","Tulpa.exe (native shell)"},
+            {"schema",1},{"written_by","Fabula.exe (native shell)"},
             {"generation",generation},{"previous_generation",previousGeneration},
             {"started_at",startedAt},{"pid",Process.GetCurrentProcess().Id},
             {"mode",Program.Connect==""?"owned":"connect"},{"connect",Program.Connect},
@@ -369,6 +452,7 @@ sealed class DesktopWindow:Form {
             ShowWindow();
             bool proceed=MessageBox.Show(this,"组件退出预览存在阻塞项：\n"+BlockerText(preview.Body)+"\n\n仍然退出？已进入传输的派发不会撤回。","Fabula",MessageBoxButtons.YesNo,MessageBoxIcon.Warning)==DialogResult.Yes;
             if(!proceed){result["cancelled"]=true;return result;}
+            Hide();
         }
         string confirm=preview.Ok&&preview.Body!=null?Str(preview.Body,"token"):"";
         if(confirm==""){result["error"]="exit_prepare_failed";return result;}
@@ -400,12 +484,12 @@ sealed class DesktopWindow:Form {
         return string.Join("\n",lines.ToArray());
     }
 
-    ShellReply Quit(){
+    ShellReply Quit(int timeout=2500){
         var reply=new ShellReply();
         if(String.IsNullOrEmpty(service)||String.IsNullOrEmpty(token)){reply.Error="没有本机服务会话令牌。";return reply;}
         try{
             var req=(HttpWebRequest)WebRequest.Create(service+"/api/desktop/quit");
-            req.Proxy=null;req.Method="POST";req.ContentLength=0;req.Timeout=2500;
+            req.Proxy=null;req.Method="POST";req.ContentLength=0;req.Timeout=timeout;req.ReadWriteTimeout=timeout;
             req.Headers["Authorization"]="Bearer "+token;
             using(var response=(HttpWebResponse)req.GetResponse()){reply.Ok=true;reply.Status=(int)response.StatusCode;}
         }catch(WebException exc){var response=exc.Response as HttpWebResponse;if(response!=null)reply.Status=(int)response.StatusCode;reply.Error=exc.Message;}
@@ -433,7 +517,7 @@ sealed class DesktopWindow:Form {
     void WriteExitReceipt(string mode,bool backendOwned,bool backendExited,string coordinatorState,
                           Dictionary<string,object> ordered,ShellReply quit){
         var receipt=new Dictionary<string,object>{
-            {"schema",1},{"written_by","Tulpa.exe (native shell)"},
+            {"schema",1},{"written_by","Fabula.exe (native shell)"},
             {"written_at",DateTime.UtcNow.ToString("o")},
             {"shell_pid",Process.GetCurrentProcess().Id},
             {"generation",generation},{"started_at",startedAt},
@@ -459,7 +543,7 @@ sealed class DesktopWindow:Form {
             Directory.CreateDirectory(Path.Combine(Program.Root,"data"));
             BeginShellState();
             // Fail early on a read-only archive/Program Files location.
-            string probe=Path.Combine(Program.Root,".tmp","write-probe");File.WriteAllText(probe,"");File.Delete(probe);
+            string probe=Path.Combine(Program.Root,".tmp","write-probe");File.WriteAllText(probe,"",Encoding.UTF8);File.Delete(probe);
             if(Program.Connect!="")service=Program.Connect;
             else {
                 hint.Text="正在启动…";CenterSplash();
@@ -467,13 +551,15 @@ sealed class DesktopWindow:Form {
                 ready=Path.Combine(Program.Root,".tmp","desktop-ready-"+Guid.NewGuid().ToString("N")+".json");
                 var start=new ProcessStartInfo(Path.Combine(Program.Root,"runtime","python.exe"),"-X utf8 -B desktop/serve.py "+Path.GetFileName(ready));
                 start.WorkingDirectory=Program.Root;start.UseShellExecute=false;start.CreateNoWindow=true;start.RedirectStandardOutput=true;start.RedirectStandardError=true;
+                start.StandardOutputEncoding=Encoding.UTF8;start.StandardErrorEncoding=Encoding.UTF8;
                 foreach(string key in new[]{"PYTHONHOME","PYTHONPATH","API_KEY","API_BASE","MODEL","REPLY_ONEBOT_URL","REPLY_ONEBOT_TOKEN","REPLY_ONEBOT_WS_URL","REPLY_ONEBOT_WS_TOKEN","REPLY_ONEBOT_WS_TOKEN_MODE","DSH_HOME","DEEPSEEK_HARNESS_RUNTIME_MODE"})start.EnvironmentVariables.Remove(key);
                 start.EnvironmentVariables["CHATWEAVE_SESSION_TOKEN"]=token;
                 start.EnvironmentVariables["PYTHONUTF8"]="1";
                 start.EnvironmentVariables["PYTHONDONTWRITEBYTECODE"]="1";
+                RotateServiceLog();
                 owner=new Job();backend=new Process();backend.StartInfo=start;
                 backend.OutputDataReceived+=delegate{};
-                backend.ErrorDataReceived+=delegate(object sender,DataReceivedEventArgs e){if(e.Data!=null)try {var log=Path.Combine(Program.Root,".tmp","desktop-service.log");if(!File.Exists(log)||new FileInfo(log).Length<1048576)File.AppendAllText(log,e.Data+Environment.NewLine,Encoding.UTF8);}catch{}};
+                backend.ErrorDataReceived+=delegate(object sender,DataReceivedEventArgs e){if(e.Data!=null)lock(logLock){try {var log=Path.Combine(Program.Root,".tmp","desktop-service.log");if(!File.Exists(log)||new FileInfo(log).Length<1048576)File.AppendAllText(log,e.Data+Environment.NewLine,Encoding.UTF8);}catch{}}};
                 backend.Start();owner.Add(backend);backend.BeginOutputReadLine();backend.BeginErrorReadLine();
                 for(int i=0;i<600&&!File.Exists(ready);i++){if(closing)return;if(backend.HasExited)throw new Exception("本机服务启动失败。诊断保存在 .tmp/desktop-service.log。");await Task.Delay(150);}
                 if(!File.Exists(ready))throw new Exception("本机服务启动超时，请检查是否完整解压。");
@@ -481,36 +567,55 @@ sealed class DesktopWindow:Form {
                 // antivirus or a file watcher may briefly hold it open. Retry the
                 // read instead of failing the whole launch on a sharing violation.
                 string readyText=null;
-                for(int i=0;i<20;i++){try{readyText=File.ReadAllText(ready);break;}catch(IOException){Thread.Sleep(100);}}
+                for(int i=0;i<20;i++){try{readyText=File.ReadAllText(ready,Encoding.UTF8);break;}catch(IOException){Thread.Sleep(100);}}
                 if(readyText==null)throw new Exception("本机服务已就绪，但就绪文件被其他程序占用。请稍后重试。");
                 var data=json.Deserialize<System.Collections.Generic.Dictionary<string,object>>(readyText);service=(string)data["url"];
             }
             var status=await Task.Run(()=>GetJson("/api/desktop/status"));
             var statusData=(System.Collections.Generic.Dictionary<string,object>)status;
-            if((string)statusData["app"]!="ChatWeave" && (string)statusData["app"]!="Tulpa")throw new Exception("目标服务不是兼容的 Tulpa 工作台。");
+            string appName=statusData!=null&&statusData.ContainsKey("app")?Convert.ToString(statusData["app"]):"";
+            if(appName!="ChatWeave" && appName!="Tulpa" && appName!="Fabula")throw new Exception("目标服务不是兼容的 Fabula 工作台。");
             hint.Text="正在载入界面…";CenterSplash();
-            string browser=Path.Combine(Program.Root,"_internal","WebView2");
-#if MCP_ONLY
-            if(!File.Exists(Path.Combine(browser,"msedgewebview2.exe"))){
-                browser=null;
-                try{CoreWebView2Environment.GetAvailableBrowserVersionString();}
-                catch(Exception){throw new Exception("轻量版使用系统 Microsoft Edge WebView2。请安装 Microsoft 官方 WebView2 Evergreen Runtime 后重新打开。下载：https://developer.microsoft.com/microsoft-edge/webview2/");}
+            string webviewDataDir=Path.Combine(Program.Root,"data","desktop-webview");
+            string bundledBrowser=Path.Combine(Program.Root,"_internal","WebView2");
+            string browser=File.Exists(Path.Combine(bundledBrowser,"msedgewebview2.exe"))?bundledBrowser:null;
+            Exception webviewError=null;
+            if(browser==null){
+                try{
+                    string version=CoreWebView2Environment.GetAvailableBrowserVersionString();
+                    if(String.IsNullOrEmpty(version))throw new WebView2RuntimeNotFoundException("未检测到系统 WebView2 Runtime。");
+                }catch(Exception ex){
+                    webviewError=ex;
+                }
             }
-#else
-            if(!File.Exists(Path.Combine(browser,"msedgewebview2.exe")))throw new Exception("缺少随包提供的界面运行组件，请完整解压 ZIP。");
-#endif
-            var options=new CoreWebView2EnvironmentOptions();
+            if(webviewError==null){
+                var options=new CoreWebView2EnvironmentOptions();
 #if QA
-            // Test build only: exercise the actual WebView2 DOM/rendering with
-            // Playwright. The distributed executable has no debugging endpoint.
-            int qaPort;
-            if(Int32.TryParse(Environment.GetEnvironmentVariable("CHATWEAVE_QA_PORT"),out qaPort)&&qaPort>=1024&&qaPort<=65535)
-                options.AdditionalBrowserArguments="--remote-debugging-port="+qaPort;
+                // Test build only: exercise the actual WebView2 DOM/rendering with
+                // Playwright. The distributed executable has no debugging endpoint.
+                int qaPort;
+                if(Int32.TryParse(Environment.GetEnvironmentVariable("CHATWEAVE_QA_PORT"),out qaPort)&&qaPort>=1024&&qaPort<=65535)
+                    options.AdditionalBrowserArguments="--remote-debugging-port="+qaPort;
 #endif
-            var env=await CoreWebView2Environment.CreateAsync(browser,Path.Combine(Program.Root,"data","desktop-webview"),options);
-            if(closing)return;
-            view.Dock=DockStyle.Fill;view.DefaultBackgroundColor=BackColor;Controls.Add(view);view.BringToFront();
-            await view.EnsureCoreWebView2Async(env);
+                try{
+                    var env=await CoreWebView2Environment.CreateAsync(browser,webviewDataDir,options);
+                    if(closing)return;
+                    view.Dock=DockStyle.Fill;view.DefaultBackgroundColor=BackColor;Controls.Add(view);view.BringToFront();
+                    await view.EnsureCoreWebView2Async(env);
+                }catch(Exception ex){
+                    webviewError=ex;
+                }
+            }
+            if(webviewError!=null){
+                if(closing)return;
+                if(HandleWebView2Failure(webviewError,webviewDataDir)){
+                    loaded=true;health.Start();
+                    await MarkShellRunning();
+                    HideToTray();
+                    return;
+                }
+                closing=true;Close();return;
+            }
             view.CoreWebView2.Settings.AreDevToolsEnabled=false;
             view.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled=false;
             view.CoreWebView2.Settings.IsStatusBarEnabled=false;
@@ -588,51 +693,81 @@ sealed class DesktopWindow:Form {
     }
     async void OnClosing(object sender,FormClosingEventArgs e) {
         if(closing){Cleanup();return;}
-        if(e.CloseReason==CloseReason.WindowsShutDown||e.CloseReason==CloseReason.TaskManagerClosing){
-            closing=true;
-            WriteExitReceipt("system_shutdown",Program.Connect=="",backend==null||backend.HasExited,"not_run",null,null);
-            Cleanup();return;
-        }
-        e.Cancel=true;
-        if(closePending)return;closePending=true;
-        if(loaded&&backend!=null&&!backend.HasExited){
-            try {
-                if(!exitRequested){
-                    var prefs=(System.Collections.Generic.Dictionary<string,object>)await Task.Run(()=>GetJson("/api/desktop/preferences"));
-                    if((bool)prefs["background"]){closePending=false;HideToTray();return;}
+        bool needFinalClose=false;
+        try {
+            if(e.CloseReason==CloseReason.WindowsShutDown||e.CloseReason==CloseReason.TaskManagerClosing){
+                closing=true;health.Stop();
+                bool owned=Program.Connect=="";
+                ShellReply shutdownQuit=null;
+                bool shutdownExited=IsBackendExited();
+                if(owned&&!shutdownExited&&!String.IsNullOrEmpty(service)&&!String.IsNullOrEmpty(token)){
+                    shutdownQuit=Quit(1500);
+                    try{if(backend!=null&&!backend.HasExited)backend.WaitForExit(1500);}catch{}
+                    shutdownExited=IsBackendExited();
                 }
-                var status=(System.Collections.Generic.Dictionary<string,object>)await Task.Run(()=>GetJson("/api/desktop/status"));
-                if((bool)status["busy"]&&MessageBox.Show(this,"还有任务正在执行。退出会停止当前任务，已保存的内容会保留。\n\n现在退出？","Fabula",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes){closePending=false;exitRequested=false;return;}
-            }catch{}
-        }
-        closing=true;health.Stop();
-        bool backendOwned=Program.Connect=="";
-        bool backendExited=backend==null||backend.HasExited;
-        string coordinatorState="not_run";
-        Dictionary<string,object> ordered=null;
-        ShellReply quit=null;
-        if(backendOwned&&loaded&&backend!=null&&!backend.HasExited&&service!="") {
-            // The exit protocol stops new work, retires engines, pauses globally
-            // and stops only verified-owned components. It cannot recall sent
-            // messages or stop external controllers.
-            ordered=await OrderedExit();
-            if(Flag(ordered,"cancelled")){
-                // The user declined after reviewing blockers; keep running.
-                closePending=false;exitRequested=false;closing=false;ShowWindow();health.Start();return;
+                WriteExitReceipt("system_shutdown",owned,shutdownExited,"not_run",null,shutdownQuit);
+                return;
             }
-            var execute=ordered["execute"] as Dictionary<string,object>;
-            coordinatorState=execute!=null&&Flag(execute,"ok")?Str(execute,"state"):"unknown";
-            // Legacy quit remains the transport stop for the desktop service we
-            // own; it is not used as proof that the shell or components exited.
-            quit=await Task.Run(delegate{return Quit();});
-            bool exited=await Task.Run(delegate{return backend.WaitForExit(6000);});
-            backendExited=exited||backend.HasExited;
+            e.Cancel=true;
+            if(closePending)return;closePending=true;
+            if(loaded&&!IsBackendExited()){
+                try {
+                    if(!exitRequested){
+                        var prefs=(System.Collections.Generic.Dictionary<string,object>)await Task.Run(()=>GetJson("/api/desktop/preferences"));
+                        if(prefs!=null&&Flag(prefs,"background")){closePending=false;HideToTray();return;}
+                    }
+                    var status=(System.Collections.Generic.Dictionary<string,object>)await Task.Run(()=>GetJson("/api/desktop/status"));
+                    if(status!=null&&Flag(status,"busy")&&MessageBox.Show(this,"还有任务正在执行。退出会停止当前任务，已保存的内容会保留。\n\n现在退出？","Fabula",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes){closePending=false;exitRequested=false;return;}
+                }catch{}
+            }
+            closing=true;needFinalClose=true;health.Stop();
+            Text="Fabula · 正在安全收尾…";
+            tray.Text="Fabula · 正在安全收尾…";
+            hint.Text="正在安全收尾…";CenterSplash();
+            Hide();
+            bool backendOwned=Program.Connect=="";
+            bool backendExited=IsBackendExited();
+            string coordinatorState="not_run";
+            Dictionary<string,object> ordered=null;
+            ShellReply quit=null;
+            if(backendOwned&&loaded&&!backendExited&&service!="") {
+                // The exit protocol stops new work, retires engines, pauses globally
+                // and stops only verified-owned components. It cannot recall sent
+                // messages or stop external controllers.
+                ordered=await OrderedExit();
+                if(Flag(ordered,"cancelled")){
+                    // The user declined after reviewing blockers; keep running.
+                    closePending=false;exitRequested=false;closing=false;needFinalClose=false;
+                    Text="Fabula";tray.Text="Fabula · 本机资料服务";
+                    ShowWindow();health.Start();return;
+                }
+                var execute=ordered["execute"] as Dictionary<string,object>;
+                coordinatorState=execute!=null&&Flag(execute,"ok")?Str(execute,"state"):"unknown";
+                // Legacy quit remains the transport stop for the desktop service we
+                // own; it is not used as proof that the shell or components exited.
+                quit=await Task.Run(delegate{return Quit(2500);});
+                var proc=backend;
+                bool exited=proc==null||await Task.Run(delegate{try{return proc.WaitForExit(6000);}catch{return true;}});
+                backendExited=exited||IsBackendExited();
+            }
+            WriteExitReceipt(Program.Connect==""?"owned":"connect",backendOwned,backendExited,coordinatorState,ordered,quit);
+        } catch {} finally {
+            if(closing){
+                Cleanup();
+                if(needFinalClose&&!IsDisposed){try{Close();}catch{}}
+            }
         }
-        Hide();
-        WriteExitReceipt(Program.Connect==""?"owned":"connect",backendOwned,backendExited,coordinatorState,ordered,quit);
-        Cleanup();Close();
     }
-    void Cleanup(){if(cleaned)return;cleaned=true;health.Stop();tray.Visible=false;tray.Dispose();view.Dispose();if(logo.Image!=null){logo.Image.Dispose();logo.Image=null;}if(owner!=null){owner.Dispose();owner=null;}if(backend!=null){backend.Dispose();backend=null;}if(ready!="")try{File.Delete(ready);}catch{}}
+    void Cleanup(){
+        if(cleaned)return;cleaned=true;
+        try{health.Stop();}catch{}
+        try{tray.Visible=false;tray.Dispose();}catch{}
+        try{view.Dispose();}catch{}
+        try{if(logo.Image!=null){logo.Image.Dispose();logo.Image=null;}}catch{}
+        try{if(owner!=null){owner.Dispose();owner=null;}}catch{}
+        try{if(backend!=null){backend.Dispose();backend=null;}}catch{}
+        if(ready!="")try{File.Delete(ready);}catch{}
+    }
 }
 
 sealed class Job:IDisposable {

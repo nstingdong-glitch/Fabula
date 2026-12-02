@@ -607,8 +607,9 @@
 
   function openExternal() {
     close();
-    if (window.TulpaAdminHome) window.TulpaAdminHome.navigate('external');
-    else window.dispatchEvent(new CustomEvent('tulpa-open-settings', { detail: { section: 'mcp' } }));
+    const trigger = document.getElementById('open-mcp');
+    if (trigger) { trigger.click(); return; }
+    window.dispatchEvent(new CustomEvent('tulpa-open-settings', { detail: { section: 'mcp' } }));
   }
 
   // ---- events ---------------------------------------------------------
@@ -684,6 +685,8 @@
     }, 2200);
   }
   function stopPolling() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
+  // Esc / 原生关闭等任何关闭方式都要停掉 2.2 秒轮询，避免弹窗关闭后继续请求。
+  dialog.addEventListener('close', stopPolling);
 
   function open(status) {
     state.openEpoch++;

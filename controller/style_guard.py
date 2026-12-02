@@ -57,8 +57,12 @@ HALF_CLASSICAL = (
 )
 
 SOFT_PHRASES = (
-    '说白了', '讲真', '老实说', '有一说一', '某种意义上', '本质上',
+    '说白了', '老实说', '有一说一', '某种意义上', '本质上',
     '退一步讲',
+)
+# "讲真" is filler only before punctuation/space; 讲真话/讲真心话 must survive.
+SOFT_PATTERNS = (
+    re.compile(r'讲真(?:的)?(?=[，,。！？!?…、；;：:\s]|$)'),
 )
 
 COLD_ACTION_PAREN = re.compile(
@@ -149,6 +153,8 @@ def _local(text, labels=None):
         value = value.replace(word, '')
     for phrase in SOFT_PHRASES:
         value = value.replace(phrase, '')
+    for pattern in SOFT_PATTERNS:
+        value = pattern.sub('', value)
     updated, cat_count = CAT_PARTICLE.subn('', value)
     if cat_count:
         value = updated

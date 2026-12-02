@@ -297,6 +297,7 @@ class LiveManager:
 def install_live_routes(app,store,same_origin):
     from fastapi import Request,HTTPException
     manager=LiveManager(store)
+    app.state.tulpa_live=manager
     @app.get('/api/live-status')
     def live_status(request:Request):same_origin(request);return manager.snapshot()
     @app.put('/api/live-settings')

@@ -10,12 +10,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
-# Two stages compare against the monorepo's shared manifest, validator and
-# contracts. This repository ships without that folder; those stages are skipped.
 REPO_ROOT = ROOT.parent
-SHARED = REPO_ROOT / 'shared'
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(SHARED))
+sys.path.insert(0, str(REPO_ROOT / 'shared'))
 
 from fastapi import FastAPI  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -29,15 +26,7 @@ from chatlocal.world import (  # noqa: E402
 )
 from chatlocal.world_autonomy import WorldAutonomy  # noqa: E402
 from chatlocal.world_routes import install_world_routes  # noqa: E402
-try:
-    import validate_manifest  # noqa: E402
-except ImportError:  # Standalone checkout without the monorepo's shared/ folder.
-    validate_manifest = None
-
-needs_shared = unittest.skipUnless(
-    validate_manifest is not None and (SHARED / 'world_manifest.json').is_file()
-    and (SHARED / 'fixtures' / 'contract_fixtures.json').is_file(),
-    '需要 monorepo 的 shared/ 目录（manifest、validate_manifest 与契约）')
+import validate_manifest  # noqa: E402
 
 
 class WorldUpgradeV2TestCase(unittest.TestCase):
@@ -187,7 +176,6 @@ class WorldUpgradeV2TestCase(unittest.TestCase):
         self.assertEqual(normalize_zone_id('backyard_01'), 'back_yard')
 
     # ---- Stage 1 --------------------------------------------------------
-    @needs_shared
     def test_stage1_manifest_valid_migration_and_event_replay(self):
         manifest_data = json.loads((REPO_ROOT / 'shared' / 'world_manifest.json').read_text(encoding='utf-8'))
         self.assertEqual(validate_manifest.validate_manifest(manifest_data), [])
@@ -363,7 +351,6 @@ class WorldUpgradeV2TestCase(unittest.TestCase):
         tl = self.world.timeline('bot_town', 'custom')
         self.assertGreaterEqual(len(tl['ledger']), 3)
 
-    @needs_shared
     def test_stage6_shared_contract_fixtures_match_schemas(self):
         fixtures = json.loads((REPO_ROOT / 'shared' / 'fixtures' / 'contract_fixtures.json').read_text(encoding='utf-8'))
         bridge_schema = json.loads((REPO_ROOT / 'shared' / 'contracts' / 'bridge_message.schema.json').read_text(encoding='utf-8'))
@@ -487,58 +474,80 @@ class WorldUpgradeV2TestCase(unittest.TestCase):
         evs = self.world.events_since('bot_tea', 'custom', after_id=0)['events']
         self.assertTrue(any(e['kind'] == 'afternoon_tea' for e in evs))
 
-    # ---- Wave 4.4: 3 Orchard Trees + New Bakery Recipes + Rain Barrel ---
+    # ---- Wave 4.3/4.4: Slot-based Orchard (Legacy Migration + Harvest + Baking) ---
     def test_wave44_orchard_three_trees_independent_growth_harvest_and_baking(self):
         from chatlocal.world.manifest import WorldError
         from chatlocal.world.narration import describe_world_context_v2
 
-        st0 = self.world.state('bot_orchard', 'custom', now=self.now)
-        orchard0 = st0['farm']['orchard_trees']
-        self.assertEqual(set(orchard0.keys()), {'orchard_apple', 'orchard_pear', 'orchard_plum'})
-        for tid in ('orchard_apple', 'orchard_pear', 'orchard_plum'):
-            self.assertEqual(orchard0[tid]['stage_index'], 2)
-            self.assertTrue(orchard0[tid]['mature'])
+        # Fresh world starts with 3 empty orchard slots
+        st_fresh = self.world.state('bot_orchard_fresh', 'custom', now=self.now)
+        self.assertEqual(
+            st_fresh['farm']['orchard_slots'],
+            {'orchard_slot_0': None, 'orchard_slot_1': None, 'orchard_slot_2': None},
+        )
+        self.assertEqual(st_fresh['farm']['orchard_planted_count'], 0)
 
-        # Harvest pear tree -> yields >= 2 pears, resets ONLY pear tree to stage 0 (flowering)
+        # Simulate legacy world_orchard_trees DB rows -> auto-migrates to orchard_slot_0..2 at stage 4 (mature)
+        self.world.state('bot_orchard', 'custom', now=self.now)
+        with self.store.connect() as db:
+            for tid in ('orchard_apple', 'orchard_pear', 'orchard_plum'):
+                db.execute(
+                    'INSERT OR REPLACE INTO world_orchard_trees('
+                    'bot_account,persona_id,tree_id,crop_id,stage_index,growth_sec,updated_at) '
+                    'VALUES(?,?,?,?,2,0.0,?)',
+                    ('bot_orchard', 'custom', tid, tid, self.now),
+                )
+        st0 = self.world.state('bot_orchard', 'custom', now=self.now)
+        slots0 = st0['farm']['orchard_slots']
+        self.assertEqual(set(slots0.keys()), {'orchard_slot_0', 'orchard_slot_1', 'orchard_slot_2'})
+        self.assertEqual(slots0['orchard_slot_0']['crop_id'], 'orchard_apple')
+        self.assertEqual(slots0['orchard_slot_1']['crop_id'], 'orchard_pear')
+        self.assertEqual(slots0['orchard_slot_2']['crop_id'], 'orchard_plum')
+        for sid in ('orchard_slot_0', 'orchard_slot_1', 'orchard_slot_2'):
+            self.assertEqual(slots0[sid]['stage_index'], 4)
+            self.assertTrue(slots0[sid]['mature'])
+
+        # Harvest pear tree -> yields >= 2 pears, resets ONLY pear slot to stage 2 (flowering)
         h_pear = self.world.submit_command(
             'bot_orchard', 'custom', verb='harvest_orchard',
-            target={'tree_id': 'orchard_pear'}, source='guide', is_owner=True, now=self.now,
+            target={'slot_id': 'orchard_slot_1', 'tree_id': 'orchard_pear'},
+            source='guide', is_owner=True, now=self.now,
         )
         self.assertEqual(h_pear['status'], 'accepted')
         self.assertGreaterEqual(h_pear['result']['amount'], 2)
         self.assertEqual(h_pear['result']['item_id'], 'item_pear')
-        self.assertEqual(h_pear['state']['farm']['orchard_trees']['orchard_pear']['stage_index'], 0)
-        self.assertEqual(h_pear['state']['farm']['orchard_trees']['orchard_apple']['stage_index'], 2)
-        self.assertEqual(h_pear['state']['farm']['orchard_trees']['orchard_plum']['stage_index'], 2)
+        self.assertEqual(h_pear['state']['farm']['orchard_slots']['orchard_slot_1']['stage_index'], 2)
+        self.assertEqual(h_pear['state']['farm']['orchard_slots']['orchard_slot_0']['stage_index'], 4)
+        self.assertEqual(h_pear['state']['farm']['orchard_slots']['orchard_slot_2']['stage_index'], 4)
 
         # Re-harvesting immature pear tree raises WorldError(orchard_not_mature)
         with self.assertRaises(WorldError) as ctx_err:
             self.world.submit_command(
                 'bot_orchard', 'custom', verb='harvest_orchard',
-                target={'tree_id': 'orchard_pear'}, source='guide', is_owner=True, now=self.now + 60,
+                target={'slot_id': 'orchard_slot_1'}, source='guide', is_owner=True, now=self.now + 60,
             )
         self.assertEqual(ctx_err.exception.code, 'orchard_not_mature')
 
-        # Harvest plum tree 1800s later so pear & plum have staggered independent timers
+        # Harvest plum tree by legacy tree_id 1800s later so pear & plum have staggered independent timers
         h_plum = self.world.submit_command(
             'bot_orchard', 'custom', verb='harvest_orchard',
             target={'tree_id': 'orchard_plum'}, source='guide', is_owner=True, now=self.now + 1800,
         )
         self.assertEqual(h_plum['status'], 'accepted')
         self.assertGreaterEqual(h_plum['result']['amount'], 2)
-        self.assertEqual(h_plum['state']['farm']['orchard_trees']['orchard_plum']['stage_index'], 0)
+        self.assertEqual(h_plum['state']['farm']['orchard_slots']['orchard_slot_2']['stage_index'], 2)
 
-        # At now + 4200s: pear (4200s/stage) advances to stage 1 (unripe); plum (2400s elapsed < 4800s) stays at stage 0!
+        # At now + 4200s: pear (4200s/stage) advances to stage 3 (unripe); plum (2400s elapsed < 4800s) stays at stage 2!
         st_mid = self.world.state('bot_orchard', 'custom', now=self.now + 4200)
-        self.assertEqual(st_mid['farm']['orchard_trees']['orchard_pear']['stage_index'], 1)
-        self.assertEqual(st_mid['farm']['orchard_trees']['orchard_plum']['stage_index'], 0)
-        self.assertEqual(st_mid['farm']['orchard_trees']['orchard_apple']['stage_index'], 2)
+        self.assertEqual(st_mid['farm']['orchard_slots']['orchard_slot_1']['stage_index'], 3)
+        self.assertEqual(st_mid['farm']['orchard_slots']['orchard_slot_2']['stage_index'], 2)
+        self.assertEqual(st_mid['farm']['orchard_slots']['orchard_slot_0']['stage_index'], 4)
 
-        # At now + 8400s: pear matures back to stage 2; plum (6600s elapsed) is at stage 1!
+        # At now + 8400s: pear matures back to stage 4; plum (6600s elapsed) is at stage 3!
         st_ripe = self.world.state('bot_orchard', 'custom', now=self.now + 8400)
-        self.assertEqual(st_ripe['farm']['orchard_trees']['orchard_pear']['stage_index'], 2)
-        self.assertTrue(st_ripe['farm']['orchard_trees']['orchard_pear']['mature'])
-        self.assertEqual(st_ripe['farm']['orchard_trees']['orchard_plum']['stage_index'], 1)
+        self.assertEqual(st_ripe['farm']['orchard_slots']['orchard_slot_1']['stage_index'], 4)
+        self.assertTrue(st_ripe['farm']['orchard_slots']['orchard_slot_1']['mature'])
+        self.assertEqual(st_ripe['farm']['orchard_slots']['orchard_slot_2']['stage_index'], 3)
 
         # Bake & collect Honey Roasted Pear Pie (recipe_pear_pie)
         t_bake = self.now + 8500

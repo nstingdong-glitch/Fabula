@@ -6,17 +6,10 @@
   const sourceLabel = { message: '群聊消息', reply: '她的回复', memory: '长期记忆', identity: '她的名字', self: '她自己的决定', reminder: '提醒' };
   const kindLabel = { decision: '决定', experience: '经历', preference: '偏好', relationship: '关系' };
   let host = null;
+  let loadSeq = 0;
 
-  async function api(query) {
-    const r = await fetch('/api/admin/life' + (query || ''), {
-      cache: 'no-store',
-      headers: { 'Accept': 'application/json' },
-      signal: AbortSignal.timeout(20000),
-    });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : '请求未完成（HTTP ' + r.status + '）');
-    return data;
-  }
+  const api = query => window.FabulaApi.apiRequest('/api/admin/life' + (query || ''), { method: 'GET' });
+  const percent = value => ((Number(value) || 0) * 100).toFixed(0) + '%';
 
   function card(title) {
     const box = el('section', undefined, 'life-card');
@@ -141,7 +134,7 @@
       const row = el('div', undefined, 'life-relationship');
       const head = el('div', undefined, 'life-relationship-head');
       head.append(el('b', 'QQ ' + item.contact_id));
-      head.append(el('span', '熟悉 ' + (item.familiarity * 100).toFixed(0) + '% · 信任 ' + (item.trust * 100).toFixed(0) + '% · 紧张 ' + (item.tension * 100).toFixed(0) + '%', 'life-muted'));
+      head.append(el('span', '熟悉 ' + percent(item.familiarity) + ' · 信任 ' + percent(item.trust) + ' · 紧张 ' + percent(item.tension), 'life-muted'));
       row.append(head);
       row.append(el('p', item.note_text || '', 'life-muted'));
       if (item.last_interaction) row.append(el('span', '最近交流 ' + fmtTime(item.last_interaction), 'life-time'));
@@ -195,14 +188,17 @@
 
   async function load(group) {
     if (!host) return;
+    const seq = ++loadSeq;
     const body = host.querySelector('.life-body');
     body.replaceChildren(el('p', '正在读取她的生活记录…', 'fp-note'));
     try {
       const data = await api(group ? '?group=' + encodeURIComponent(group) : '');
+      if (seq !== loadSeq) return;
       body.replaceChildren();
       body.append(renderGroupSelect(data), renderIdentity(data), renderDailySlices(data), renderMemories(data),
                   renderRelationships(data), renderRest(data), renderEvents(data));
     } catch (e) {
+      if (seq !== loadSeq) return;
       body.replaceChildren(el('p', '暂时无法读取生活记录：' + e.message + '。未修改任何设置。', 'fp-note'));
     }
   }

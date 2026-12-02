@@ -906,9 +906,6 @@ class WebReaderPlanATest(unittest.TestCase):
                 self.sock = None
                 self.path = '/'
 
-            def connect(self):
-                self.sock = None
-
             def request(self, method, path, headers=None):
                 self.path = path
 
@@ -1528,7 +1525,7 @@ class WebReaderPlanATest(unittest.TestCase):
                 'post_type': 'message', 'message_type': 'group',
                 'group_id': 2000, 'user_id': 30001, 'self_id': 1000,
                 'message_id': 'msg-bili-card-8429', 'time': now,
-                'sender': {'nickname': '群管理员'},
+                'sender': {'nickname': '新进小叮当'},
                 'message': [{'type': 'json', 'data': {'data': bili_card}}],
             }
             ev_card, reason = ctrl.parse(raw_bili, now)
@@ -1548,7 +1545,7 @@ class WebReaderPlanATest(unittest.TestCase):
                 'post_type': 'message', 'message_type': 'group',
                 'group_id': 2000, 'user_id': 30001, 'self_id': 1000,
                 'message_id': 'msg-bili-ask-8430', 'time': now + 13,
-                'sender': {'nickname': '群管理员'},
+                'sender': {'nickname': '新进小叮当'},
                 'message': [
                     {'type': 'at', 'data': {'qq': '1000'}},
                     {'type': 'text', 'data': {'text': ' 里面说了什么？'}},

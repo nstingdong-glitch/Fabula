@@ -1,10 +1,13 @@
-/* Formal maintenance editors retain their original controls and save logic. */
+/* Formal maintenance editors retain their original controls and save logic.
+   分层：正式页自身的排版规则放 components；.fp-editor 覆盖弹窗默认样式，
+   必须保持未分层（并保留 display/[hidden] 的 !important）以维持原有优先级。 */
+@layer components;
 .ah-shell[data-detail]:not([data-detail=""]) .ah-main{flex:0 0 auto;padding-bottom:0}
 .ah-shell[data-detail]:not([data-detail=""]) #ah-maintenance-host{flex:1;min-height:0;overflow:auto}
-.fp-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+@layer components{.fp-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}}
 .fp-tabs button{font-size:12px;padding:7px 10px}
 .fp-tabs [aria-current=page]{background:#fbe3d1;color:#994522}
-#ah-maintenance-host .fp-editor{position:static!important;inset:auto!important;transform:none!important;margin:0!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;border:0!important;border-radius:14px;padding:0!important;background:#fffdf9;color:#402c24;box-shadow:none!important;box-sizing:border-box}
+#ah-maintenance-host .fp-editor{position:static;inset:auto;transform:none;margin:0;width:100%;max-width:none;height:auto;max-height:none;min-height:0;overflow:visible;border:0;border-radius:14px;padding:0;background:#fffdf9;color:#402c24;box-shadow:none;box-sizing:border-box}
 #ah-maintenance-host .fp-editor[open]{display:block!important}
 #ah-maintenance-host .fp-editor:not([open]),#ah-maintenance-host [hidden]{display:none!important}
 #ah-maintenance-host .fp-editor .dialog-head,#ah-maintenance-host .fp-editor .artifact-heading,#ah-maintenance-host .fp-editor .tulpa-head{position:static;padding:16px 18px;background:#fffaf3;flex-wrap:wrap;gap:10px}
@@ -19,6 +22,7 @@
 #ah-maintenance-host .fp-editor textarea{min-height:100px}
 #ah-maintenance-host .fp-editor input:not([type=checkbox]):not([type=radio]),#ah-maintenance-host .fp-editor select{min-height:34px}
 #ah-maintenance-host .fp-editor .primary-button{background:#bd552f;color:white}
+@layer components{
 .fp-custom{padding:18px;background:#fffdf9;border:1px solid #e9dfd4;border-radius:15px}
 .fp-note{color:#897567;font-size:13px;line-height:1.7}
 .fp-custom h2{margin-top:0}
@@ -26,6 +30,7 @@
 .fp-compact h2{font-size:16px;margin:0}
 .fp-compact p{margin:6px 0}
 .fp-compact #workspace-list{display:flex;gap:8px;flex-wrap:wrap;max-height:100px;overflow:auto}
+}
 .ah-shell[data-detail=workspace] #ah-maintenance-host,.ah-shell[data-detail=watch-thread] #ah-maintenance-host{flex:0 0 auto;max-height:26vh}
 .ah-shell[data-detail=workspace] #ah-chat-host,.ah-shell[data-detail=watch-thread] #ah-chat-host{flex:1;min-height:0}
 .ah-shell[data-detail=workspace] .workspace,.ah-shell[data-detail=watch-thread] .workspace{height:100%}
@@ -34,7 +39,7 @@
 #desktop-config[data-section=preferences] #desktop-onebot-section,#desktop-config[data-section=preferences] #desktop-model-section,#desktop-config[data-section=preferences] .desktop-settings-nav{display:none}
 #desktop-config .desktop-settings-nav{display:flex;flex-wrap:wrap;gap:8px}
 #desktop-config .config-foot{flex-wrap:wrap}
-.fp-connect-stages{padding:12px;background:#faf3e9;border-radius:10px;white-space:pre-wrap;font-size:13px;line-height:1.7}
+@layer components{.fp-connect-stages{padding:12px;background:#faf3e9;border-radius:10px;white-space:pre-wrap;font-size:13px;line-height:1.7}}
 #mcp-token,#mcp-config{font-family:ui-monospace,monospace}
 .trial-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 #desktop-trial-panel{margin-top:24px;border-top:1px solid #e9dfd4;padding-top:8px}

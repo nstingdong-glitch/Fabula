@@ -8,7 +8,7 @@ from pathlib import Path
 
 import jieba
 
-from .config import DB, DATA, ROOT, data_path, local_path, stored_path, write_bytes_atomic
+from .config import DB, DATA, ROOT, atomic_write_bytes, local_path, stored_path
 from .normalize import TZ, decode_export, display_time, normalize, stable_key
 from .media import hydrate,import_media,is_sticker,media_at,STICKER_PLACEHOLDER
 
@@ -104,6 +104,11 @@ class Store:
             db.close()
 
     def import_file(self, path, platform='', conversation='', self_ids='',load_stickers=True, *, sync=None, live=None, discovery=False, batch=None, complete_job=None):
+        from .storage_location import StorageError, assert_data_writable
+        try:
+            assert_data_writable(self.path.parent)
+        except StorageError as exc:
+            raise ValueError(str(exc)) from None
         if not isinstance(load_stickers,bool):raise ValueError('加载表情包必须为开或关')
         path = local_path(path)
         if path.suffix.lower() not in ('.json', '.jsonl', '.ndjson'):
@@ -128,7 +133,7 @@ class Store:
             if hashlib.sha256(archive.read_bytes()).hexdigest() != digest:
                 raise ValueError('原始归档校验失败，请核对本地 sources 文件；未导入。')
         else:
-            write_bytes_atomic(archive, original)
+            atomic_write_bytes(archive, original)
         # Parse precisely the bytes we archived; a concurrently refreshed export
         # must never detach normalized messages from their provenance hash.
         head, records, kind = decode_export(archive)
@@ -361,7 +366,7 @@ class Store:
             rows=db.execute("SELECT archive FROM sources WHERE format='wechatauto' ORDER BY imported_at DESC").fetchall()
         for row in rows:
             try:
-                payload=json.loads(data_path(row['archive']).read_text(encoding='utf-8-sig'))
+                payload=json.loads(local_path(row['archive'], data_root=self.path.parent).read_text(encoding='utf-8-sig'))
                 coverage=payload.get('coverage')
                 if isinstance(coverage,dict):return coverage
             except (OSError,ValueError):continue
@@ -373,7 +378,7 @@ class Store:
             row=db.execute("SELECT archive FROM sources WHERE filename='qq-real.json' AND format='canonical' ORDER BY imported_at DESC LIMIT 1").fetchone()
         if not row:return None
         try:
-            payload=json.loads(data_path(row['archive']).read_text(encoding='utf-8-sig'))
+            payload=json.loads(local_path(row['archive'], data_root=self.path.parent).read_text(encoding='utf-8-sig'))
             if payload.get('reader')!='chatlog-keeper':return None
             from .read_options import read_options
             checked=read_options(payload.get('days'),payload.get('per_chat'))

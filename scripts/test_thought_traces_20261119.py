@@ -244,8 +244,8 @@ class ThoughtTracesTests(unittest.TestCase):
                         {
                             'finish_reason': 'tool_calls',
                             'http_status': 200,
-                            'reasoning_content': '对方拍了拍我，携带秘钥 api_key=TEST_ONLY_REDACTION_VALUE 测试脱敏。决定调用 poke_chat_member 回拍。',
-                            'assistant_message': {'role': 'assistant', 'content': '', 'reasoning_content': '对方拍了拍我，携带秘钥 api_key=TEST_ONLY_REDACTION_VALUE'},
+                            'reasoning_content': '对方拍了拍我，携带秘钥 sk-secret1234567890abcdef 测试脱敏。决定调用 poke_chat_member 回拍。',
+                            'assistant_message': {'role': 'assistant', 'content': '', 'reasoning_content': '对方拍了拍我，携带秘钥 sk-secret1234567890abcdef'},
                         },
                         [{'id': 'c1', 'type': 'function', 'function': {'name': 'poke_chat_member', 'arguments': '{}'}}],
                     )
@@ -363,7 +363,7 @@ class ThoughtTracesTests(unittest.TestCase):
         poke_detail = self.closure.thoughts.get_trace(listed['items'][3]['id'])
         self.assertTrue(poke_detail['has_reply'])
         self.assertIn('拍一拍对方', poke_detail['why_summary'])
-        self.assertNotIn('api_key=TEST_ONLY_REDACTION_VALUE', json.dumps(poke_detail, ensure_ascii=False))
+        self.assertNotIn('sk-secret1234567890abcdef', json.dumps(poke_detail, ensure_ascii=False))
         self.assertIn('[已脱敏]', poke_detail['steps'][0]['reasoning_content'])
         self.assertEqual([s['kind'] for s in poke_detail['steps'][:3]], ['model', 'tool', 'model'])
 

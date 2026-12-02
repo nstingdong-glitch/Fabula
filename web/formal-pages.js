@@ -39,10 +39,25 @@
   const retired=new Set(['files','records','external-sessions','social','drivers','group-policy','external','data']);
   catalog.push(['participation','head','接话与话题概率',null,null,'普通接话 · 主动话题 · 原地保存'],['objects','head','逐人回应限制',null,null,'群与QQ · 权重 · 连续回应上限 · 冷却'],['local-stickers','hand','本地表情库',null,null,'本地原件 · 来源 · 自动保存与限额'],['plugin-hub','hand','早报海报与梗图',null,null,'本地梗图试做 · 60s早报 · 日报海报 · 本地扩展'],['network-search','hand','网络搜索',null,null,'搜索服务 · 密钥 · 群友配额 · 管理员测试'],['messages','foot','消息活动',null,null,'原消息 · 未投骰原因 · 实际回应与回执'],['errors','body','运行与错误记录',null,null,'近期问题 · 合并计数 · 本地导出']);
   const records=new Map(catalog.filter(r=>!retired.has(r[0])).map(([id,group,title,root,trigger,note])=>[id,{id,group,title,root,trigger,note,initialized:false}]));
-  const showModal=HTMLDialogElement.prototype.showModal,show=HTMLDialogElement.prototype.show,close=HTMLDialogElement.prototype.close;
-  let active=null,host=null,opening=false,navigating=false;
+  const nativeShowModal=HTMLDialogElement.prototype.showModal,nativeShow=HTMLDialogElement.prototype.show,nativeClose=HTMLDialogElement.prototype.close;
+  let active=null,host=null,opening=false,navigating=false,switchAnchor=null,switchLabel=null;
   const roots=new Map();
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+  // “记忆管理”借用侧栏的 #tulpa-switch；用注释锚点记住原位，离开时归还。
+  function borrowMemorySwitch(dialog){
+    const toggle=$('tulpa-switch'),head=dialog?.querySelector('.tulpa-head');
+    if(!toggle||!head||dialog.contains(toggle))return;
+    if(!switchAnchor||!switchAnchor.isConnected){switchAnchor=document.createComment('formal:tulpa-switch');toggle.before(switchAnchor);}
+    if(!switchLabel)switchLabel=el('label','行为记忆开关 ');
+    switchLabel.append(toggle);head.append(switchLabel);
+  }
+  function returnMemorySwitch(){
+    const toggle=$('tulpa-switch');
+    if(!toggle||!switchLabel)return;
+    if(switchAnchor?.isConnected)switchAnchor.after(toggle);
+    else document.querySelector('.tulpa-nav')?.append(toggle);
+    switchLabel.remove();switchLabel=null;
+  }
   function recordFor(dialog){
     if(dialog.dataset.formalRoute)return records.get(dialog.dataset.formalRoute);
     if(dialog.id==='desktop-config')return records.get('model');
@@ -56,28 +71,38 @@
     if(!host)return;
     if(dialog.parentNode!==host)host.append(dialog);
     dialog.classList.add('fp-editor');dialog.hidden=false;
-    if(!dialog.open)show.call(dialog);
+    if(!dialog.open)nativeShow.call(dialog);
     active=r;roots.set(r.id,dialog);
   }
-  HTMLDialogElement.prototype.showModal=function(){
-    const r=recordFor(this);
-    if(!r || !window.TulpaAdminHome)return showModal.call(this);
-    openExisting(this,r);
-  };
-  HTMLDialogElement.prototype.close=function(value){
-    const r=recordFor(this);
-    close.call(this,value);
-    if(r && active?.node===this && !opening){
+  function routeDialogOpen(dialog){
+    const r=recordFor(dialog);
+    if(!r || !window.TulpaAdminHome)return nativeShowModal.call(dialog);
+    openExisting(dialog,r);
+  }
+  function routeDialogClose(dialog,value){
+    const r=recordFor(dialog);
+    nativeClose.call(dialog,value);
+    if(r && active?.node===dialog && !opening){
       const was=active.id;
       queueMicrotask(()=>{if(active?.id===was && window.TulpaAdminHome?.state.detail===was)window.TulpaAdminHome.navigate(r.group);});
     }
-  };
+  }
+  // 只给登记过的页面弹窗套显式包装，不改 HTMLDialogElement.prototype。
+  function wrapDialog(dialog){
+    if(!dialog||dialog.dataset.formalDialogWrapped)return dialog;
+    dialog.dataset.formalDialogWrapped='1';
+    dialog.showModal=()=>routeDialogOpen(dialog);
+    dialog.close=value=>routeDialogClose(dialog,value);
+    return dialog;
+  }
+  for(const r of records.values())if(r.root)wrapDialog($(r.root));
   function deactivate(next){
     if(!active || active.id===next)return;
     const old=active;active=null;
     if(host)old.scrollTop=host.scrollTop;
+    if(old.id==='memory')returnMemorySwitch();
     if(old.id==='group-policy')for(const key of ['group-admin-policy-control','group-admin-policy-note','group-admin-panel']){const n=$(key);if(n?._formalHome?.parentNode)n._formalHome.after(n);}
-    if(old.node?.open)close.call(old.node);
+    if(old.node?.open)nativeClose.call(old.node);
     if(old.node)old.node.hidden=true;
     document.dispatchEvent(new CustomEvent('tulpa-formal-deactivate',{detail:old.id}));
     // Daily views are created anew when revisited, so discard the old mount.
@@ -154,14 +179,15 @@
       if(r.node.parentNode!==host)host.append(r.node);r.node.hidden=false;active=r;return;
     }
     const dialog=r.node?.isConnected?r.node:$(r.root);
-    if(id==='memory' && dialog && !dialog.querySelector('#tulpa-switch')){const label=el('label','行为记忆开关 ');if($('tulpa-switch'))label.append($('tulpa-switch'));dialog.querySelector('.tulpa-head')?.append(label);}
+    wrapDialog(dialog);
+    if(id==='memory')borrowMemorySwitch(dialog);
     if(dialog && r.initialized){
       if(r.id==='model'||r.id==='qq'||r.id==='preferences')window.TulpaDesktop?.resume(r.id==='qq'?'onebot':r.id);
       if(r.id==='emotion'||r.id==='master')window.TulpaConsole?.select(r.id==='emotion'?'dice':'master');
       opening=true;try{openExisting(dialog,r);}finally{opening=false;}
       document.dispatchEvent(new CustomEvent('tulpa-formal-activate',{detail:id}));return;
     }
-    if(dialog?.open)close.call(dialog);
+    if(dialog?.open)nativeClose.call(dialog);
     if(!navigating){opening=true;try{invoke(r);}finally{opening=false;}}
   }
   function mount(target,id){
@@ -190,6 +216,6 @@
     for(const r of records.values())if(r.group===group&&!merged.has(r.id)&&!['permission-edit','workspace-detail','watch-edit','watch-thread'].includes(r.id)){const b=el('button',r.title,'ah-btn');b.setAttribute('aria-current',r.id===current?'page':'false');b.onclick=()=>window.TulpaAdminHome.navigate(r.id);wrap.append(b);}
     return wrap;
   }
-  window.TulpaFormalPages={records,mount,deactivate,landing,tabs,groupFor:id=>records.get(id)?.group};
+  window.TulpaFormalPages={records,mount,deactivate,landing,tabs,wrapDialog,groupFor:id=>records.get(id)?.group};
   // No mutation scan or independent timer. Existing modules own reads/lifecycle.
 })();

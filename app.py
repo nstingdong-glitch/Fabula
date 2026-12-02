@@ -17,7 +17,11 @@ GODOT_TYPES = {
 }
 GODOT_CSP = ("default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; "
              "style-src 'self' 'unsafe-inline'; connect-src 'self' blob: data:; img-src 'self' blob: data:; "
-             "worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'")
+             "worker-src 'self' blob:; object-src 'none'; frame-ancestors 'self'; base-uri 'self'")
+INDEX_CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+             "img-src 'self' data:; connect-src 'self'; frame-src 'self'; "
+             "object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
 _GODOT_ETAG_CACHE: dict[str, tuple[int, int, str]] = {}
 
 
@@ -80,6 +84,49 @@ def create_app():
         raise
 
 
+def _unify_lifespan_events(app):
+    """Drain any legacy @app.on_event handlers into the unified lifespan context."""
+    import inspect
+    from contextlib import asynccontextmanager
+    startup_handlers = list(app.router.on_startup)
+    shutdown_handlers = list(app.router.on_shutdown)
+    if not startup_handlers and not shutdown_handlers:
+        return
+    app.router.on_startup.clear()
+    app.router.on_shutdown.clear()
+    previous = app.router.lifespan_context
+
+    @asynccontextmanager
+    async def unified_lifespan(application):
+        for handler in startup_handlers:
+            if inspect.iscoroutinefunction(handler):
+                await handler()
+            else:
+                result = handler()
+                if inspect.isawaitable(result):
+                    await result
+        try:
+            async with previous(application) as state:
+                yield state
+        finally:
+            first_error = None
+            for handler in reversed(shutdown_handlers):
+                try:
+                    if inspect.iscoroutinefunction(handler):
+                        await handler()
+                    else:
+                        result = handler()
+                        if inspect.isawaitable(result):
+                            await result
+                except BaseException as exc:
+                    if first_error is None:
+                        first_error = exc
+            if first_error is not None:
+                raise first_error
+
+    app.router.lifespan_context = unified_lifespan
+
+
 def _bind_consumer_lifespan(app,owner):
     from contextlib import asynccontextmanager
     previous=app.router.lifespan_context
@@ -106,6 +153,11 @@ def _create_app(lease):
     async def retired_product_surface(request,call_next):
         if retired_route(request.url.path):
             return JSONResponse(dict(detail='该旧入口已停用；请从正式导航使用群聊、记忆和本地表情。',code='capability_retired'),status_code=410)
+        if request.method in ('POST','PUT','PATCH','DELETE'):
+            from chatlocal.storage_location import is_data_frozen
+            allowed = ('/api/desktop/quit','/api/desktop/exit-request','/api/desktop/storage/open','/api/desktop/storage/repair')
+            if request.url.path not in allowed and is_data_frozen(DATA):
+                return JSONResponse(dict(detail='数据目录正在迁移或已完成迁移待重启，已暂停写入旧目录以避免丢失数据；请完全退出并重新打开 Fabula。',code='migration_frozen'),status_code=409)
         return await call_next(request)
     app.state.tulpa_consumer_lease=lease
     from chatlocal.mcp_access import MCPAccess
@@ -152,11 +204,14 @@ def _create_app(lease):
         response = await call_next(request)
         path = request.url.path
         godot = path.startswith('/world-godot/')
+        response.headers.setdefault('X-Content-Type-Options', 'nosniff')
         if godot or path == '/':
             response.headers['Cross-Origin-Opener-Policy'] = 'same-origin'
             response.headers['Cross-Origin-Embedder-Policy'] = 'require-corp'
         if godot or path.startswith(('/ui/', '/api/')):
             response.headers['Cross-Origin-Resource-Policy'] = 'same-origin'
+        if path.startswith('/api/'):
+            response.headers.setdefault('Content-Security-Policy', API_CSP)
         if godot:
             response.headers['Cache-Control'] = 'no-cache'
         return response
@@ -180,6 +235,7 @@ def _create_app(lease):
         }
         if path.suffix.lower() == '.html':
             headers['Content-Security-Policy'] = GODOT_CSP
+            headers['X-Frame-Options'] = 'SAMEORIGIN'
         inm = request.headers.get('if-none-match', '')
         ims = request.headers.get('if-modified-since', '')
         if _if_none_match_hit(inm, etag) or (not inm and _if_modified_since_hit(ims, st.st_mtime)):
@@ -200,21 +256,44 @@ def _create_app(lease):
     def vision_options():
         from chatlocal.config import settings
         from chatlocal.vision import with_vision_mode
-        try:with_vision_mode(settings(),'native')
+        from chatlocal import model_provider
+        cfg=settings()
+        try:resolved=with_vision_mode(cfg,'native')
         except ValueError as exc:return dict(default='ocr',native_available=False,note=str(exc))
-        return dict(default='ocr',native_available=True,note='开启后仅在按需看图时，将指定图片和附近少量消息发送给当前 DeepSeek API；关闭使用本地 OCR。')
+        provider_name=''
+        try:
+            status=model_provider.profile_status(cfg)
+            if status.get('ok'):
+                provider_name=str(status.get('provider_name') or status.get('provider') or '').strip()
+        except Exception:
+            provider_name=''
+        if not provider_name:
+            provider_id=str(resolved.get('VISION_PROVIDER') or cfg.get('PROVIDER') or '').strip()
+            if provider_id and provider_id!='custom':
+                provider_name=provider_id
+        provider_label=f'{provider_name} API' if provider_name else '模型服务商 API'
+        return dict(
+            default='ocr',
+            native_available=True,
+            provider_name=provider_name or '当前模型服务商',
+            note=f'开启后仅在按需看图时，将指定图片和附近少量消息发送给当前 {provider_label}；关闭使用本地 OCR。',
+        )
 
     @app.get('/')
     def index(request:Request):
         headers={
             'Cache-Control':'no-store',
-            'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+            'Content-Security-Policy':INDEX_CSP,
+            'X-Frame-Options':'DENY',
+            'X-Content-Type-Options':'nosniff',
             'Referrer-Policy':'no-referrer',
         }
+        page=(web/'index.html').read_text(encoding='utf-8')
+        if (web/'dompurify.js').is_file() and '/ui/dompurify.js' not in page:
+            page=page.replace('<script src="/ui/app.js','<script src="/ui/dompurify.js?v=20261202" defer></script>\n  <script src="/ui/app.js',1)
         if request.query_params.get('desktop')=='1':
-            page=(web/'index.html').read_text(encoding='utf-8').replace('<html lang="zh-CN"','<html lang="zh-CN" data-desktop="true"',1)
-            return HTMLResponse(page,headers=headers)
-        return FileResponse(web/'index.html',headers=headers)
+            page=page.replace('<html lang="zh-CN"','<html lang="zh-CN" data-desktop="true"',1)
+        return HTMLResponse(page,headers=headers)
 
     @app.get('/ui/{name:path}')
     def asset(name:str):
@@ -232,6 +311,8 @@ def _create_app(lease):
 
     from chatlocal.plugin_routes import install_plugin_routes
     install_plugin_routes(app)
+
+    _unify_lifespan_events(app)
 
     # Daily Fabula has no local generic-agent queue or legacy Gradio mount.
     # Shared read-only chat evidence, memory and media routes remain above.

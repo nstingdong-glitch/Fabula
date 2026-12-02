@@ -7,6 +7,7 @@ fake-IP DNS is resolved through a pinned public HTTPS resolver. No cookies,
 provider credentials, JavaScript or authenticated browsing.
 """
 import codecs
+import concurrent.futures
 from html.parser import HTMLParser
 import http.client
 import io
@@ -20,6 +21,30 @@ import time
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 from urllib.request import getproxies
 import zlib
+
+try:
+    import brotli as _BROTLI_MOD  # noqa: F401
+    _HAS_BROTLI = True
+except ImportError:
+    _HAS_BROTLI = False
+
+try:
+    import zstandard as _ZSTD_MOD  # noqa: F401
+    _HAS_ZSTD = True
+except ImportError:
+    _HAS_ZSTD = False
+
+
+def _build_accept_encoding() -> str:
+    encodings = ['gzip', 'deflate']
+    if _HAS_BROTLI:
+        encodings.append('br')
+    if _HAS_ZSTD:
+        encodings.append('zstd')
+    return ', '.join(encodings)
+
+
+ACCEPT_ENCODING = _build_accept_encoding()
 
 
 KNOWN_HTTPS_HOSTS = frozenset((
@@ -207,7 +232,10 @@ def _decompress_zlib(raw: bytes, wbits: int, max_output_bytes: int) -> bytes:
 
 
 def _decompress_brotli(raw: bytes, max_output_bytes: int) -> bytes:
-    import brotli
+    try:
+        import brotli
+    except ImportError:
+        raise ValueError('unsupported_content_encoding') from None
     dec = brotli.Decompressor()
     out, total = [], 0
     try:
@@ -241,7 +269,10 @@ def _decompress_brotli(raw: bytes, max_output_bytes: int) -> bytes:
 
 
 def _decompress_zstd(raw: bytes, max_output_bytes: int) -> bytes:
-    import zstandard
+    try:
+        import zstandard
+    except ImportError:
+        raise ValueError('unsupported_content_encoding') from None
     zd = zstandard.ZstdDecompressor()
     out, total = [], 0
     try:
@@ -701,25 +732,56 @@ def extract_pdf_text(raw: bytes, *, max_chars: int = 12000, max_pages: int = 30)
     return title, joined
 
 
-def _resolve(host, timeout):
-    """``getaddrinfo`` has no timeout of its own; a stalled resolver must not outlive the deadline."""
-    outcome = []
+_DNS_POOL_WORKERS = 16
+_DNS_ROTATE_THRESHOLD = 8
+_DNS_MAX_STUCK = 32
+_DNS_LOCK = threading.Lock()
+_DNS_EXECUTOR = concurrent.futures.ThreadPoolExecutor(
+    max_workers=_DNS_POOL_WORKERS, thread_name_prefix='web-dns'
+)
+_DNS_POOL_STUCK = 0
+_DNS_TOTAL_STUCK = 0
 
-    def lookup():
-        try:
-            outcome.append(list(dict.fromkeys(x[4][0] for x in
-                                              socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM))))
-        except OSError as exc:
-            outcome.append(exc)
 
-    worker = threading.Thread(target=lookup, daemon=True)
-    worker.start()
-    worker.join(timeout)
-    if not outcome:
-        raise TimeoutError('dns_timeout')
-    if isinstance(outcome[0], OSError):
-        raise outcome[0]
-    return outcome[0]
+def _get_dns_executor():
+    global _DNS_EXECUTOR, _DNS_POOL_STUCK
+    with _DNS_LOCK:
+        if _DNS_TOTAL_STUCK >= _DNS_MAX_STUCK:
+            raise TimeoutError('dns_timeout')
+        if _DNS_POOL_STUCK >= _DNS_ROTATE_THRESHOLD:
+            old = _DNS_EXECUTOR
+            _DNS_EXECUTOR = concurrent.futures.ThreadPoolExecutor(
+                max_workers=_DNS_POOL_WORKERS, thread_name_prefix='web-dns'
+            )
+            _DNS_POOL_STUCK = 0
+            old.shutdown(wait=False)
+        return _DNS_EXECUTOR
+
+
+def _resolve_host(host, timeout):
+    global _DNS_POOL_STUCK, _DNS_TOTAL_STUCK
+    budget = max(0.1, float(timeout))
+    pool = _get_dns_executor()
+    future = pool.submit(lambda: socket.getaddrinfo(host, 443, socket.AF_UNSPEC, socket.SOCK_STREAM))
+    try:
+        infos = future.result(timeout=budget)
+    except concurrent.futures.TimeoutError:
+        if not future.cancel():
+            with _DNS_LOCK:
+                _DNS_TOTAL_STUCK += 1
+                if pool is _DNS_EXECUTOR:
+                    _DNS_POOL_STUCK += 1
+
+            def _on_stuck_done(_fut, _pool=pool):
+                global _DNS_POOL_STUCK, _DNS_TOTAL_STUCK
+                with _DNS_LOCK:
+                    _DNS_TOTAL_STUCK = max(0, _DNS_TOTAL_STUCK - 1)
+                    if _pool is _DNS_EXECUTOR:
+                        _DNS_POOL_STUCK = max(0, _DNS_POOL_STUCK - 1)
+
+            future.add_done_callback(_on_stuck_done)
+        raise TimeoutError('dns_timeout') from None
+    return list(dict.fromkeys(x[4][0] for x in infos))
 
 
 def public_destination(url, timeout=10):
@@ -733,7 +795,7 @@ def public_destination(url, timeout=10):
     host = parsed.hostname.encode('idna').decode('ascii').lower().rstrip('.')
     if host.endswith(('.localhost', '.local', '.internal')) or host == 'localhost':
         raise ValueError('private_destination')
-    addresses = _resolve(host, timeout)
+    addresses = _resolve_host(host, timeout)
     # Clash/Mihomo fake-IP is not a routable public destination. Obtain actual
     # public A records instead of permitting connections to the fake range.
     if (addresses and '.' in host and not host.replace('.', '').isdigit()
@@ -743,7 +805,9 @@ def public_destination(url, timeout=10):
     if not addresses:
         raise ValueError('dns_unavailable')
     for address in addresses:
-        ip = ipaddress.ip_address(address)
+        ip = ipaddress.ip_address(str(address).split('%', 1)[0])
+        if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+            ip = ip.ipv4_mapped
         if not ip.is_global or ip.is_multicast or ip.is_unspecified:
             raise ValueError('private_destination')
     netloc = '[' + host + ']' if ':' in host else host
@@ -786,33 +850,6 @@ class PinnedHTTPS(http.client.HTTPSConnection):
             raise
 
 
-def connect_any(host, addresses, timeout, connection=None):
-    """Connect to the first address that answers; DNS order is not reachability."""
-    connection = connection or PinnedHTTPS
-    candidates = list(dict.fromkeys(addresses))[:4]
-    if not candidates:
-        raise ValueError('dns_unavailable')
-    failure = None
-    started = time.monotonic()
-    for index, address in enumerate(candidates):
-        left = timeout - (time.monotonic() - started)
-        if left <= 0:
-            raise TimeoutError('connect_timeout')
-        # Each remaining candidate gets an equal share of the time left.
-        conn = connection(host, address, left / (len(candidates) - index))
-        try:
-            conn.connect()
-        except OSError as exc:
-            failure = exc
-            conn.close()
-            continue
-        if conn.sock is not None:
-            # The request keeps whatever is left of the caller's deadline.
-            conn.sock.settimeout(max(.1, timeout - (time.monotonic() - started)))
-        return conn
-    raise failure
-
-
 def public_dns(host, timeout):
     """Resolve only the fake-IP case; the resolver itself is IP/TLS pinned."""
     conn = PinnedHTTPS('cloudflare-dns.com', '1.1.1.1', max(.1, min(10, timeout)))
@@ -848,20 +885,44 @@ def read_public_page(url, limits):
     try:
         for hop in range(4):
             current, host, addresses = public_destination(current, max(.1, deadline - time.monotonic()))
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                raise TimeoutError()
-            conn = connect_any(host, addresses, remaining)
+            parsed = urlsplit(current)
+            path = parsed.path + ('?' + parsed.query if parsed.query else '')
+            headers = {
+                'User-Agent': DEFAULT_USER_AGENT,
+                'Accept': 'text/html,application/xhtml+xml,application/pdf;q=0.9,text/plain;q=0.9,text/markdown;q=0.8',
+                'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+                'Accept-Encoding': ACCEPT_ENCODING,
+                'Connection': 'close',
+            }
+            candidates = list(addresses)[:6]
+            if not candidates:
+                raise ValueError('dns_unavailable')
+            conn = None
+            last_error = None
+            for idx, addr in enumerate(candidates):
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError()
+                left = len(candidates) - idx
+                attempt_timeout = remaining if left == 1 else min(remaining, max(1.0, remaining / left))
+                candidate_conn = PinnedHTTPS(host, addr, attempt_timeout)
+                try:
+                    candidate_conn.request('GET', path, headers=headers)
+                    if getattr(candidate_conn, 'sock', None) is not None:
+                        candidate_conn.sock.settimeout(max(0.1, deadline - time.monotonic()))
+                    conn = candidate_conn
+                    break
+                except ssl.SSLCertVerificationError:
+                    candidate_conn.close()
+                    raise
+                except OSError as exc:
+                    candidate_conn.close()
+                    last_error = exc
+                    if idx == len(candidates) - 1:
+                        raise
+            if conn is None:
+                raise last_error or OSError('connect_failed')
             try:
-                parsed = urlsplit(current)
-                path = parsed.path + ('?' + parsed.query if parsed.query else '')
-                conn.request('GET', path, headers={
-                    'User-Agent': DEFAULT_USER_AGENT,
-                    'Accept': 'text/html,application/xhtml+xml,application/pdf;q=0.9,text/plain;q=0.9,text/markdown;q=0.8',
-                    'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
-                    'Accept-Encoding': 'gzip, deflate, br, zstd',
-                    'Connection': 'close',
-                })
                 response = conn.getresponse()
                 if response.status in (301, 302, 303, 307, 308):
                     location = response.getheader('Location')
@@ -879,8 +940,13 @@ def read_public_page(url, limits):
                 if not is_pdf and mime not in ('text/html', 'application/xhtml+xml', 'text/plain', 'text/markdown'):
                     raise ValueError('unsupported_content_type')
                 length = response.getheader('Content-Length')
-                if length and int(length) > max_bytes:
-                    raise ValueError('response_too_large')
+                if length:
+                    try:
+                        parsed_length = int(length.strip())
+                    except ValueError:
+                        parsed_length = None
+                    if parsed_length is not None and parsed_length > max_bytes:
+                        raise ValueError('response_too_large')
                 chunks, size = [], 0
                 while True:
                     remaining = deadline - time.monotonic()
@@ -949,7 +1015,14 @@ def read_public_page(url, limits):
                 )
             finally:
                 conn.close()
-    except (OSError, ValueError, http.client.HTTPException) as exc:
-        code = ('timeout' if isinstance(exc, (TimeoutError, socket.timeout)) else
-                str(exc) if isinstance(exc, ValueError) else 'page_unavailable')
+    except (OSError, ValueError, ImportError, http.client.HTTPException) as exc:
+        if isinstance(exc, (TimeoutError, socket.timeout)):
+            code = 'timeout'
+        elif isinstance(exc, ImportError):
+            code = 'unsupported_content_encoding'
+        elif isinstance(exc, ValueError):
+            raw_code = str(exc)
+            code = raw_code if re.fullmatch(r'[a-z0-9_]+', raw_code) else 'fetch_failed'
+        else:
+            code = 'page_unavailable'
         return dict(ok=False, content='', title='', error=code)

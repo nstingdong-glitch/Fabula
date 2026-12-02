@@ -7,6 +7,7 @@ continuity across turns and restarts with zero extra LLM calls on the hot path.
 from __future__ import annotations
 
 import json
+import logging
 import math
 import re
 import threading
@@ -18,6 +19,9 @@ HALF_LIFE_SECONDS = 90.0
 FOCUS_DURATION_SECONDS = 50.0
 THOUGHT_TTL_SECONDS = 300.0
 MAX_LURK_NOTES = 5
+MAX_GROUPS = 32
+
+_LOG = logging.getLogger(__name__)
 
 _SPACE_RE = re.compile(r'\s+')
 _HAS_MEDIA_RE = re.compile(r'\[(?:图片|图片和视频|视频|动画表情)\]')
@@ -57,13 +61,42 @@ def summarize_thought(reasoning: str = '', reply_text: str = '', kind: str = 'ch
 class HeartflowTracker:
     """Thread-safe, restart-persistent per-group Heartflow and Thoughts tracker."""
 
-    def __init__(self, store=None, *, clock=time.time):
+    def __init__(self, store=None, *, clock=time.time, audit=None):
         self.store = store
         self.clock = clock
+        self.audit = audit
         self._lock = threading.RLock()
         self._groups: dict[str, dict] = {}
         self._last_saved_at = 0.0
         self._load()
+
+    def _audit_error(self, event: str, exc: Exception) -> None:
+        audit = self.audit or getattr(self.store, 'audit', None)
+        write = getattr(audit, 'write', None)
+        if callable(write):
+            try:
+                write(event, exception_type=type(exc).__name__)
+            except Exception:
+                pass
+        _LOG.warning('%s: %s: %s', event, type(exc).__name__, str(exc)[:160])
+
+    @staticmethod
+    def _activity_ts(row: dict) -> float:
+        return max(
+            float(row.get('updated_at') or 0.0),
+            float(row.get('last_bot_at') or 0.0),
+            float(row.get('thought_at') or 0.0),
+        )
+
+    def _trim_groups(self) -> None:
+        if len(self._groups) <= MAX_GROUPS:
+            return
+        ranked = sorted(
+            self._groups.items(),
+            key=lambda item: self._activity_ts(item[1]),
+            reverse=True,
+        )[:MAX_GROUPS]
+        self._groups = dict(ranked)
 
     def _load(self) -> None:
         if self.store is None:
@@ -74,11 +107,12 @@ class HeartflowTracker:
                 return
             data = json.loads(raw)
             if isinstance(data, dict):
-                for gid, row in list(data.items())[:32]:
+                for gid, row in data.items():
                     if isinstance(row, dict):
                         self._groups[str(gid)] = self._normalize_row(row)
-        except Exception:
-            pass
+                self._trim_groups()
+        except Exception as exc:
+            self._audit_error('heartflow_load_failed', exc)
 
     @staticmethod
     def _normalize_row(row: dict | None = None) -> dict:
@@ -131,11 +165,12 @@ class HeartflowTracker:
         if not force and (now - self._last_saved_at) < 8.0:
             return
         try:
-            payload = {gid: self._normalize_row(row) for gid, row in list(self._groups.items())[-24:]}
+            self._trim_groups()
+            payload = {gid: self._normalize_row(row) for gid, row in self._groups.items()}
             self.store.set(META_KEY, json.dumps(payload, ensure_ascii=False, separators=(',', ':')))
             self._last_saved_at = now
-        except Exception:
-            pass
+        except Exception as exc:
+            self._audit_error('heartflow_save_failed', exc)
 
     def _entry(self, group: str, now: float) -> dict:
         gid = str(group)
@@ -143,7 +178,9 @@ class HeartflowTracker:
         if st is None:
             st = self._normalize_row({'updated_at': now})
             self._groups[gid] = st
-        return self._decay(st, now)
+        st = self._decay(st, now)
+        self._trim_groups()
+        return st
 
     def observe_event(
         self,

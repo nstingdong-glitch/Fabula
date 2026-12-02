@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import socket
 import subprocess
+import threading
 import time
 
 import httpx
@@ -184,6 +185,122 @@ def onebot_config(ports, credentials):
     return config
 
 
+STDERR_LOG_LIMIT = 2 * 1024 * 1024
+STDERR_LOG_BACKUPS = 2
+GRACEFUL_EXIT_SECONDS = 3.0
+
+
+def stderr_log_path():
+    # chatlocal/ sits directly under the application root, the same place
+    # runtime-logs already uses; nothing derived from user configuration.
+    return Path(__file__).resolve().parents[1] / 'data' / 'runtime-logs' / 'snowluma-stderr.log'
+
+
+class RotatingStderr:
+    """Drain the owned child's stderr into a bounded local log.
+
+    A dedicated reader thread is required: discarding the pipe would set the
+    log back to DEVNULL, while leaving it unread lets a chatty runtime block.
+    Rotation is by size and keeps a fixed number of numbered backups.
+    """
+
+    def __init__(self, path, limit=STDERR_LOG_LIMIT, backups=STDERR_LOG_BACKUPS):
+        self.path, self.limit, self.backups = Path(path), limit, backups
+        self.rotation_failed = False
+
+    def start(self, proc):
+        if proc.stderr is None:
+            return None
+        thread = threading.Thread(target=self._relay, args=(proc.stderr, proc.pid),
+                                  name='snowluma-stderr', daemon=True)
+        thread.start()
+        return thread
+
+    def _rotate(self):
+        if self.rotation_failed:
+            return
+        try:
+            self.path.with_name(f'{self.path.name}.{self.backups}').unlink(missing_ok=True)
+            for index in range(self.backups - 1, 0, -1):
+                source = self.path.with_name(f'{self.path.name}.{index}')
+                if source.exists():
+                    source.replace(self.path.with_name(f'{self.path.name}.{index + 1}'))
+            if self.path.exists():
+                self.path.replace(self.path.with_name(self.path.name + '.1'))
+        except OSError:
+            # A transient lock must not stop stderr draining; keep appending
+            # to the current file instead of retrying on every chunk.
+            self.rotation_failed = True
+
+    def _relay(self, stream, pid):
+        file = None
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            file = self.path.open('ab')
+            stamp = datetime.now().astimezone().isoformat(timespec='seconds')
+            file.write(f'\n===== SnowLuma stderr {stamp} pid={pid} =====\n'.encode('utf-8'))
+            file.flush()
+            size = file.tell()
+            while True:
+                chunk = stream.read(64 * 1024)
+                if not chunk:
+                    break
+                if size + len(chunk) > self.limit and not self.rotation_failed:
+                    file.close()
+                    file = None
+                    self._rotate()
+                    file = self.path.open('ab')
+                    size = file.tell()
+                file.write(chunk)
+                file.flush()
+                size += len(chunk)
+        except (OSError, ValueError):
+            pass
+        finally:
+            if file:
+                try:
+                    file.close()
+                except OSError:
+                    pass
+            # Even when the log itself is unavailable, keep reading so the
+            # child runtime never blocks on a full stderr pipe.
+            try:
+                while stream.read(64 * 1024):
+                    pass
+            except (OSError, ValueError):
+                pass
+            try:
+                stream.close()
+            except OSError:
+                pass
+
+
+def request_graceful_exit(pid):
+    """Send CTRL_BREAK to the owned hidden console process group.
+
+    Spawned runtimes own a hidden console, so a console-less parent must
+    attach to it first. Returns whether the platform accepted the signal;
+    older console-less processes simply fall through to the bounded wait and
+    TerminateProcess fallback.
+    """
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    kernel.AttachConsole.argtypes = [wintypes.DWORD]
+    kernel.AttachConsole.restype = wintypes.BOOL
+    kernel.FreeConsole.argtypes = []
+    kernel.FreeConsole.restype = wintypes.BOOL
+    kernel.GenerateConsoleCtrlEvent.argtypes = [wintypes.DWORD, wintypes.DWORD]
+    kernel.GenerateConsoleCtrlEvent.restype = wintypes.BOOL
+    attached = bool(kernel.AttachConsole(pid))
+    try:
+        if not attached:
+            return False
+        # CTRL_BREAK_EVENT (1) only to the child's own process group.
+        return bool(kernel.GenerateConsoleCtrlEvent(1, pid))
+    finally:
+        if attached:
+            kernel.FreeConsole()
+
+
 class WindowsRuntime:
     def __init__(self):
         self.jobs = {}
@@ -277,12 +394,21 @@ class WindowsRuntime:
                    TULPA_SNOWLUMA_INSTANCE=instance)
         if not (config/'webui.json').exists():
             env['SNOWLUMA_WEBUI_BOOTSTRAP_PASSWORD'] = credentials['admin_password']
+        # A hidden console gives the child a process group that can receive
+        # CTRL_BREAK for a graceful stop; SW_HIDE keeps that console invisible.
+        startup = subprocess.STARTUPINFO()
+        startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        startup.wShowWindow = subprocess.SW_HIDE
         try:
             proc = subprocess.Popen([str(directory/'node.exe'), str(directory/'index.mjs')],
-                cwd=directory, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                creationflags=subprocess.CREATE_NO_WINDOW)
+                cwd=directory, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE, startupinfo=startup,
+                creationflags=subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NEW_CONSOLE)
         except OSError:
             raise ManagedError('spawn_failed', '官方运行包未能后台启动，请检查系统权限。') from None
+        # Capture stderr without blocking the runtime; the sink drains and
+        # rotates data/runtime-logs/snowluma-stderr.log itself.
+        RotatingStderr(stderr_log_path()).start(proc)
         self._job(proc)
         identity = self.identity(proc.pid)
         if not identity:
@@ -315,6 +441,8 @@ class WindowsRuntime:
         kernel.OpenProcess.restype = wintypes.HANDLE
         kernel.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)]*4
         kernel.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
+        kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        kernel.WaitForSingleObject.restype = wintypes.DWORD
         kernel.CloseHandle.argtypes = [wintypes.HANDLE]
         handle = kernel.OpenProcess(0x1001, False, owner['pid'])
         if not handle:
@@ -324,7 +452,18 @@ class WindowsRuntime:
             if not kernel.GetProcessTimes(handle, *(ctypes.byref(x) for x in values)):
                 return False
             created = (values[0].dwHighDateTime << 32) | values[0].dwLowDateTime
-            return bool(created == owner['created'] and kernel.TerminateProcess(handle, 0))
+            if created != owner['created']:
+                return False
+            if kernel.WaitForSingleObject(handle, 0) == 0:
+                return True  # Already exited; nothing left to stop.
+            # Ask the owned console group to exit first, then hard-terminate
+            # only after the bounded graceful window (2–3 seconds).
+            request_graceful_exit(owner['pid'])
+            deadline = time.monotonic() + GRACEFUL_EXIT_SECONDS
+            while time.monotonic() < deadline:
+                if kernel.WaitForSingleObject(handle, 100) == 0:
+                    return True
+            return bool(kernel.TerminateProcess(handle, 0))
         finally:
             kernel.CloseHandle(handle)
             self.release_job(owner['pid'])

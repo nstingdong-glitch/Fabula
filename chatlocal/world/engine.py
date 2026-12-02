@@ -31,8 +31,8 @@ from .events import (
 )
 from .farm import (
     advance_orchard_trees, advance_plots, auto_water_dry_plot, farm_summary,
-    harvest_orchard_tree, harvest_plot, plant_plot, water_dry_plots_from_rain_barrel,
-    water_plot,
+    harvest_orchard_tree, harvest_plot, plant_orchard, plant_plot, uproot_orchard,
+    water_dry_plots_from_rain_barrel, water_orchard, water_plot,
 )
 from .inventory import (
     adjust_coins, buy_from_shop, count_item, get_inventory, grant_daily_allowance,
@@ -1585,6 +1585,9 @@ class World:
         elif verb == 'harvest_orchard' and status == 'accepted' and int(result_data.get('amount') or 0) > 0:
             self._note(account, persona, 'world_activity', f'harvest_orchard:{now:.3f}', now=now)
             self.note_positive(account, persona, group, cause='harvest_orchard', now=now)
+        elif verb == 'plant_orchard' and status == 'accepted':
+            self._note(account, persona, 'world_activity', f'plant_orchard:{now:.3f}', now=now)
+            self.note_positive(account, persona, group, cause='plant_orchard', now=now)
         elif verb == 'water_rain_barrel' and status == 'accepted' and int(result_data.get('watered_count') or 0) > 0:
             self._note(account, persona, 'world_activity', f'water_rain_barrel:{now:.3f}', now=now)
             self.note_positive(account, persona, group, cause='water_rain_barrel', now=now)
@@ -1809,10 +1812,52 @@ class World:
             res = harvest_plot(db, account, persona, cell_key, now)
             self._log_farm_exit_flush(db, row, account, persona, verb, cell_key, target, res, now)
             return res
+        if verb == 'plant_orchard':
+            sid = str(target.get('slot_id') or target.get('cell_key') or '')
+            cid = str(target.get('crop_id') or target.get('tree_id') or '')
+            res = plant_orchard(db, account, persona, sid, cid, now)
+            anchor_id = res['slot_id'] if res['slot_id'] in ZONES['back_yard']['anchors'] else 'orchard_trees'
+            anchor = ZONES['back_yard']['anchors'][anchor_id]
+            row['zone_id'] = 'back_yard'
+            row['anchor_id'] = anchor_id
+            row['tile_x'], row['tile_y'] = int(anchor['tile'][0]), int(anchor['tile'][1])
+            row['pose'] = 'watering_plants'
+            row['comfort'] = min(STAT_CEILING, float(row.get('comfort', 90.0)) + 3.0)
+            self._log(db, account, persona, 'back_yard', 'orchard',
+                      f'在后院{anchor["label"]}种下了{res["crop_name"]}树苗', now)
+            return res
+        if verb == 'water_orchard':
+            sid = str(target.get('slot_id') or target.get('tree_id') or target.get('crop_id') or '')
+            res = water_orchard(db, account, persona, sid, now)
+            anchor_id = res['slot_id'] if res['slot_id'] in ZONES['back_yard']['anchors'] else 'orchard_trees'
+            anchor = ZONES['back_yard']['anchors'][anchor_id]
+            row['zone_id'] = 'back_yard'
+            row['anchor_id'] = anchor_id
+            row['tile_x'], row['tile_y'] = int(anchor['tile'][0]), int(anchor['tile'][1])
+            row['pose'] = 'watering_plants'
+            row['comfort'] = min(STAT_CEILING, float(row.get('comfort', 90.0)) + 2.0)
+            self._log(db, account, persona, 'back_yard', 'orchard',
+                      f'给后院{anchor["label"]}的{res["crop_name"]}树浇了水', now)
+            return res
+        if verb == 'uproot_orchard':
+            sid = str(target.get('slot_id') or target.get('tree_id') or target.get('crop_id') or '')
+            res = uproot_orchard(db, account, persona, sid, now)
+            anchor_id = res['slot_id'] if res['slot_id'] in ZONES['back_yard']['anchors'] else 'orchard_trees'
+            anchor = ZONES['back_yard']['anchors'][anchor_id]
+            row['zone_id'] = 'back_yard'
+            row['anchor_id'] = anchor_id
+            row['tile_x'], row['tile_y'] = int(anchor['tile'][0]), int(anchor['tile'][1])
+            row['pose'] = 'watering_plants'
+            self._log(db, account, persona, 'back_yard', 'orchard',
+                      f'清理了后院{anchor["label"]}里的{res["crop_name"]}准备换种', now)
+            return res
         if verb == 'harvest_orchard':
-            tid = str(target.get('tree_id') or target.get('crop_id') or '')
+            tid = str(target.get('slot_id') or target.get('tree_id') or target.get('crop_id') or '')
             res = harvest_orchard_tree(db, account, persona, tid, now)
-            anchor_id = tid if tid in ZONES['back_yard']['anchors'] else 'orchard_trees'
+            anchor_id = (
+                res['slot_id'] if res.get('slot_id') in ZONES['back_yard']['anchors']
+                else (res['crop_id'] if res.get('crop_id') in ZONES['back_yard']['anchors'] else 'orchard_trees')
+            )
             anchor = ZONES['back_yard']['anchors'][anchor_id]
             row['zone_id'] = 'back_yard'
             row['anchor_id'] = anchor_id

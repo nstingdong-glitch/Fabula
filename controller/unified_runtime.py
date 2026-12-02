@@ -4,6 +4,7 @@ No model/QQ/DSH imports, retry loop, heartbeat thread, or token persistence.
 Text dispatch can exercise the default simulated gateway. Actual transport
 requires explicit opt-in and a server declaring real_transport.
 """
+import collections
 import json
 import threading
 import urllib.error
@@ -93,7 +94,7 @@ class UnifiedRuntime:
         self.runtime_revision = None
         self.leases = {}
         self._lock = threading.RLock()
-        self._simulation_keys = set()
+        self._simulation_keys = collections.OrderedDict()
         self._pending_receipts = {}
         self.last_error = ''
         self.heartbeat_callback = None  # Embedded owner may use the same registry in process.
@@ -318,18 +319,22 @@ class UnifiedRuntime:
             if set(params) - {'user_id', 'times'} or 'user_id' not in params:
                 raise ValueError('Invalid action params')
             clean['user_id'] = check_id(params['user_id'])
-            times = int(params.get('times', 1))
-            if not 1 <= times <= 20:
+            raw_times = params.get('times', 1)
+            if isinstance(raw_times, bool) or not isinstance(raw_times, int):
+                raise ValueError('times must be an integer')
+            if not 1 <= raw_times <= 20:
                 raise ValueError('times must be 1..20')
-            clean['times'] = times
+            clean['times'] = raw_times
         elif action == 'set_input_status':
             if set(params) - {'user_id', 'event_type'} or 'user_id' not in params:
                 raise ValueError('Invalid action params')
             clean['user_id'] = check_id(params['user_id'])
-            ev = int(params.get('event_type', 1))
-            if not 0 <= ev <= 10:
+            raw_ev = params.get('event_type', 1)
+            if isinstance(raw_ev, bool) or not isinstance(raw_ev, int):
+                raise ValueError('event_type must be an integer')
+            if not 0 <= raw_ev <= 10:
                 raise ValueError('event_type must be 0..10')
-            clean['event_type'] = ev
+            clean['event_type'] = raw_ev
         elif action == 'send_group_forward_msg':
             if set(params) - {'group_id', 'messages'} or not {'group_id', 'messages'} <= set(params):
                 raise ValueError('Invalid action params')
@@ -352,9 +357,15 @@ class UnifiedRuntime:
                 raise ValueError('is_add must be bool')
             clean['is_add'] = is_add
         elif action == 'add_custom_face':
-            if set(params) != {'file'} or not isinstance(params.get('file'), str) or not params['file'].strip():
+            if set(params) != {'file'} or not isinstance(params.get('file'), str):
                 raise ValueError('Invalid action params')
-            clean['file'] = params['file']
+            file_val = params['file'].strip()
+            if (not file_val
+                    or any(ord(c) < 32 or ord(c) == 127 for c in file_val)
+                    or not file_val.startswith(('http://', 'https://', 'base64://'))
+                    or not file_val.split('://', 1)[1]):
+                raise ValueError('file must be an http(s) or base64 URL')
+            clean['file'] = file_val
         return categories[action], clean
 
     def deliver_action(self, conversation, *, key, action, params):
@@ -411,9 +422,9 @@ class UnifiedRuntime:
             if key in self._simulation_keys:
                 raise RuntimeBlocked('dispatch_replay_blocked' if self.allow_real_transport
                                      else 'simulation_replay_blocked')
-            if len(self._simulation_keys) >= 2048:
-                self._simulation_keys.clear()
-            self._simulation_keys.add(key)
+            while len(self._simulation_keys) >= 2048:
+                self._simulation_keys.popitem(last=False)
+            self._simulation_keys[key] = True
             self.heartbeat()
             self.acquire(conversation)
             if action is None:
@@ -741,7 +752,9 @@ class GatewayTransport:
         uid = str(user_id).strip()
         if not uid.isascii() or not uid.isdigit() or not 0 < int(uid) <= 10 ** 12:
             raise SendFailed('invalid_target')
-        t = max(1, min(int(times), 20))
+        if isinstance(times, bool) or not isinstance(times, int):
+            raise SendFailed('invalid_target')
+        t = max(1, min(times, 20))
         if group is not None and not str(group).startswith('private:'):
             self._require_reply(str(group))
             conv = f'qq:group:{group}'
@@ -757,9 +770,11 @@ class GatewayTransport:
         uid = str(user_id).strip()
         if not uid.isascii() or not uid.isdigit() or not 0 < int(uid) <= 10 ** 12:
             raise SendFailed('invalid_target')
+        if isinstance(event_type, bool) or not isinstance(event_type, int):
+            raise SendFailed('invalid_target')
         row = self.runtime.deliver_action(
             f'qq:private:{uid}', key=self._key('typing'), action='set_input_status',
-            params=dict(user_id=int(uid), event_type=max(0, min(int(event_type), 10))))
+            params=dict(user_id=int(uid), event_type=max(0, min(event_type, 10))))
         return self._action_receipt(row)
 
     def set_essence_msg(self, group, mid, *, remove=False):

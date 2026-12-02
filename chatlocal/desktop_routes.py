@@ -42,12 +42,69 @@ def _pid_alive(pid):
 
 def _verify_instance(url,root):
     try:
-        from urllib.request import urlopen
-        with urlopen(str(url).rstrip('/')+'/api/desktop/identity',timeout=.8) as response:
-            data=json.loads(response.read(65536).decode('utf-8'))
+        raw=str(url or '').strip()
+        parsed=urlparse(raw)
+        host=(parsed.hostname or '').lower()
+        if (parsed.scheme!='http'
+                or host not in ('127.0.0.1','localhost','::1')
+                or parsed.username or parsed.password
+                or parsed.query or parsed.fragment):
+            return dict(verified=False,version=None)
+        _=parsed.port
+        import httpx
+        with httpx.Client(trust_env=False,timeout=0.8,follow_redirects=False) as client:
+            response=client.get(raw.rstrip('/')+'/api/desktop/identity')
+        if response.status_code!=200 or len(response.content)>65536:
+            return dict(verified=False,version=None)
+        data=response.json()
+        if not isinstance(data,dict):
+            return dict(verified=False,version=None)
         return dict(verified=data.get('product')=='Tulpa' and data.get('storage')==str(root),version=data.get('version'))
     except Exception:
         return dict(verified=False,version=None)
+
+
+_LOCAL_CLIENT_HOSTS=frozenset(('127.0.0.1','::1','testclient'))
+_LOCAL_SERVER_HOSTS=frozenset(('127.0.0.1','localhost','::1','testserver'))
+
+
+def verify_local_request(request:Request,write:bool=False,*,require_json:bool=True,write_detail:str='请通过本机界面操作。'):
+    """Shared loopback, Host, same-origin, Fetch Metadata, and UI-header check."""
+    if not request.client or request.client.host not in _LOCAL_CLIENT_HOSTS:
+        raise HTTPException(403)
+    base=str(request.base_url).rstrip('/')
+    base_host=(urlparse(base).hostname or '').lower()
+    if base_host not in _LOCAL_SERVER_HOSTS:
+        raise HTTPException(403)
+    raw_host=request.headers.get('host')
+    if raw_host:
+        try:
+            header_host=(urlparse('http://'+raw_host.strip()).hostname or '').lower()
+        except ValueError:
+            raise HTTPException(403) from None
+        if header_host not in _LOCAL_SERVER_HOSTS:
+            raise HTTPException(403)
+    origin=request.headers.get('origin')
+    sec_fetch_site=(request.headers.get('sec-fetch-site') or '').strip().lower()
+    if (origin and origin!=base) or sec_fetch_site=='cross-site':
+        raise HTTPException(403,'只允许本机同源操作。')
+    if write:
+        ui_ok=(request.headers.get('x-chatweave-ui')=='1'
+               or request.headers.get('x-tulpa-ui')=='1')
+        content_type=request.headers.get('content-type','').split(';')[0].strip().lower()
+        if not ui_ok or (require_json and content_type!='application/json'):
+            raise HTTPException(403,write_detail)
+
+
+async def read_json_object(request:Request,*,detail:str='请求体须为合法 JSON 对象。')->dict:
+    """Safely parse a JSON request body and ensure it is a JSON object (dict)."""
+    try:
+        body=await request.json()
+    except (ValueError,TypeError):
+        raise HTTPException(400,detail) from None
+    if not isinstance(body,dict):
+        raise HTTPException(400,detail)
+    return body
 
 
 def existing_instance(root):
@@ -189,12 +246,7 @@ def install_desktop_routes(app,root=ROOT):
     snowluma=SetupSessions()
     importing=threading.Lock()
     def local(request,write=False):
-        if request.client and request.client.host not in ('127.0.0.1','::1','testclient'):raise HTTPException(403)
-        if urlparse(str(request.base_url)).hostname not in ('127.0.0.1','localhost','::1','testserver'):raise HTTPException(403)
-        origin=request.headers.get('origin')
-        if (origin and origin!=str(request.base_url).rstrip('/')) or request.headers.get('sec-fetch-site')=='cross-site':raise HTTPException(403,'只允许本机同源操作。')
-        if write and (request.headers.get('x-chatweave-ui')!='1' or request.headers.get('content-type','').split(';')[0]!='application/json'):
-            raise HTTPException(403,'请通过模型设置保存。')
+        verify_local_request(request,write=write,write_detail='请通过模型设置保存。')
 
     from .snowluma_managed import manager
     from .snowluma_secure import ManagedError
@@ -216,9 +268,9 @@ def install_desktop_routes(app,root=ROOT):
     previous=app.router.lifespan_context
     @asynccontextmanager
     async def managed_lifespan(application):
-        async with previous(application):
+        async with previous(application) as lifespan_state:
             managed.resume()
-            try:yield
+            try:yield lifespan_state
             finally:
                 import anyio
                 await anyio.to_thread.run_sync(managed.close)
@@ -288,11 +340,12 @@ def install_desktop_routes(app,root=ROOT):
 
     # The desktop service uses a new localhost port on each launch. Persist
     # this display choice beside its data, rather than relying on origin storage.
+    preferences=DATA/'ui-preferences.json'
     @app.get('/api/ui-preferences')
     def read_preferences(request:Request):
         local(request)
         # The legacy ``show_reasoning`` key stays; visual fields are additive.
-        return ui_prefs.read(root)
+        return ui_prefs.read(root, path=preferences)
 
     @app.put('/api/ui-preferences')
     def save_preferences(request:Request,body:dict):
@@ -300,7 +353,7 @@ def install_desktop_routes(app,root=ROOT):
         # Partial bodies stay valid, so an old front end that only sends
         # ``show_reasoning`` never overwrites theme, character or framing.
         try:
-            return ui_prefs.save_theme_character(body,root)
+            return ui_prefs.save_theme_character(body,root,path=preferences)
         except ValueError as exc:
             raise HTTPException(400,str(exc)) from None
 
@@ -319,7 +372,11 @@ def install_desktop_routes(app,root=ROOT):
             revision=revision.strip('"')
             if len(revision)!=64 or any(c not in '0123456789abcdef' for c in revision):
                 raise HTTPException(400,'设置修订格式无效。')
-        try:return dict(save_product_settings(body,root,expected_revision=revision),settings_revision=settings_revision(root))
+        try:
+            saved=save_product_settings(body,root,expected_revision=revision)
+            from .onebot import invalidate_availability
+            invalidate_availability()
+            return dict(saved,settings_revision=settings_revision(root))
         except SettingsConflict as exc:
             from fastapi.responses import JSONResponse
             return JSONResponse(status_code=409,content=dict(detail=str(exc),error_code='revision_conflict',current_revision=settings_revision(root)))

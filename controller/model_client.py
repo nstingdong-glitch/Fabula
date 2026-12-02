@@ -7,13 +7,14 @@ added on top of completion tokens: providers that expose both already include
 reasoning in the completion count.
 """
 import json
+import math
 
 THINKING_FIELDS = ('thinking', 'reasoning_effort')
 SAMPLING_FIELDS = ('temperature', 'top_p', 'presence_penalty', 'frequency_penalty')
 
 
 def _number(value):
-    return type(value) in (int, float) and value == value
+    return type(value) in (int, float) and math.isfinite(value)
 
 
 def build_body(connection, messages, *, max_tokens, stream, tools=None,
@@ -21,7 +22,10 @@ def build_body(connection, messages, *, max_tokens, stream, tools=None,
                sampling=None, reasoning_effort=None, include_usage=True):
     """Build a provider body and a machine-readable field decision record."""
     caps = connection.get('capabilities') or {}
-    body = dict(model=connection['model'], messages=messages,
+    model_name = str(connection['model'])
+    if connection.get('provider') == 'vertex' and model_name and '/' not in model_name:
+        model_name = 'google/' + model_name
+    body = dict(model=model_name, messages=messages,
                 max_tokens=int(max_tokens), stream=bool(stream))
     meta = dict(dropped=[], applied=[], tool_choice=tool_choice,
                 reasoning_effort='', json_mode=False)
@@ -47,11 +51,23 @@ def build_body(connection, messages, *, max_tokens, stream, tools=None,
         body['thinking'] = {'type': 'enabled' if enabled else 'disabled'}
         meta['applied'].append('thinking.' + ('enabled' if enabled else 'disabled'))
         if enabled and caps.get('reasoning_effort'):
-            level = str(reasoning_effort if reasoning_effort is True else reasoning_effort)
+            level = str(caps.get('default_reasoning_effort') or '' if reasoning_effort is True else reasoning_effort).strip().lower()
             levels = tuple(caps.get('reasoning_levels') or ())
-            if (not levels or level in levels) and level not in ('True', 'False', ''):
+            if (not levels or level in levels) and level not in ('true', 'false', ''):
                 body['reasoning_effort'] = level
                 meta['reasoning_effort'] = level
+                meta['applied'].append('reasoning_effort')
+    elif reasoning_effort and caps.get('reasoning_effort'):
+        level = str(caps.get('default_reasoning_effort') or '' if reasoning_effort is True else reasoning_effort).strip().lower()
+        levels = tuple(caps.get('reasoning_levels') or ())
+        if levels and level not in levels:
+            level = str(caps.get('default_reasoning_effort') or '').strip().lower()
+        if level and level not in ('true', 'false'):
+            body['reasoning_effort'] = level
+            meta['reasoning_effort'] = level
+            meta['applied'].append('reasoning_effort')
+        else:
+            meta['dropped'].append('reasoning_effort')
     # Sampling is sent only when the exact vendor/model record accepts it.
     allowed = tuple(caps.get('sampling') or ())
     if isinstance(sampling, dict):
@@ -78,9 +94,11 @@ def build_body(connection, messages, *, max_tokens, stream, tools=None,
                 meta['tool_choice_downgraded'] = True
         else:
             meta['dropped'].append('tools')
-    if stream and include_usage and caps.get('stream_usage'):
+    if stream and include_usage and caps.get('stream_usage', True):
         body['stream_options'] = {'include_usage': True}
         meta['applied'].append('stream_options')
+    elif stream and include_usage:
+        meta['dropped'].append('stream_options')
     cap = caps.get('max_output_tokens')
     if isinstance(cap, int) and cap > 0 and body['max_tokens'] > cap:
         body['max_tokens'] = cap

@@ -80,12 +80,14 @@ def spend_items(db: sqlite3.Connection, account: str, persona: str, cost: dict[s
 
 
 def refill_seed(db: sqlite3.Connection, account: str, persona: str, seed_item_id: str, now: float) -> bool:
-    valid_seeds = {c['seed_item_id'] for c in CROPS.values() if c.get('seed_item_id')}
-    if not seed_item_id or seed_item_id not in valid_seeds:
+    seed_to_crop = {c['seed_item_id']: c for c in CROPS.values() if c.get('seed_item_id')}
+    crop = seed_to_crop.get(seed_item_id)
+    if not seed_item_id or crop is None:
         return False
     if count_item(db, account, persona, seed_item_id, now) > 0:
         return False
-    add_item(db, account, persona, seed_item_id, 3, now)
+    amount = 2 if crop.get('plot_type') == 'orchard_tree' else 3
+    add_item(db, account, persona, seed_item_id, amount, now)
     return True
 
 

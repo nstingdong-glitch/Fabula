@@ -65,6 +65,11 @@ def chat_url(base):
     return provider_profiles.chat_url(base)
 
 
+def auth_headers(connection_value, key=None):
+    provider_profiles, _ = modules()
+    return provider_profiles.auth_headers(connection_value, key=key)
+
+
 def persona_core():
     modules()
     import persona_core
@@ -75,6 +80,6 @@ def output_budget(connection_value, requested):
     """Reasoning models need room for thought plus the visible answer."""
     caps = (connection_value or {}).get('capabilities') or {}
     requested = int(requested or 0)
-    if caps.get('thinking') == 'forced':
+    if caps.get('thinking') == 'forced' or caps.get('default_thinking'):
         return max(requested, 2048)
     return requested

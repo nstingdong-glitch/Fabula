@@ -175,7 +175,7 @@
       element.value=value;
     }
     function render(){
-      if(dead)return;
+      if(dead||!host.isConnected||!el('folder'))return;
       const s=draft.current||{},locked=draft.busy||Boolean(s.enabled);
       if(el('folder').value!==draft.folder)el('folder').value=draft.folder;
       el('folder').disabled=el('browse').disabled=locked;
@@ -235,7 +235,7 @@
     }
     if(nativePicker)window.chrome.webview.addEventListener('message',picked);
     el('start').onclick=()=>void connect();
-    el('connect').onclick=()=>window.TulpaOnboarding.open();
+    el('connect').onclick=()=>window.TulpaOnboarding?.open?.();
     el('repair').onclick=()=>void maintain('repair');
     el('reset').onclick=()=>void reset();
     el('rebind').onclick=()=>{rebindOpen=true;render();el('rebind-account').focus();};

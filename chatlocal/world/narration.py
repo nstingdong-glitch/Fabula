@@ -124,17 +124,25 @@ def format_status_topic(world_obj, account: str, persona: str, topic: str, now: 
     if topic == 'farm':
         farm = snap.get('farm') or {}
         plots = farm.get('plots') or {}
-        orchard = farm.get('orchard_trees') or {}
+        orchard_slots = farm.get('orchard_slots') or {}
         desc = []
         for k, p in list(plots.items())[:12]:
             status = '已成熟' if p.get('stage_index', 0) >= 3 else ('已浇水' if p.get('watered_until_unix', 0) > now else '需要浇水')
             desc.append(f'{k}({p.get("crop_id")}:{status})')
-        stage_cn = {0: '开花期', 1: '青果期', 2: '已成熟'}
-        orchard_desc = [
-            f'{t.get("name", tid)}({stage_cn.get(int(t.get("stage_index", 0)), "生长中")})'
-            for tid, t in orchard.items()
-        ]
-        orchard_text = ('；果园：' + '、'.join(orchard_desc)) if orchard_desc else ''
+        stage_cn = {0: '树苗期', 1: '成长期', 2: '开花期', 3: '青果期', 4: '已成熟'}
+        orchard_desc = []
+        empty_slots = 0
+        for sid, t in orchard_slots.items():
+            if isinstance(t, dict) and t.get('crop_id'):
+                orchard_desc.append(f'{t.get("name", sid)}({stage_cn.get(int(t.get("stage_index", 0)), "生长中")})')
+            else:
+                empty_slots += 1
+        if orchard_desc:
+            orchard_text = '；果园：' + '、'.join(orchard_desc) + (f'（空树坑 {empty_slots} 个）' if empty_slots else '')
+        elif orchard_slots:
+            orchard_text = f'；果园：{len(orchard_slots)} 个空树坑待种树苗'
+        else:
+            orchard_text = ''
         return {'topic': 'farm', 'farm': farm,
                 'summary': f'菜地共种 {len(plots)} 格，成熟 {farm.get("mature_count", 0)} 株，干土 {farm.get("dry_count", 0)} 格{orchard_text}。' + (' '.join(desc) if desc else '')}
     if topic == 'kitchen':

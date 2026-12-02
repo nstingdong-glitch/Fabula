@@ -10,7 +10,7 @@ import threading
 import time
 from functools import lru_cache
 
-from .config import ROOT,local_path,data_path
+from .config import ROOT,local_path
 
 NOTE='[语音转写] 本地机器转写，可能误识别人名、数字和专有名词；原始语音未改写。'
 
@@ -50,8 +50,8 @@ def public(store,mid):
     if not row:return None
     item={k:row[k] for k in ('message_id','availability','codec','duration_ms','status','transcript','language','backend','model','error')}
     item['note']=NOTE
-    path=data_path(row['wav_path']) if row['wav_path'] else None
-    item['playable']=bool(path and path.is_relative_to(store.path.parent/'voice') and path.is_file())
+    path=local_path(row['wav_path'], data_root=store.path.parent) if row['wav_path'] else None
+    item['playable']=bool(path and path.is_relative_to((store.path.parent/'voice').resolve()) and path.is_file())
     if item['playable']:item['audio_url']=f'/api/voice/{mid}/audio'
     return item
 
@@ -191,7 +191,7 @@ class VoiceService:
         with self.store.connect() as db:
             row=db.execute('SELECT v.*,m.platform,m.conversation_id,m.source_id FROM voice_sources v JOIN messages m ON m.id=v.message_id WHERE message_id=?',(mid,)).fetchone()
         if not row:return
-        row=dict(row);cfg=config();wav=data_path(row['wav_path']) if row['wav_path'] else None
+        row=dict(row);cfg=config();wav=local_path(row['wav_path'], data_root=self.store.path.parent) if row['wav_path'] else None
         if not wav or not wav.is_file():
             with tempfile.TemporaryDirectory(dir=ROOT/'.tmp',prefix='voice-source-') as temp:
                 request=Path(temp)/'request.json';output=Path(temp)/'result.json'
@@ -206,7 +206,7 @@ class VoiceService:
             with self.store.connect() as db:
                 db.execute("UPDATE voice_sources SET availability='AVAILABLE',codec=?,audio_sha256=?,duration_ms=?,native_path=?,wav_path=?,updated_at=? WHERE message_id=?",
                     (result['codec'],result['sha256'],result['duration_ms'],result.get('native_path'),result['wav_path'],time.time(),mid))
-            row.update(audio_sha256=result['sha256'],duration_ms=result['duration_ms']);wav=data_path(result['wav_path'])
+            row.update(audio_sha256=result['sha256'],duration_ms=result['duration_ms']);wav=local_path(result['wav_path'], data_root=self.store.path.parent)
         if row['duration_ms']>cfg['max_seconds']*1000:raise VoiceError('语音超过当前时长限制，未转写。')
         if action=='prepare':
             with self.store.connect() as db:db.execute("UPDATE voice_sources SET status=CASE WHEN transcript IS NULL THEN 'prepared' ELSE 'ready' END,error=NULL WHERE message_id=?",(mid,))
@@ -252,17 +252,16 @@ def cleanup(store):
     """Prune only unreferenced derived audio; shared hashes remain reusable."""
     with store.connect() as db:
         db.execute('DELETE FROM voice_transcripts WHERE audio_sha256 NOT IN (SELECT audio_sha256 FROM voice_sources WHERE audio_sha256 IS NOT NULL)')
-        referenced=[r[0] for r in db.execute('SELECT wav_path FROM voice_sources WHERE wav_path IS NOT NULL')]
+        keep={r[0] for r in db.execute('SELECT wav_path FROM voice_sources WHERE wav_path IS NOT NULL')}
         busy=db.execute('SELECT 1 FROM voice_jobs LIMIT 1').fetchone()
     if busy:return 0
-    # Compare resolved locations: saved references may be relative to either folder.
-    keep=set()
-    for value in referenced:
-        try:keep.add(data_path(value))
+    keep_paths=set()
+    for raw in keep:
+        try:keep_paths.add(local_path(raw, data_root=store.path.parent))
         except ValueError:pass
     saved=0
     for path in (store.path.parent/'voice/audio').glob('*.wav'):
-        if path.resolve() not in keep:
+        if path.resolve() not in keep_paths:
             try:size=path.stat().st_size;path.unlink();saved+=size
             except OSError:pass  # Playback may temporarily hold the file on Windows.
     return saved

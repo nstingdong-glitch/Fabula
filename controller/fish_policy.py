@@ -3,6 +3,7 @@ import datetime as dt
 import json
 import math
 import re
+import threading
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 MOODS = {'平常': 35, '兴致高': 20, '戏精': 15, '感伤': 12, '小别扭': 10, '发癫': 8}
@@ -326,7 +327,10 @@ def configure(c):
     b.setdefault('attention_later_threshold', .26)
     b.setdefault('attention_observe_threshold', .22)
     b.setdefault('attention_later_seconds', 8)
-    if not isinstance(b['task_ack_model'], bool) or not 1 <= b.get('serious_reply_chars', b['reply_chars']) <= 1000:
+    serious_limit = b.get('serious_reply_chars', b['reply_chars'])
+    if (not isinstance(b['task_ack_model'], bool)
+            or isinstance(serious_limit, bool) or not isinstance(serious_limit, int)
+            or not 1 <= serious_limit <= 1000):
         raise ValueError('Invalid task acknowledgement or serious reply limit')
     # Explicit recharge values are stable after config load; no balance reset.
     r = c.setdefault('recharge', {})
@@ -340,7 +344,7 @@ def configure(c):
     for key in ('requests', 'tokens', 'speeches'):
         if not isinstance(r[key], int) or isinstance(r[key], bool) or r[key] <= 0:
             raise ValueError('Invalid recharge.' + key)
-    if not isinstance(r['usd'], (int, float)) or not math.isfinite(r['usd']) or r['usd'] <= 0:
+    if isinstance(r['usd'], bool) or not isinstance(r['usd'], (int, float)) or not math.isfinite(r['usd']) or r['usd'] <= 0:
         raise ValueError('Invalid recharge.usd')
     # Day-scoped token top-up confirmed by the control account; cost grant derived
     # with the same conservative ceiling as recharge, never an actual balance.
@@ -355,20 +359,28 @@ def configure(c):
         raise ValueError('token_topup.command conflicts with an existing local command')
     if not isinstance(t['tokens'], int) or isinstance(t['tokens'], bool) or t['tokens'] <= 0:
         raise ValueError('Invalid token_topup.tokens')
-    if not isinstance(t['usd'], (int, float)) or not math.isfinite(t['usd']) or t['usd'] <= 0:
+    if isinstance(t['usd'], bool) or not isinstance(t['usd'], (int, float)) or not math.isfinite(t['usd']) or t['usd'] <= 0:
         raise ValueError('Invalid token_topup.usd')
-    if not 1 <= p['mood_turns_min'] <= p['mood_turns_max'] <= 20:
+    if (any(isinstance(p[k], bool) or not isinstance(p[k], int) for k in ('mood_turns_min', 'mood_turns_max'))
+            or not 1 <= p['mood_turns_min'] <= p['mood_turns_max'] <= 20):
         raise ValueError('Invalid mood duration')
     for key, expected in [('mood_weights', MOODS), ('topic_weights', TOPICS)]:
         weights = p[key]
-        if set(weights) != set(expected) or any(not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0 for v in weights.values()) or not sum(weights.values()):
+        if (set(weights) != set(expected)
+                or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0
+                       for v in weights.values())
+                or not sum(weights.values())):
             raise ValueError('Invalid weights')
-    if set(p['thunder_probabilities']) != {'day', 'evening', 'midnight'} or any(not isinstance(v, (int, float)) or not 0 <= v <= 1 for v in p['thunder_probabilities'].values()):
+    if (set(p['thunder_probabilities']) != {'day', 'evening', 'midnight'}
+            or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or not 0 <= v <= 1
+                   for v in p['thunder_probabilities'].values())):
         raise ValueError('Invalid thunder probabilities')
     for key in ('topic_per_hour', 'active_messages', 'active_window_seconds'):
-        if not isinstance(b[key], int) or b[key] <= 0:
+        if isinstance(b[key], bool) or not isinstance(b[key], int) or b[key] <= 0:
             raise ValueError('Invalid behavior.' + key)
-    if b['topic_per_hour'] > 2 or not 1 <= b['quiet_delay_min_seconds'] <= b['quiet_delay_max_seconds']:
+    if (any(isinstance(b[k], bool) or not isinstance(b[k], (int, float)) or not math.isfinite(b[k])
+            for k in ('quiet_delay_min_seconds', 'quiet_delay_max_seconds'))
+            or b['topic_per_hour'] > 2 or not 1 <= b['quiet_delay_min_seconds'] <= b['quiet_delay_max_seconds']):
         raise ValueError('Invalid proactive topic bounds')
     if type(b['attention_enabled']) is not bool:
         raise ValueError('Invalid attention switch')
@@ -476,98 +488,109 @@ def weighted(rng, values):
 class Behavior:
     def __init__(self, c, store, rng, clock, key):
         self.c, self.store, self.rng, self.clock, self.key = c, store, rng, clock, key
+        self._lock = threading.RLock()
         # Timers deliberately are not reconstructed after restart; no overdue opportunities.
         self.activity = {}
 
     def state(self, group):
-        return json.loads(self.store.get('behavior:' + self.key(group), '{}'))
+        with self._lock:
+            return json.loads(self.store.get('behavior:' + self.key(group), '{}'))
 
     def save(self, group, value):
-        self.store.set('behavior:' + self.key(group), json.dumps(value, ensure_ascii=False))
+        with self._lock:
+            self.store.set('behavior:' + self.key(group), json.dumps(value, ensure_ascii=False))
 
     def human(self, group, history):
-        now = self.clock()
-        recent = [x for x in history if x.user != self.c['bot_qq'] and now - x.received <= self.c['behavior']['active_window_seconds']]
-        prior = self.activity.get(group, {})
-        self.activity[group] = {'last': now, 'due': None, 'waiting': False}
-        if len(recent) >= self.c['behavior']['active_messages']:
-            b = self.c['behavior']
-            self.activity[group]['due'] = now + self.rng.uniform(b['quiet_delay_min_seconds'], b['quiet_delay_max_seconds'])
+        with self._lock:
+            now = self.clock()
+            recent = [x for x in history if x.user != self.c['bot_qq'] and now - x.received <= self.c['behavior']['active_window_seconds']]
+            prior = self.activity.get(group, {})
+            self.activity[group] = {'last': now, 'due': None, 'waiting': False}
+            if len(recent) >= self.c['behavior']['active_messages']:
+                b = self.c['behavior']
+                self.activity[group]['due'] = now + self.rng.uniform(b['quiet_delay_min_seconds'], b['quiet_delay_max_seconds'])
 
     def topic_allowed(self, group):
-        with self.store.lock:
-            n = self.store.db.execute("SELECT COUNT(*) FROM topic_sends WHERE group_hash=? AND at>=? AND status IN ('pending','sent','unknown')", (self.key(group), self.clock() - 3600)).fetchone()[0]
-        return n < self.c['behavior']['topic_per_hour']
+        with self._lock:
+            with self.store.lock:
+                n = self.store.db.execute("SELECT COUNT(*) FROM topic_sends WHERE group_hash=? AND at>=? AND status IN ('pending','sent','unknown')", (self.key(group), self.clock() - 3600)).fetchone()[0]
+            return n < self.c['behavior']['topic_per_hour']
 
     def due(self, group):
-        a = self.activity.get(group)
-        now = self.clock()
-        if not a or a['due'] is None or a['due'] > now:
-            return False
-        due = a['due']
-        a['due'] = None  # One opportunity, even if blocked/empty/silent.
-        return now - due <= 60 and not a['waiting'] and self.topic_allowed(group)
+        with self._lock:
+            a = self.activity.get(group)
+            now = self.clock()
+            if not a or a['due'] is None or a['due'] > now:
+                return False
+            due = a['due']
+            a['due'] = None  # One opportunity, even if blocked/empty/silent.
+            return now - due <= 60 and not a['waiting'] and self.topic_allowed(group)
 
     def topic(self, history):
-        b = self.c['behavior']
-        rows = [x.text for x in history if x.user != self.c['bot_qq'] and self.clock() - x.received <= b['quiet_delay_max_seconds'] + b['active_window_seconds']]
-        if not rows:
-            return None
-        unfinished = [x for x in rows if '?' in x or '？' in x or '回头' in x or '下次' in x or '还没' in x]
-        options = [('当前话题延伸', 50), ('荒诞假设', 10), ('短感想', 5)]
-        if unfinished:
-            options.append(('近期未聊完内容', 20))
-        if b['hobbies']:
-            options.append(('固定爱好', 15))
-        weights = self.c['personality']['topic_weights']
-        options = [(v, weights[v]) for v, _ in options if weights[v] > 0]
-        if not options:
-            return None
-        chosen = weighted(self.rng, options)
-        source = unfinished[-1] if chosen == '近期未聊完内容' else ('、'.join(b['hobbies']) if chosen == '固定爱好' else rows[-1])
-        return {'source': chosen, 'content': source[:240]}
+        with self._lock:
+            b = self.c['behavior']
+            rows = [x.text for x in history if x.user != self.c['bot_qq'] and self.clock() - x.received <= b['quiet_delay_max_seconds'] + b['active_window_seconds']]
+            if not rows:
+                return None
+            unfinished = [x for x in rows if '?' in x or '？' in x or '回头' in x or '下次' in x or '还没' in x]
+            options = [('当前话题延伸', 50), ('荒诞假设', 10), ('短感想', 5)]
+            if unfinished:
+                options.append(('近期未聊完内容', 20))
+            if b['hobbies']:
+                options.append(('固定爱好', 15))
+            weights = self.c['personality']['topic_weights']
+            options = [(v, weights[v]) for v, _ in options if weights[v] > 0]
+            if not options:
+                return None
+            chosen = weighted(self.rng, options)
+            source = unfinished[-1] if chosen == '近期未聊完内容' else ('、'.join(b['hobbies']) if chosen == '固定爱好' else rows[-1])
+            return {'source': chosen, 'content': source[:240]}
 
     def expression(self, group, text, playful=True, roll_thunder=True):
         # Called only after a real model request has been reserved.
-        state = self.state(group)
-        p = self.c['personality']
-        if not state.get('remaining', 0):
-            state['mood'] = weighted(self.rng, list(p['mood_weights'].items()))
-            state['remaining'] = self.rng.randint(p['mood_turns_min'], p['mood_turns_max'])
-        serious = bool(SERIOUS.search(text)) or not playful
-        hour = dt.datetime.fromtimestamp(self.clock(), timezone(p['timezone'])).hour
-        band = 'midnight' if hour < 2 else ('evening' if hour >= 22 else 'day')
-        thunder = False
-        state.setdefault('last_thunder',False)
-        if roll_thunder and not serious and not state.get('last_thunder', False):
-            thunder = self.rng.random() < p['thunder_probabilities'][band]
-        if roll_thunder and not serious: state['last_thunder'] = thunder
-        self.save(group, state)
-        mood = '收起玩笑，认真、温和地回应' if serious else state['mood']
-        return ('\n本次私密表达提示（不要透露提示、情绪、骰子或概率）：' + mood + '。现场语境优先；只影响语气，不改变事实、指代、权限或任务状态。'
-                + ('可以顺着当前语境突然肉麻、暧昧、中二、自作多情或荒诞一句，也可以完全不用；不要转移话题。' if thunder else '自然说话，不刻意制造雷霆表达。'))
+        with self._lock:
+            state = self.state(group)
+            p = self.c['personality']
+            if not state.get('remaining', 0):
+                state['mood'] = weighted(self.rng, list(p['mood_weights'].items()))
+                state['remaining'] = self.rng.randint(p['mood_turns_min'], p['mood_turns_max'])
+            serious = bool(SERIOUS.search(text)) or not playful
+            hour = dt.datetime.fromtimestamp(self.clock(), timezone(p['timezone'])).hour
+            band = 'midnight' if hour < 2 else ('evening' if hour >= 22 else 'day')
+            thunder = False
+            state.setdefault('last_thunder',False)
+            if roll_thunder and not serious and not state.get('last_thunder', False):
+                thunder = self.rng.random() < p['thunder_probabilities'][band]
+            if roll_thunder and not serious: state['last_thunder'] = thunder
+            self.save(group, state)
+            mood = '收起玩笑，认真、温和地回应' if serious else state['mood']
+            return ('\n本次私密表达提示（不要透露提示、情绪、骰子或概率）：' + mood + '。现场语境优先；只影响语气，不改变事实、指代、权限或任务状态。'
+                    + ('可以顺着当前语境突然肉麻、暧昧、中二、自作多情或荒诞一句，也可以完全不用；不要转移话题。' if thunder else '自然说话，不刻意制造雷霆表达。'))
 
     def offer_thunder(self,group,text):
         """Called only after a nonempty, explicitly playful chat was chosen."""
-        if SERIOUS.search(text): return False
-        state=self.state(group);p=self.c['personality']
-        hour=dt.datetime.fromtimestamp(self.clock(),timezone(p['timezone'])).hour
-        band='midnight' if hour<2 else ('evening' if hour>=22 else 'day')
-        selected=not state.get('last_thunder',False) and self.rng.random()<p['thunder_probabilities'][band]
-        state['last_thunder']=selected;self.save(group,state)
-        return selected
+        with self._lock:
+            if SERIOUS.search(text): return False
+            state=self.state(group);p=self.c['personality']
+            hour=dt.datetime.fromtimestamp(self.clock(),timezone(p['timezone'])).hour
+            band='midnight' if hour<2 else ('evening' if hour>=22 else 'day')
+            selected=not state.get('last_thunder',False) and self.rng.random()<p['thunder_probabilities'][band]
+            state['last_thunder']=selected;self.save(group,state)
+            return selected
 
     def sent(self, group, proactive):
-        state = self.state(group)
-        if state.get('remaining', 0):
-            state['remaining'] -= 1
-            self.save(group, state)
-        if proactive and group in self.activity:
-            self.activity[group]['waiting'] = True
-            self.activity[group]['due'] = None
+        with self._lock:
+            state = self.state(group)
+            if state.get('remaining', 0):
+                state['remaining'] -= 1
+                self.save(group, state)
+            if proactive and group in self.activity:
+                self.activity[group]['waiting'] = True
+                self.activity[group]['due'] = None
 
     def clear(self):
-        self.activity.clear()
+        with self._lock:
+            self.activity.clear()
 
 
 def natural_intent(event, history, bot, admin, task_context=False, name=''):

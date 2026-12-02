@@ -181,9 +181,8 @@ class StageInteraction:
             with _runs_lock:
                 _runs[request_id] = dict(event=event, holder=holder)
             thread = threading.Thread(target=self._worker, name='stage-interaction-' + request_id,
-                                      args=(gate, reservation['id'], request_id, part, config, payload,
-                                            persona_version, emotion_snapshot or {}, event, holder),
-                                      kwargs={'persona_id': persona_id},
+                                      args=(gate, reservation['id'], request_id, part, persona_id,
+                                            config, payload, persona_version, emotion_snapshot or {}, event, holder),
                                       daemon=True)
             thread.start()
         except Exception:
@@ -220,8 +219,8 @@ class StageInteraction:
         return payload
 
     # ---- worker ---------------------------------------------------------
-    def _worker(self, gate, reservation_id, request_id, part, config, payload,
-                persona_version, emotion_snapshot, event, holder, persona_id=''):
+    def _worker(self, gate, reservation_id, request_id, part, persona_id, config, payload,
+                persona_version, emotion_snapshot, event, holder):
         from . import model_provider
         try:
             connection = model_provider.connection(config)
@@ -249,7 +248,7 @@ class StageInteraction:
             holder['client'] = client
             try:
                 response = client.post(model_provider.chat_url(base), json=payload,
-                                       headers={'Authorization': 'Bearer ' + connection['key']})
+                                       headers=model_provider.auth_headers(connection))
             finally:
                 holder.pop('client', None)
                 client.close()
@@ -339,7 +338,8 @@ class StageInteraction:
             except BudgetError:
                 pass
             gate.ledger.annotate(reservation_id, dict(
-                stage_state='unknown', stage='internal', billed=True, error_type=type(exc).__name__,
+                stage_state='unknown', stage='internal', billed=True,
+                error_type=type(exc).__name__,
                 message='互动过程异常；用量待核对。', finished_at=time.time()))
         finally:
             with self._lock:

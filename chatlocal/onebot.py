@@ -88,22 +88,30 @@ def _pooled_client(url, timeout):
 def _drop_pooled_client(url, timeout):
     key = (str(url), float(timeout))
     with _CACHE_LOCK:
-        _HTTP_CLIENTS.pop(key, None)
+        client = _HTTP_CLIENTS.pop(key, None)
+    if client is not None:
+        client.close()
 
 
-def _read_cache_key(url, action, payload, token=''):
-    # A cached identity or member lookup belongs to one set of credentials:
-    # another account or token on the same node must ask the node again.
-    node = str(url) + ('#' + hashlib.sha256(str(token or '').encode()).hexdigest()[:16] if token else '')
+def _credential_fingerprint(token='', account=''):
+    raw_token = str(token or '')
+    raw_account = str(account or '')
+    if not raw_token and not raw_account:
+        return ''
+    return hashlib.sha256(f'{raw_account}\0{raw_token}'.encode('utf-8')).hexdigest()
+
+
+def _read_cache_key(url, action, payload, token='', account=''):
     data = payload if isinstance(payload, dict) else {}
+    cred = _credential_fingerprint(token, account)
     if action == 'get_login_info':
-        return (node, action, '')
+        return (str(url), action, '', cred)
     if action == 'get_group_info':
-        return (node, action, str(data.get('group_id', '')))
+        return (str(url), action, str(data.get('group_id', '')), cred)
     if action == 'get_group_member_info':
-        return (node, action, f"{data.get('group_id', '')}:{data.get('user_id', '')}")
+        return (str(url), action, f"{data.get('group_id', '')}:{data.get('user_id', '')}", cred)
     if action == 'get_msg':
-        return (node, action, str(data.get('message_id', '')))
+        return (str(url), action, str(data.get('message_id', '')), cred)
     return None
 
 
@@ -132,7 +140,9 @@ class Client:
             raise OneBotError('该接口不在允许范围内，管理操作需要审批。')
         writing = action in WRITES
         ttl = _READ_CACHE_TTLS.get(action, 0.0) if (self.transport is None and not writing) else 0.0
-        cache_key = _read_cache_key(self.url, action, payload, self.token) if ttl > 0 else None
+        managed = self.managed_config.get('_managed') if isinstance(self.managed_config, dict) else None
+        account = managed.get('account', '') if isinstance(managed, dict) else ''
+        cache_key = _read_cache_key(self.url, action, payload, token=self.token, account=account) if ttl > 0 else None
         if cache_key is not None and not (isinstance(payload, dict) and payload.get('no_cache')):
             now_mono = time.monotonic()
             with _CACHE_LOCK:
@@ -232,10 +242,7 @@ _probe_cache = {}
 def invalidate_availability():
     with _probe_lock:
         _probe_cache.clear()
-    # Called whenever the connection or account changes; lookups cached for
-    # the previous credentials must not answer for the new ones either.
-    with _CACHE_LOCK:
-        _READ_CACHE.clear()
+    invalidate_read_cache()
 
 
 def available_client():

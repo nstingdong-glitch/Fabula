@@ -1,14 +1,7 @@
 'use strict';
 // Installed software entry. All operations use real saved product APIs.
 (async () => {
-  async function api(path, method = 'GET', body) {
-    const response = await fetch('/api/desktop/' + path, {method, cache:'no-store',
-      headers:{'Content-Type':'application/json','X-Tulpa-UI':'1','X-ChatWeave-UI':'1'},
-      body:body === undefined ? undefined : JSON.stringify(body), signal:AbortSignal.timeout(30000)});
-    const value = await response.json();
-    if (!response.ok) throw Error(value.detail || '本机操作失败');
-    return value;
-  }
+  const api = (path, method = 'GET', body) => window.FabulaApi.apiRequest('/api/desktop/' + path, {method, body});
   let product;
   try { product = await api('product'); } catch { return; }
   if (!product.installed) return;
@@ -39,6 +32,7 @@
     <p id="pc-status" role="status"></p><pre id="pc-details" style="white-space:pre-wrap"></pre>
     <p>停止控制器、暂停 AI 和紧急停止都会保留 QQ 在线。急停在顶栏；解除急停后，还须在运行控制台恢复暂停。彻底退出请用托盘菜单，按归属关闭本软件启动的组件。</p>`;
   document.body.append(dialog);
+  window.TulpaFormalPages?.wrapDialog?.(dialog);
   const el = id => document.getElementById('pc-' + id);
   const button = document.createElement('button');
   button.type = 'button'; button.className = 'ah-legacy-component-entry';
@@ -68,7 +62,12 @@
       el('details').textContent = d ? JSON.stringify({运行方式:d.mode,排队群数:d.queued_groups,急停:d.emergency_stop,最近原因:d.last_reason,计数:d.counters}, null, 2) : '';
     } catch (error) { el('status').textContent = error.message; }
   }
-  button.onclick = () => { dialog.showModal(); void refresh(true); };
+  let pollTimer = 0;
+  function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = 0; } }
+  function startPolling() { if (!dialog.open) return; stopPolling(); pollTimer = setInterval(() => { if (dialog.open && !document.hidden) void refresh(); }, 3000); }
+  dialog.addEventListener('close', stopPolling);
+  document.addEventListener('tulpa-formal-activate', event => { if (event.detail === 'controller') startPolling(); });
+  button.onclick = () => { if (!dialog.open) dialog.showModal(); startPolling(); void refresh(true); };
   el('close').onclick = () => dialog.close();
   el('snow').onclick = () => { dialog.close(); window.dispatchEvent(new CustomEvent('tulpa-open-settings', {detail:{section:'onebot'}})); };
   el('refresh').onclick = () => void refresh(!dirty);
@@ -122,7 +121,6 @@
     }
     catch (error) { el('status').textContent = error.message; }
   };
-  setInterval(() => { if (dialog.open && !document.hidden) void refresh(); }, 3000);
   if (product.acceptance_mode) {
     const warning = document.createElement('p'); warning.textContent = '隔离启动验收中：外网访问已阻断。正常双击启动不使用此模式。';
     warning.className = 'ah-stale'; document.querySelector('.ah-footbar')?.prepend(warning);

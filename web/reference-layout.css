@@ -2,10 +2,11 @@
 html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-center{padding-top:0;overflow:hidden}
 html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] #ah-main{padding:0;overflow:hidden}
 html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-page{display:block;height:100%;min-height:0;max-width:none}
-html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-page>:not(#character-stage){display:none!important}
+html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-page>:not(#character-stage){display:none}
 html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] #character-stage{height:100%;min-height:0;margin:0;border-radius:0;background:transparent;box-shadow:none}
 html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .stage-viewport{border-radius:0}
 html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-layout{padding-bottom:0}
+/* display:flex 需压过全局 [hidden]{display:none!important} 与编辑态隐藏规则，保留 !important。 */
 html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-aside{display:flex!important;flex:none;flex-direction:column;width:clamp(265px,23vw,365px);margin:0 12px 0 0;padding:48px 0 12px;gap:14px;overflow-y:auto;scrollbar-width:thin}
 html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-nav{width:clamp(180px,16.4vw,274px);margin:0;padding-top:122px;border-radius:0 19px 19px 0;background:linear-gradient(145deg,rgba(17,40,76,.97),rgba(22,48,87,.96));border-color:rgba(196,181,130,.35)}
 html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-nav-item{margin-bottom:12px;padding:14px 12px;font-size:17px}
@@ -13,46 +14,75 @@ html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-nav-i
 html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-brand{left:20px;top:26px;grid-template-columns:52px minmax(0,1fr)}
 html[data-theme-id="deepseek-life"] .ah-shell .ah-brand img{border-radius:0;box-shadow:none;object-fit:contain}
 html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-footbar{position:absolute;bottom:5px;right:12px;z-index:15;width:auto;min-height:0;padding:2px 4px;margin:0;background:rgba(239,246,254,.85);border:0;box-shadow:none;border-radius:12px;font-size:10px}
-html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-footbar>:not(#ui-help-repair){display:none!important}
+html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-footbar>:not(#ui-help-repair){display:none}
 html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] #ui-help-repair{min-height:24px;margin:0;padding:2px 7px;font-size:10px}
+/* 分层：卡片自身的排版与配色放 components；按钮的 border/background 依赖全局 button 规则，
+   保持未分层以维持原有级联优先级。 */
+@layer components, overrides;
+@layer components{
 .reference-card{position:relative;flex:none;border:1px solid #ffffffd9;border-radius:17px;padding:15px 20px 17px;color:#173960;background:linear-gradient(140deg,rgba(240,247,255,.97),rgba(214,229,253,.95));box-shadow:0 9px 22px #18385820,inset 0 1px #fff9;min-width:0;overflow:hidden}
 .reference-card::after{content:'';position:absolute;width:76px;height:76px;right:9px;bottom:7px;background:url('/ui/deepseek_whale_card.png') center/contain no-repeat;opacity:.20;pointer-events:none}
-.reference-card>*{position:relative;z-index:1}.reference-card h4{display:table;margin:-11px 0 14px;padding:7px 13px;background:#fff0d7;border:1px solid #e4d3b3;border-radius:3px;transform:rotate(-2deg);font-size:16px;color:#1e3a62;box-shadow:0 2px 4px #173b6010}
-.reference-card button{font:inherit;color:inherit;cursor:pointer}.reference-status-button,.reference-usage-button{width:100%;display:flex;align-items:center;gap:14px;padding:4px 0;border:0;background:transparent;text-align:left}
-.reference-status-dot{width:25px;height:25px;border-radius:50%;background:#9cacc0;flex:none}.reference-status-button[data-tone=ready] .reference-status-dot{background:#37bf3d}.reference-status-button[data-tone=warning] .reference-status-dot{background:#e8ab39}.reference-status-button[data-tone=danger] .reference-status-dot{background:#d25263}
-.reference-status-copy{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}.reference-status-copy strong{font-size:23px;line-height:1.25}.reference-status-copy small{font-size:12px;line-height:1.5;color:#5a719b;overflow-wrap:anywhere}
-.reference-chevron{margin-left:auto;font-size:23px;font-weight:400;color:#43689d}.reference-usage-button{flex-direction:column;align-items:stretch;gap:11px}.reference-token-number{display:flex;align-items:baseline;gap:10px}.reference-token-number strong{font-size:31px;line-height:1.15;font-weight:600}.reference-token-number>span:not(.reference-chevron){font-size:16px}
-.reference-progress{display:flex;align-items:center;gap:12px;color:#4b6290;font-size:13px}.reference-progress-track{height:13px;border-radius:20px;background:#ffffffb5;flex:1;overflow:hidden}.reference-progress-fill{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#3871ed,#5598fb)}
-.reference-activity-row{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-top:1px solid #a6bce33b;padding:12px 0;background:transparent;width:100%}.reference-activity-row:nth-child(2){border-top:0;padding-top:2px}.reference-activity-icon{display:grid;place-items:center;border-radius:50%;background:#c7daf785;width:35px;height:35px;font-size:23px;color:#3c74b6;flex:none}.reference-activity-copy{display:grid;gap:4px;min-width:0;flex:1}.reference-activity-copy strong{font-size:13px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.reference-activity-copy small,.reference-activity-row time{font-size:11px;color:#60749b}.reference-empty{font-size:13px;color:#60749b;padding:8px 0;margin:0}
-.reference-quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}.reference-quick-button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;min-height:79px;padding:10px 6px;border:1px solid #bdcfee;border-radius:13px;background:linear-gradient(#f6f9ffdf,#e7effebd);font-size:13px;font-weight:600}.reference-quick-icon{font-size:29px;color:#3466bb;line-height:1}.reference-card button:hover{filter:brightness(.97)}
+.reference-card>*{position:relative;z-index:1}
+.reference-card h4{display:table;margin:-11px 0 14px;padding:7px 13px;background:#fff0d7;border:1px solid #e4d3b3;border-radius:3px;transform:rotate(-2deg);font-size:16px;color:#1e3a62;box-shadow:0 2px 4px #173b6010}
+.reference-status-dot{width:25px;height:25px;border-radius:50%;background:#9cacc0;flex:none}
+.reference-status-button[data-tone=ready] .reference-status-dot{background:#37bf3d}
+.reference-status-button[data-tone=warning] .reference-status-dot{background:#e8ab39}
+.reference-status-button[data-tone=danger] .reference-status-dot{background:#d25263}
+.reference-status-copy{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.reference-status-copy strong{font-size:23px;line-height:1.25}
+.reference-status-copy small{font-size:12px;line-height:1.5;color:#5a719b;overflow-wrap:anywhere}
+.reference-chevron{margin-left:auto;font-size:23px;font-weight:400;color:#43689d}
+.reference-token-number{display:flex;align-items:baseline;gap:10px}
+.reference-token-number strong{font-size:31px;line-height:1.15;font-weight:600}
+.reference-token-number>span:not(.reference-chevron){font-size:16px}
+.reference-progress{display:flex;align-items:center;gap:12px;color:#4b6290;font-size:13px}
+.reference-progress-track{height:13px;border-radius:20px;background:#ffffffb5;flex:1;overflow:hidden}
+.reference-progress-fill{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#3871ed,#5598fb)}
+.reference-activity-icon{display:grid;place-items:center;border-radius:50%;background:#c7daf785;width:35px;height:35px;font-size:23px;color:#3c74b6;flex:none}
+.reference-activity-copy{display:grid;gap:4px;min-width:0;flex:1}
+.reference-activity-copy strong{font-size:13px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reference-activity-copy small,.reference-activity-row time{font-size:11px;color:#60749b}
+.reference-empty{font-size:13px;color:#60749b;padding:8px 0;margin:0}
+.reference-quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.reference-quick-icon{font-size:29px;color:#3466bb;line-height:1}
+}
+.reference-card button{font:inherit;color:inherit;cursor:pointer}
+.reference-status-button,.reference-usage-button{width:100%;display:flex;align-items:center;gap:14px;padding:4px 0;border:0;background:transparent;text-align:left}
+.reference-usage-button{flex-direction:column;align-items:stretch;gap:11px}
+.reference-activity-row{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-top:1px solid #a6bce33b;padding:12px 0;background:transparent;width:100%}
+.reference-activity-row:nth-child(2){border-top:0;padding-top:2px}
+.reference-quick-button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;min-height:79px;padding:10px 6px;border:1px solid #bdcfee;border-radius:13px;background:linear-gradient(#f6f9ffdf,#e7effebd);font-size:13px;font-weight:600}
+.reference-card button:hover{filter:brightness(.97)}
 /* One continuous budget workspace. Borders remain on editable controls. */
 html[data-theme-id] #ah-maintenance-host #usage-dialog{display:flex;gap:0;padding:24px;background:var(--us-shell,#fffdf7);border:1px solid var(--us-line,#d9e1e9);border-radius:17px;box-shadow:none;overflow:hidden}
+/* 下面两处 background 的 !important 用于压过 deepseek-life.css 对
+   .us-head/.us-card/.us-kpi 的 !important 背景，属于必要覆盖。 */
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-head{padding-bottom:22px;background:transparent!important}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-body{gap:0}
-html[data-theme-id] #ah-maintenance-host #usage-dialog :is(.us-card,.us-kpi,.us-budget-block,.us-budget-pill,.us-bucket,.us-provider-cell){background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;margin:0}
+html[data-theme-id] #ah-maintenance-host #usage-dialog :is(.us-card,.us-kpi,.us-budget-block,.us-budget-pill,.us-bucket,.us-provider-cell){background:transparent!important;border:0;border-radius:0;box-shadow:none;margin:0}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-hero-grid{gap:0;grid-template-columns:minmax(210px,.85fr) minmax(320px,1.15fr);padding:24px 0 20px;border-bottom:1px solid var(--us-line)}
-html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget-hero{padding:0 28px 0 0;border-right:1px solid var(--us-line)!important;gap:16px}
+html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget-hero{padding:0 28px 0 0;border-right:1px solid var(--us-line);gap:16px}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget{padding:0 0 0 28px}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget-block{padding:9px 0}
-html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget-block+.us-budget-block{border-top:1px solid var(--us-line)!important;padding-top:20px;margin-top:8px}
+html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget-block+.us-budget-block{border-top:1px solid var(--us-line);padding-top:20px;margin-top:8px}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget-pills{gap:0;margin-top:6px}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget-pill{padding:5px 12px 5px 0}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-subfold{border:0;border-radius:0;border-top:1px solid var(--us-line);background:transparent;margin-top:10px}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-subfold summary{padding:13px 0}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-kpis{gap:0;padding:22px 0;border-bottom:1px solid var(--us-line)}
-html[data-theme-id] #ah-maintenance-host #usage-dialog .us-kpi{padding:2px 20px;border-right:1px solid var(--us-line)!important}.us-kpi:last-child{border-right:0!important}
+html[data-theme-id] #ah-maintenance-host #usage-dialog .us-kpi{padding:2px 20px;border-right:1px solid var(--us-line)}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-kpi:first-child{padding-left:0}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-overview .us-card{padding:24px 0}
-html[data-theme-id] #ah-maintenance-host #usage-dialog :is(.us-provider,.us-fold){padding:22px 0;border-top:1px solid var(--us-line)!important}
+html[data-theme-id] #ah-maintenance-host #usage-dialog :is(.us-provider,.us-fold){padding:22px 0;border-top:1px solid var(--us-line)}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-breakdowns{gap:30px;border-top:1px solid var(--us-line)}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-breakdowns .us-card{padding:24px 0}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-provider-grid{gap:20px}
 @media(max-width:1100px){html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-nav{width:180px;padding-top:108px}.reference-card{padding:13px 15px}.reference-card h4{font-size:14px;margin-bottom:12px}.reference-status-copy strong{font-size:21px}.reference-card::after{width:60px;height:60px}}
 @media(max-height:720px){html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-aside{gap:10px;padding-top:43px}.reference-card{padding-top:12px;padding-bottom:12px}.reference-card h4{margin-bottom:10px;padding:5px 11px}.reference-quick-button{min-height:65px}.reference-activity-row{padding:9px 0}.reference-token-number strong{font-size:27px}}
-@media(max-width:960px){html[data-theme-id] #ah-maintenance-host #usage-dialog .us-hero-grid{grid-template-columns:1fr}html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget-hero{border-right:0!important;padding:0 0 22px}html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget{padding:22px 0 0;border-top:1px solid var(--us-line)!important}html[data-theme-id] #ah-maintenance-host #usage-dialog{padding:20px}.reference-status-copy small{font-size:11px}}
+@media(max-width:960px){html[data-theme-id] #ah-maintenance-host #usage-dialog .us-hero-grid{grid-template-columns:1fr}html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget-hero{border-right:0;padding:0 0 22px}html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget{padding:22px 0 0;border-top:1px solid var(--us-line)}html[data-theme-id] #ah-maintenance-host #usage-dialog{padding:20px}.reference-status-copy small{font-size:11px}}
 @media(max-width:760px){html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-nav{width:64px;padding-top:82px}html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-aside{width:230px;margin-right:6px}html[data-theme-id="deepseek-life"] #admin-shell[data-page="overview"] .ah-brand{left:16px;top:18px;width:44px}.reference-quick-actions{gap:7px}html[data-theme-id] #ah-maintenance-host #usage-dialog .us-kpi{padding:12px 8px}html[data-theme-id] #ah-maintenance-host #usage-dialog .us-kpis{grid-template-columns:1fr 1fr}}
 
-html[data-theme-id] #ah-maintenance-host #usage-dialog :is(.us-pill-stat,.us-budget-facts){border:0!important;background:transparent!important;border-radius:0;box-shadow:none;padding:4px 10px 4px 0}
+html[data-theme-id] #ah-maintenance-host #usage-dialog :is(.us-pill-stat,.us-budget-facts){border:0;background:transparent;border-radius:0;box-shadow:none;padding:4px 10px 4px 0}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-facts-fold{margin-top:14px}
 
 /* Reference proportions on a roomy desktop; shorter windows stay compact. */
@@ -78,9 +108,9 @@ html[data-theme-id] #ah-maintenance-host #usage-dialog .us-facts-fold{margin-top
 /* Keep the continuous budget panel compact, without empty form/status gaps. */
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget .us-card-head{margin-bottom:6px}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget-block{padding:3px 0}
-html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget-block form{margin:0!important;gap:8px}
+html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget-block form{margin:0;gap:8px}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget-block+.us-budget-block{padding-top:14px;margin-top:8px}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget .us-status{margin:5px 0}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget .us-status:empty{display:none}
 html[data-theme-id] #ah-maintenance-host #usage-dialog .us-budget .us-budget-preview{margin:6px 0;padding:0;border:0;background:transparent}
-html[data-theme-id] #ah-maintenance-host #usage-dialog .us-kpi:last-child{border-right:0!important}
+html[data-theme-id] #ah-maintenance-host #usage-dialog .us-kpi:last-child{border-right:0}

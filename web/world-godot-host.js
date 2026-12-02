@@ -14,6 +14,9 @@
     front_yard_afternoon_tea: ['yard_tea_table', 'gazebo_tea', 'front_yard'],
     front_yard_mailbox: ['mailbox', 'reading_reply', 'front_yard'],
     orchard_harvest: ['orchard_trees', 'harvesting_crops', 'back_yard'],
+    plant_orchard: ['orchard_trees', 'watering_plants', 'back_yard'],
+    water_orchard: ['orchard_trees', 'watering_plants', 'back_yard'],
+    uproot_orchard: ['orchard_trees', 'watering_plants', 'back_yard'],
     rain_barrel_water: ['rain_barrel', 'watering_plants', 'back_yard'],
   };
   const farmAnchors = {
@@ -55,6 +58,9 @@
     item_dish_carrot_cake: '脆甜胡萝卜小蛋糕',
     item_dish_pear_pie: '蜂蜜烤梨派',
     item_dish_plum_tart: '紫李果酱挞',
+    item_dish_peach_tart: '蜜桃奶油塔',
+    item_dish_cherry_pie: '樱桃果酱派',
+    item_dish_orange_tea: '香橙蜂蜜茶',
   };
   const arrivals = {
     house_1f: ['front_yard', 'portal_house_door'],
@@ -63,12 +69,20 @@
     house_2f: ['front_yard', 'portal_stairs_up'],
   };
   const origin = location.origin;
-  let root, frame, bond, vitality, hydration, satiety, coinsEl, weather, cravingEl, timelineBtn, timelineDrawer, asideBtn, status, timer, state, scope;
+  const KEEPALIVE_LIMIT_BYTES = 65536;
+  const SAVE_WARN_BYTES = 50 * 1024;
+  const AUTO_SAVE_INTERVAL_MS = 30000;
+  const RESTART_WINDOW_MS = 30000;
+  const MAX_AUTO_RESTARTS = 2;
+  const LOAD_TIMEOUT_MS = 25000;
+  const textEncoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+  let root, frame, bond, vitality, hydration, satiety, coinsEl, weather, cravingEl, timelineBtn, timelineDrawer, asideBtn, status, timer, autoSaveTimer, loadTimeoutTimer, state, scope;
   let shown = false, active = false, visible = false, ready = false, probing = false;
   let polling = false, initializing = false, engineReady = false, lastPoll = 0, generation = 0, unloading = false;
   let actorScene = 'house_1f', writes = Promise.resolve();
-  let latestRevision = 0, saveInFlight = false, inFlightBaseRev = null, pendingSave = null;
-  let lastIntentSeq = -1, lastEventId = 0, timelineOpen = false;
+  let latestRevision = 0, saveInFlight = false, inFlightBaseRev = null, pendingSave = null, saveSizeWarned = false;
+  let lastIntentSeq = -1, lastEventId = 0, timelineOpen = false, timelineSeq = 0;
+  let autoRestartTimestamps = [], restartBlocked = false;
   const flushedSyncEchoes = new Map();
   const sentCmdIds = new Set();
   const hiddenAllowedEvents = new Set([
@@ -119,6 +133,53 @@
     return typeof text === 'string' && /(正在做.*梦|呼…….*休息中)/.test(text);
   };
   const eventStorageKey = sc => 'fabula_world_last_event_id:' + (sc || 'default');
+  const pendingSaveStorageKey = sc => 'fabula_world_pending_save:' + (sc || 'default');
+  function byteLength(text) {
+    if (textEncoder) return textEncoder.encode(text).length;
+    return new Blob([text]).size;
+  }
+  function stashUnloadSave(sc, record) {
+    if (!sc || !record) return;
+    try { localStorage.setItem(pendingSaveStorageKey(sc), JSON.stringify(record)); }
+    catch {}
+  }
+  function loadUnloadSave(sc) {
+    if (!sc) return null;
+    try {
+      const raw = localStorage.getItem(pendingSaveStorageKey(sc));
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return obj(parsed) && obj(parsed.data) ? parsed : null;
+    } catch { return null; }
+  }
+  function clearUnloadSave(sc) {
+    if (!sc) return;
+    try { localStorage.removeItem(pendingSaveStorageKey(sc)); } catch {}
+  }
+  function clearLoadTimeout() {
+    if (loadTimeoutTimer != null) {
+      clearTimeout(loadTimeoutTimer);
+      loadTimeoutTimer = null;
+    }
+  }
+  function formatTimelineTime(raw) {
+    if (raw == null || raw === '') return '--:--';
+    let dt = null;
+    if (typeof raw === 'number' && Number.isFinite(raw)) {
+      dt = new Date(raw > 1e12 ? raw : raw * 1000);
+    } else if (typeof raw === 'string') {
+      const trimmed = raw.trim();
+      if (!trimmed) return '--:--';
+      if (/^\d+(\.\d+)?$/.test(trimmed)) {
+        const num = Number(trimmed);
+        dt = new Date(num > 1e12 ? num : num * 1000);
+      } else {
+        dt = new Date(trimmed);
+      }
+    }
+    if (!dt || Number.isNaN(dt.getTime())) return '--:--';
+    return dt.toTimeString().slice(0, 5);
+  }
   function loadLastEventId(sc) {
     try { return Math.max(0, Number(localStorage.getItem(eventStorageKey(sc))) || 0); }
     catch { return 0; }
@@ -134,7 +195,23 @@
     if (cls) n.className = cls;
     return n;
   }
-  function tell(text) { if (status) { status.textContent = text; status.hidden = !text; } }
+  function tell(text, opts = null) {
+    if (!status) return;
+    status.textContent = '';
+    if (!text) {
+      status.hidden = true;
+      return;
+    }
+    status.append(el('span', text));
+    if (opts?.retry) {
+      const btn = el('button', '重新加载小世界', 'gw-tl-btn');
+      btn.type = 'button';
+      btn.style.marginLeft = '0.75rem';
+      btn.onclick = () => restart('manual');
+      status.append(btn);
+    }
+    status.hidden = false;
+  }
   async function api(path, method = 'GET', data, keepalive = false, extraHeaders = null) {
     if (mock()) throw Error('请关闭模拟模式以进入角色的小世界。');
     const headers = { 'x-tulpa-ui': '1' };
@@ -142,11 +219,17 @@
     if (scope) headers['x-fabula-world-scope'] = scope;
     if (extraHeaders && obj(extraHeaders)) Object.assign(headers, extraHeaders);
     const body = data === undefined ? undefined : JSON.stringify(data);
-    const useKeepalive = Boolean(keepalive && body !== undefined && new Blob([body]).size < 65536);
+    const bodySize = body === undefined ? 0 : byteLength(body);
+    const useKeepalive = Boolean(keepalive && body !== undefined && bodySize < KEEPALIVE_LIMIT_BYTES);
     const fetchOpts = { method, headers, body, cache: 'no-store', keepalive: useKeepalive };
-    if (!useKeepalive || !unloading) fetchOpts.signal = AbortSignal.timeout(20000);
+    if (!unloading) fetchOpts.signal = AbortSignal.timeout(20000);
     const res = await fetch('/api/admin/world/' + path, fetchOpts);
-    const result = await res.json();
+    const rawText = await res.text();
+    let result = {};
+    if (rawText) {
+      try { result = JSON.parse(rawText); }
+      catch { result = { detail: rawText.slice(0, 200) }; }
+    }
     if (!res.ok) throw Object.assign(Error(result.detail || '小世界请求失败（' + res.status + '）'), { result });
     return result;
   }
@@ -196,7 +279,7 @@
   }
   function update(s, explicitLine = '', initial = false, local = false) {
     if (!s || (state && s.server_time < state.server_time)) return;
-    if (s.godot_scope && scope && scope !== s.godot_scope) { restart(); return; }
+    if (s.godot_scope && scope && scope !== s.godot_scope) { restart('scope_mismatch'); return; }
     const previous = state;
     state = { ...state, ...s };
     const cravingName = enrichForGodot(state);
@@ -259,19 +342,44 @@
     const gen = generation;
     initializing = true;
     try {
-      const [s, save] = await Promise.all([readState(), api('godot-save')]);
+      let [s, saveData] = await Promise.all([readState(), api('godot-save')]);
       if (gen !== generation) return;
-      if (s.godot_scope !== save.scope) { restart(); return; }
-      scope = save.scope;
-      latestRevision = Number(save.revision) || 0;
+      if (s.godot_scope !== saveData.scope) { restart('scope_mismatch'); return; }
+      scope = saveData.scope;
+      latestRevision = Number(saveData.revision) || 0;
+      const recovered = loadUnloadSave(scope);
+      if (recovered) {
+        if (Number(recovered.base_revision) === latestRevision) {
+          try {
+            const ack = await api('godot-save', 'PUT', {
+              schema_version: '1.0',
+              base_revision: latestRevision,
+              data: recovered.data,
+            }, false);
+            if (gen !== generation) return;
+            latestRevision = Math.max(latestRevision, Number(ack.revision) || latestRevision);
+            saveData = { ...saveData, revision: latestRevision, data: recovered.data };
+            clearUnloadSave(scope);
+          } catch (recoverErr) {
+            if (gen !== generation) return;
+            if (recoverErr.result?.latest) {
+              saveData = recoverErr.result.latest;
+              latestRevision = Number(saveData.revision) || latestRevision;
+              clearUnloadSave(scope);
+            }
+          }
+        } else {
+          clearUnloadSave(scope);
+        }
+      }
       lastEventId = loadLastEventId(scope);
-      actorScene = normZone(s.character?.zone_id || save.data?.xingtang_scene || save.data?.current_scene || actorScene);
-      const savedActivity = String(save.data?.xingtang?.activity || '');
+      actorScene = normZone(s.character?.zone_id || saveData.data?.xingtang_scene || saveData.data?.current_scene || actorScene);
+      const savedActivity = String(saveData.data?.xingtang?.activity || '');
       const savedSleeping = actorScene === 'house_2f' && savedActivity === 'house_2f_sleep';
       update(s, '', true);
       ready = true;
       lastPoll = Date.now();
-      send('init_session', { state, save, active: visible });
+      send('init_session', { state, save: saveData, active: visible });
       await replayMissedEvents(gen);
       if (gen !== generation) return;
       send('visibility_changed', { active: visible });
@@ -287,7 +395,7 @@
     finally { if (gen === generation) initializing = false; }
   }
   async function poll(force = false) {
-    if (!visible) return;
+    if (!visible || restartBlocked) return;
     if (mock()) { tell('请关闭模拟模式以进入角色的小世界。'); return; }
     if (!frame) { await probe(); return; }
     if (!ready) { if (engineReady) await init(); return; }
@@ -311,7 +419,7 @@
   function lifecycle() {
     if (!root) return;
     root.hidden = !shown;
-    if (mock() && frame) restart();
+    if (mock() && frame) restart('mock_mode');
     const next = shown && active && !document.hidden;
     if (visible === next) return;
     const wasVisible = visible;
@@ -319,23 +427,55 @@
     if (wasVisible && !visible) flush(false);
     send('visibility_changed', { active: visible });
     clearInterval(timer);
+    clearInterval(autoSaveTimer);
     if (visible) {
-      void poll(true);
+      if (!restartBlocked) void poll(true);
       timer = setInterval(() => void poll(), 8000);
+      autoSaveTimer = setInterval(() => {
+        if (visible && ready && !unloading && !saveInFlight) flush(false);
+      }, AUTO_SAVE_INTERVAL_MS);
     }
   }
-  function restart() {
+  function restart(reason = 'auto') {
+    const isManual = reason === 'manual';
+    const isTeardown = reason === 'destroy' || reason === 'mock_mode';
+    if (isManual) {
+      autoRestartTimestamps = [];
+      restartBlocked = false;
+    } else if (!isTeardown) {
+      const now = Date.now();
+      autoRestartTimestamps = autoRestartTimestamps.filter(ts => now - ts < RESTART_WINDOW_MS);
+      if (autoRestartTimestamps.length >= MAX_AUTO_RESTARTS) {
+        restartBlocked = true;
+        ++generation;
+        ++timelineSeq;
+        clearLoadTimeout();
+        clearInterval(autoSaveTimer);
+        frame?.remove(); frame = null; state = null; scope = null;
+        ready = probing = initializing = polling = engineReady = false;
+        latestRevision = 0; saveInFlight = false; inFlightBaseRev = null; pendingSave = null; saveSizeWarned = false;
+        lastIntentSeq = -1;
+        flushedSyncEchoes.clear();
+        sentCmdIds.clear();
+        tell('检测到小世界档案作用域连续不一致，已暂停自动重载以防资源耗尽。请确认角色状态后手动重试。', { retry: true });
+        return false;
+      }
+      autoRestartTimestamps.push(now);
+    }
     ++generation;
+    ++timelineSeq;
+    clearLoadTimeout();
     frame?.remove(); frame = null; state = null; scope = null;
     ready = probing = initializing = polling = engineReady = false;
-    latestRevision = 0; saveInFlight = false; inFlightBaseRev = null; pendingSave = null;
+    latestRevision = 0; saveInFlight = false; inFlightBaseRev = null; pendingSave = null; saveSizeWarned = false;
     lastIntentSeq = -1;
     flushedSyncEchoes.clear();
     sentCmdIds.clear();
-    if (visible) void probe();
+    if (visible && !isTeardown && !restartBlocked) void probe();
+    return true;
   }
   async function probe() {
-    if (probing || frame || !root) return;
+    if (probing || frame || !root || restartBlocked) return;
     const gen = generation;
     probing = true;
     try {
@@ -357,10 +497,24 @@
         if (hostParams.get(k) === '1') devParams.set(k, '1');
       }
       const q = devParams.toString();
+      frame.addEventListener('error', () => {
+        if (gen !== generation) return;
+        clearLoadTimeout();
+        tell('星糖小世界页面加载失败，请检查本地资源文件是否完整。', { retry: true });
+      });
       frame.src = q ? (info.entry_url + (info.entry_url.includes('?') ? '&' : '?') + q) : info.entry_url;
       root.append(frame);
       tell('正在加载星糖小世界…');
-    } catch (err) { if (gen === generation) tell(err.message); }
+      clearLoadTimeout();
+      loadTimeoutTimer = setTimeout(() => {
+        loadTimeoutTimer = null;
+        if (gen !== generation || engineReady || ready || !frame) return;
+        tell(
+          '星糖小世界加载超过 25 秒仍未完成握手（约 140 MB 游戏包）。请检查硬件加速/WebGL 是否开启或稍后重试。',
+          { retry: true }
+        );
+      }, LOAD_TIMEOUT_MS);
+    } catch (err) { if (gen === generation) tell(err.message, { retry: true }); }
     finally { if (gen === generation) probing = false; }
   }
   function enqueueSave(p, gen, immediate = false) {
@@ -374,16 +528,36 @@
     const useSupersede = immediate && saveInFlight && inFlightBaseRev != null;
     const baseRevision = useSupersede ? inFlightBaseRev : Math.max(Number(p.base_revision) || 0, latestRevision);
     const extraHeaders = useSupersede ? { 'x-fabula-supersede-revision': String(inFlightBaseRev) } : null;
+    const savePayload = {
+      schema_version: '1.0',
+      base_revision: baseRevision,
+      data: p.data,
+    };
+    const saveBytes = byteLength(JSON.stringify(savePayload));
+    const currentScope = scope;
+    if (saveBytes >= SAVE_WARN_BYTES) {
+      if (!saveSizeWarned && !unloading) {
+        saveSizeWarned = true;
+        tell(`当前小世界存档约 ${(saveBytes / 1024).toFixed(1)} KB（接近 64 KB 关窗保活上限），已启用定时自动落盘与关窗本地防丢兜底。`);
+      }
+    } else if (saveBytes < SAVE_WARN_BYTES * 0.9) {
+      saveSizeWarned = false;
+    }
+    if ((unloading || immediate) && saveBytes >= KEEPALIVE_LIMIT_BYTES && currentScope) {
+      stashUnloadSave(currentScope, {
+        scope: currentScope,
+        base_revision: baseRevision,
+        data: p.data,
+        saved_at: Date.now(),
+      });
+    }
     if (!immediate) {
       saveInFlight = true;
       inFlightBaseRev = baseRevision;
     }
     try {
-      const ack = await api('godot-save', 'PUT', {
-        schema_version: '1.0',
-        base_revision: baseRevision,
-        data: p.data,
-      }, true, extraHeaders);
+      const ack = await api('godot-save', 'PUT', savePayload, true, extraHeaders);
+      clearUnloadSave(currentScope);
       if (gen === generation) {
         latestRevision = Math.max(latestRevision, Number(ack.revision) || 0);
         const ackPayload = p.save_seq != null ? { ...ack, save_seq: p.save_seq } : ack;
@@ -391,8 +565,9 @@
       }
     } catch (err) {
       if (gen !== generation) return;
-      if (err.result?.error_code === 'save_scope_changed') { restart(); return; }
+      if (err.result?.error_code === 'save_scope_changed') { clearUnloadSave(currentScope); restart('scope_changed'); return; }
       if (err.result?.latest) {
+        clearUnloadSave(currentScope);
         const latest = err.result.latest;
         latestRevision = Number(latest.revision) || 0;
         send('save_loaded', latest);
@@ -439,6 +614,7 @@
           if (res.state) update(res.state, res.line || '', false, true);
         }
       } catch (err) {
+        if (cmdId) sentCmdIds.delete(cmdId);
         if (gen === generation && !unloading) {
           send('command_result', {
             cmd_id: cmdId,
@@ -503,8 +679,14 @@
     if (!frame || e.source !== frame.contentWindow || e.origin !== origin || !obj(m) ||
         m.channel !== channel || m.v !== 1 || !obj(m.payload) || mock()) return;
     if (m.type === 'world_ready') {
+      clearLoadTimeout();
       if (m.payload.scene) actorScene = normZone(m.payload.scene);
       engineReady = true; void init(); return;
+    }
+    if (m.type === 'world_load_error') {
+      clearLoadTimeout();
+      tell('星糖小世界引擎启动失败：' + String(m.payload.message || '请检查硬件加速/WebGL 设置。'), { retry: true });
+      return;
     }
     if (!ready) return;
     if (consumeFlushedEcho(m.type, m.payload)) return;
@@ -515,8 +697,10 @@
   }
   async function refreshTimeline() {
     if (!timelineDrawer || !timelineOpen) return;
+    const seq = ++timelineSeq;
     try {
       const data = await api('timeline?limit=40');
+      if (seq !== timelineSeq || !timelineOpen || !timelineDrawer) return;
       timelineDrawer.textContent = '';
       const head = el('div', null, 'gw-tl-head');
       head.append(el('strong', '星糖今日时间线'));
@@ -532,8 +716,7 @@
         list.append(el('li', '今天还没有新的时间线记录。', 'gw-tl-empty'));
       } else {
         for (const item of items) {
-          const dt = new Date((Number(item.created_at) || 0) * 1000);
-          const hhmm = dt.toTimeString().slice(0, 5);
+          const hhmm = formatTimelineTime(item.created_at);
           const li = el('li', null, 'gw-tl-item');
           li.append(el('span', hhmm, 'gw-tl-time'), el('span', item.category || '', 'gw-tl-cat'), el('span', item.title || '', 'gw-tl-title'));
           list.append(li);
@@ -541,7 +724,8 @@
       }
       timelineDrawer.append(list);
     } catch (err) {
-      if (timelineDrawer) timelineDrawer.textContent = '时间线加载失败：' + err.message;
+      if (seq !== timelineSeq || !timelineOpen || !timelineDrawer) return;
+      timelineDrawer.textContent = '时间线加载失败：' + err.message;
     }
   }
   function syncAsideButton() {
@@ -588,6 +772,7 @@
   function flush(immediate = true) {
     if (!ready || !frame || mock()) return;
     const win = frame.contentWindow;
+    if (!win) return;
     const gen = generation;
     const onFlushEvent = e => {
       const evType = e.detail?.event_type;
@@ -609,11 +794,15 @@
     try { win.on_fabula_event?.('flush_save', {}); }
     finally { win.removeEventListener('fabula-world-event', onFlushEvent); }
   }
-  window.addEventListener('beforeunload', () => { unloading = true; flush(true); });
+  window.addEventListener('beforeunload', () => { flush(true); });
   window.addEventListener('pagehide', () => { unloading = true; flush(true); });
   window.addEventListener('pageshow', () => { unloading = false; });
+  window.addEventListener('focus', () => { unloading = false; });
   window.addEventListener('message', e => { if (!unloading) receive(e); });
-  document.addEventListener('visibilitychange', lifecycle);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) unloading = false;
+    lifecycle();
+  });
   window.TulpaWorldStage = {
     mount,
     syncAsideButton,
@@ -622,8 +811,9 @@
     refresh() { lifecycle(); syncAsideButton(); return poll(); },
     worldGroup,
     destroy() {
-      flush(true); visible = shown = active = false; clearInterval(timer);
-      restart(); root?.remove(); root = null;
+      flush(true); visible = shown = active = false;
+      clearInterval(timer); clearInterval(autoSaveTimer); clearLoadTimeout();
+      restart('destroy'); root?.remove(); root = null;
     },
   };
 })();

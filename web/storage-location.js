@@ -55,7 +55,12 @@
     section.append(move);
     host.append(section);
 
-    let plan = null;
+    let plan = null, previewSeq = 0, previewInflight = 0;
+    input.addEventListener('input', () => {
+      plan = null;
+      migrateBtn.disabled = true;
+      previewSeq += 1;
+    });
     const renderStatus = s => {
       path.textContent = s.path || '未知';
       details.replaceChildren();
@@ -70,7 +75,7 @@
       for (const [key, value] of rows) {
         details.append(node('dt', key), node('dd', value));
       }
-      if (s.pending_restart) details.append(node('dt', '待重启'), node('dd', '位置已记录到 ' + (s.recorded || '新位置') + '；请完全退出并重新打开 Fabula。'));
+      if (s.pending_restart || s.writes_frozen) details.append(node('dt', '待重启'), node('dd', '位置已记录到 ' + (s.recorded || '新位置') + '；已暂停旧目录写入与发送，请完全退出并重新打开 Fabula。'));
       repairBtn.hidden = !s.fallback && !s.warning;
     };
     const load = async () => {
@@ -78,21 +83,28 @@
       catch (error) { path.textContent = '读取失败：' + error.message; }
     };
     openBtn.onclick = async () => {
+      openBtn.disabled = true;
       try { await request('/open', 'POST', {}); }
       catch (error) { previewBox.append(node('p', '打开目录失败：' + error.message, 'ob-note err')); }
+      finally { openBtn.disabled = false; }
     };
     refreshBtn.onclick = () => void load();
     repairBtn.onclick = async () => {
       if (!confirm('把可用数据目录写回位置记录？不会复制或删除文件。')) return;
+      repairBtn.disabled = true;
       try { const r = await request('/repair', 'POST', {}); previewBox.append(node('p', '已修复：' + (r.path || '') + ' ' + (r.note || ''), 'ob-note')); await load(); }
       catch (error) { previewBox.append(node('p', '修复失败：' + error.message, 'ob-note err')); }
+      finally { repairBtn.disabled = false; }
     };
     previewBtn.onclick = async () => {
+      const seq = ++previewSeq;
+      previewInflight += 1; previewBtn.disabled = true;
       previewBox.replaceChildren(); plan = null; migrateBtn.disabled = true;
       const folder = input.value.trim();
-      if (!folder) { previewBox.append(node('p', '请填写新的数据位置。', 'ob-note err')); return; }
       try {
+        if (!folder) { previewBox.append(node('p', '请填写新的数据位置。', 'ob-note err')); return; }
         const result = await request('/preview', 'POST', { folder });
+        if (seq !== previewSeq) return;
         plan = result;
         const box = node('div');
         box.append(node('p', '目标可用：' + result.target, 'ob-note ok'),
@@ -100,7 +112,13 @@
           node('p', result.note || '', 'ob-note'));
         const list = node('ul', undefined, 'storage-scope'); (result.scope || []).forEach(row => list.append(node('li', row))); box.append(list);
         previewBox.append(box); migrateBtn.disabled = false;
-      } catch (error) { previewBox.append(node('p', '目标不可用：' + error.message, 'ob-note err')); }
+      } catch (error) {
+        if (seq !== previewSeq) return;
+        previewBox.append(node('p', '目标不可用：' + error.message, 'ob-note err'));
+      } finally {
+        previewInflight -= 1;
+        if (!previewInflight) previewBtn.disabled = false;
+      }
     };
     migrateBtn.onclick = async () => {
       if (!plan) return;

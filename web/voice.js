@@ -1,4 +1,14 @@
 'use strict';
+// 独立请求封装：旧 watchApi 已在重构中删除，避免语音面板与转写按钮触发 ReferenceError。
+async function voiceApi(path, body, method = 'POST') {
+  const response = await fetch(path, body === undefined ? { cache: 'no-store' } : {
+    method, cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  let value = null;
+  try { value = await response.json(); } catch { value = null; }
+  if (!response.ok) throw Error(value && typeof value.detail === 'string' ? value.detail : '语音请求失败（' + response.status + '）');
+  return value;
+}
 const voiceLabels={unprepared:'尚未转写',prepared:'音频可播放 · 尚未转写',queued:'已排队',running:'本地处理中',ready:'转写完成',failed:'转写失败 · 可重试',missing:'媒体不可用 · 本机未找到原音频'};
 function renderVoice(mid,value) {
   const box=document.createElement('div');box.className='voice-message';
@@ -12,17 +22,17 @@ function renderVoice(mid,value) {
     if(!v.playable) button('准备播放（不转写）','prepare',actions,busy);
     button(v.status==='ready'?'重新检查转写（优先复用缓存）':['failed','missing'].includes(v.status)?'重试本地转写':'转写语音','transcribe',actions,busy);
     box.append(actions);
-    if(busy) setTimeout(async()=>{if(!box.isConnected||!$('chat-dialog').open)return;try{render(await watchApi('/api/voice/'+mid));}catch(e){label.textContent=e.message;}},1500);
+    if(busy) setTimeout(async()=>{if(!box.isConnected||!$('chat-dialog').open)return;try{render(await voiceApi('/api/voice/'+mid));}catch(e){label.textContent=e.message;}},1500);
   }
   function button(text,action,parent,busy) {
     const b=document.createElement('button');b.className='source-button';b.textContent=text;b.disabled=busy;
-    b.onclick=async()=>{b.disabled=true;try{render(await watchApi('/api/voice/'+mid,{action,retry:true}));}catch(e){toast(e.message);b.disabled=false;}};parent.append(b);
+    b.onclick=async()=>{b.disabled=true;try{render(await voiceApi('/api/voice/'+mid,{action,retry:true}));}catch(e){toast(e.message);b.disabled=false;}};parent.append(b);
   }
   render(value);return box;
 }
 async function loadVoiceSettings(keepDraft=false) {
   try {
-    const v=await watchApi('/api/voice/settings');
+    const v=await voiceApi('/api/voice/settings');
     if(!keepDraft)$('voice-strategy').value=v.strategy;
     $('voice-status').textContent=(v.local_asr_ready?`本地模型 ${v.model}`:'本地 ASR 尚未准备')+` · 队列 ${v.queued} 条 · 已转写 ${v.counts.ready||0} 条`+
       (v.discovery.running?' · 正在发现语音…':v.discovery.error?' · '+v.discovery.error:v.discovery.result?` · 最近发现 ${v.discovery.result.found} 条，新增 ${v.discovery.result.imported} 条`+(v.discovery.result.enqueued!==undefined?`，排队 ${v.discovery.result.enqueued} 条`:''):'');
@@ -30,13 +40,14 @@ async function loadVoiceSettings(keepDraft=false) {
   }catch(e){$('voice-status').textContent=e.message;}
 }
 $('voice-settings').addEventListener('toggle',()=>{if($('voice-settings').open)void loadVoiceSettings();});
-$('voice-save').onclick=async()=>{try{await watchApi('/api/voice/settings',{strategy:$('voice-strategy').value},'PUT');await loadVoiceSettings();toast('语音设置已保存');}catch(e){toast(e.message);}};
+$('voice-save').onclick=async()=>{try{await voiceApi('/api/voice/settings',{strategy:$('voice-strategy').value},'PUT');await loadVoiceSettings();toast('语音设置已保存');}catch(e){toast(e.message);}};
 async function backfillVoice(transcribe) {
   const p=$('voice-platform').value,start=$('read-'+p+'-start').value,end=$('read-'+p+'-end').value;
   try {
     if(!start||!end)throw new Error('请先填写上方对应平台的起止日期');
+    if(typeof clientReadScope!=='function')throw new Error('当前版本已停用批量补转写入口');
     const scope=clientReadScope()[p];if(!scope.enabled)throw new Error('请先启用该平台');
-    await watchApi('/api/voice/backfill',{platform:p,start,end,conversations:scope.conversations,transcribe});
+    await voiceApi('/api/voice/backfill',{platform:p,start,end,conversations:scope.conversations,transcribe});
     await loadVoiceSettings(true);
   }catch(e){toast(e.message);}
 }

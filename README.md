@@ -102,11 +102,14 @@ python -m unittest tests.test_snowluma_binding
 python -m unittest tests.test_m2_3_e2e
 python -m unittest tests.test_m3_1_feed
 python -m unittest tests.test_godot_save
-python -m unittest tests.test_stage_interaction
-python -m unittest tests.test_data_folder
-python -m unittest tests.test_onebot_cache
-python -m unittest tests.test_storage_location
-python -m unittest tests.test_web_reader
+python -m unittest tests.test_review_fixes_20261129
+python -m unittest tests.test_data_delete_and_settings
+python -m unittest tests.test_desktop_lifecycle
+python -m unittest tests.test_memory_and_controller_smoke
+python -m unittest tests.test_three_reply_triggers
+python -m unittest tests.test_gemini_provider
+python -m unittest tests.test_vertex_provider
+python -m unittest tests.test_v3_wave4_orchard
 ```
 
 `test_world_upgrade_v2.py` 有两个用例依赖 monorepo 的 `shared/` 目录（manifest 与契约），独立仓库中会自动跳过。`scripts/test_*.py` 是独立回归脚本，可直接用 Python 运行。

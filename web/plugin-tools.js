@@ -55,9 +55,22 @@
 
     let cachedInsights = null;
 
+    function withBusy(btn, fn) {
+      return async () => {
+        if (btn.disabled) return;
+        btn.disabled = true;
+        try {
+          await fn();
+        } finally {
+          if (root.isConnected) btn.disabled = false;
+        }
+      };
+    }
+
     async function refreshInsights() {
       try {
         const data = await api('/insights', 'GET');
+        if (!root.isConnected) return;
         cachedInsights = data;
         statusLine.textContent = '插件状态已更新（' + new Date().toLocaleTimeString() + '）。';
         renderSummary(data);
@@ -167,7 +180,7 @@
       posterList.append(row);
     }
 
-    btnGroupPoster.onclick = async () => {
+    btnGroupPoster.onclick = withBusy(btnGroupPoster, async () => {
       posterStatus.textContent = '正在统计今日消息并渲染高分辨率海报…';
       try {
         const res = await api('/poster', 'POST', {
@@ -176,15 +189,16 @@
           date: dateInput.value || '',
           theme: themeSel.value,
         });
+        if (!root.isConnected) return;
         posterStatus.textContent = '群聊日报海报已生成（' + res.filename + '，共统计 ' + (res.stats?.total_messages ?? 0) + ' 条消息）。';
         showPosterResult(res);
         refreshInsights();
       } catch (e) {
-        posterStatus.textContent = '生成失败：' + e.message;
+        if (root.isConnected) posterStatus.textContent = '生成失败：' + e.message;
       }
-    };
+    });
 
-    btnMorningPoster.onclick = async () => {
+    btnMorningPoster.onclick = withBusy(btnMorningPoster, async () => {
       posterStatus.textContent = '正在获取 60s 早报并渲染海报…';
       try {
         const res = await api('/poster', 'POST', {
@@ -193,25 +207,27 @@
           date: dateInput.value || '',
           theme: themeSel.value,
         });
+        if (!root.isConnected) return;
         posterStatus.textContent = '每日 60s 早报海报已生成（' + res.filename + '）。';
         showPosterResult(res);
         refreshInsights();
       } catch (e) {
-        posterStatus.textContent = '生成早报海报失败：' + e.message;
+        if (root.isConnected) posterStatus.textContent = '生成早报海报失败：' + e.message;
       }
-    };
+    });
 
-    btnMorningText.onclick = async () => {
+    btnMorningText.onclick = withBusy(btnMorningText, async () => {
       posterStatus.textContent = '正在拉取今日 60s 早报…';
       try {
         const res = await api('/briefing', 'POST', { force_refresh: false });
+        if (!root.isConnected) return;
         posterStatus.textContent = res.ok ? '早报获取成功。' : ('未获取成功：' + (res.error || ''));
         posterPreview.replaceChildren(el('pre', res.formatted_text || JSON.stringify(res, null, 2)));
         refreshInsights();
       } catch (e) {
-        posterStatus.textContent = '早报获取失败：' + e.message;
+        if (root.isConnected) posterStatus.textContent = '早报获取失败：' + e.message;
       }
-    };
+    });
 
     workshopSection.id = 'meme-workshop';
     workshopSection.append(el('h3', '3. 本地动态梗图工坊（零费用 · 本机试做预览）'));
@@ -332,40 +348,52 @@
     const stickerOut = el('pre', '等待操作…');
     stickerSection.append(stickerOut);
 
-    btnStarter.onclick = async () => {
+    btnStarter.onclick = withBusy(btnStarter, async () => {
       stickerOut.textContent = '正在写入内置入门表情包并生成 pHash / 语义向量…';
       try {
         const res = await api('/sticker-starter-pack', 'POST', {});
+        if (!root.isConnected) return;
         stickerOut.textContent = JSON.stringify(res, null, 2);
         refreshInsights();
-      } catch (e) { stickerOut.textContent = '失败：' + e.message; }
-    };
-    btnDedupScan.onclick = async () => {
+      } catch (e) {
+        if (root.isConnected) stickerOut.textContent = '失败：' + e.message;
+      }
+    });
+    btnDedupScan.onclick = withBusy(btnDedupScan, async () => {
       stickerOut.textContent = '正在计算并扫描全库 pHash 相似度…';
       try {
         const res = await api('/sticker-dedup', 'POST', { apply: false, max_distance: 5 });
+        if (!root.isConnected) return;
         stickerOut.textContent = JSON.stringify(res, null, 2);
-      } catch (e) { stickerOut.textContent = '扫描失败：' + e.message; }
-    };
-    btnDedupApply.onclick = async () => {
+      } catch (e) {
+        if (root.isConnected) stickerOut.textContent = '扫描失败：' + e.message;
+      }
+    });
+    btnDedupApply.onclick = withBusy(btnDedupApply, async () => {
       if (!confirm('确认清理 pHash 距离 ≤ 5 的重复表情包？每组将保留使用次数最多/体积最大的一张原图。')) return;
       stickerOut.textContent = '正在清理重复表情…';
       try {
         const res = await api('/sticker-dedup', 'POST', { apply: true, max_distance: 5 });
+        if (!root.isConnected) return;
         stickerOut.textContent = JSON.stringify(res, null, 2);
         refreshInsights();
-      } catch (e) { stickerOut.textContent = '清理失败：' + e.message; }
-    };
-    btnImportPack.onclick = async () => {
+      } catch (e) {
+        if (root.isConnected) stickerOut.textContent = '清理失败：' + e.message;
+      }
+    });
+    btnImportPack.onclick = withBusy(btnImportPack, async () => {
       const p = pathInput.value.trim();
       if (!p) { stickerOut.textContent = '请先填写表情包文件夹或 ZIP 的本机路径。'; return; }
       stickerOut.textContent = '正在扫描导入（自动 pHash 去重 + 标签语义索引）…';
       try {
         const res = await api('/sticker-pack-import', 'POST', { path: p, max_files: 300 });
+        if (!root.isConnected) return;
         stickerOut.textContent = JSON.stringify(res, null, 2);
         refreshInsights();
-      } catch (e) { stickerOut.textContent = '导入失败：' + e.message; }
-    };
+      } catch (e) {
+        if (root.isConnected) stickerOut.textContent = '导入失败：' + e.message;
+      }
+    });
 
     // ---- 4. MaiBot 海马体整理 & 链接秒懂测试 ----
     hippoSection.append(el('h3', '5. 海马体话题整理（MaiBot 参照）与链接秒懂测试'));
@@ -403,28 +431,34 @@
       }
     }
 
-    btnHippo.onclick = async () => {
+    btnHippo.onclick = withBusy(btnHippo, async () => {
       linkOut.textContent = '正在压缩归档最近 48 小时的群聊片段…';
       try {
         const res = await api('/hippocampus-consolidate', 'POST', {
           group_id: groupInput.value.trim(),
           lookback_hours: 48,
         });
+        if (!root.isConnected) return;
         renderHippoTopics(res.topics || []);
         linkOut.textContent = '整理完成：新增/更新 ' + res.topics_consolidated + ' 个话题，更新 ' + res.impressions_updated + ' 位群友印象。';
         refreshInsights();
-      } catch (e) { linkOut.textContent = '整理失败：' + e.message; }
-    };
+      } catch (e) {
+        if (root.isConnected) linkOut.textContent = '整理失败：' + e.message;
+      }
+    });
 
-    btnLinkTest.onclick = async () => {
+    btnLinkTest.onclick = withBusy(btnLinkTest, async () => {
       const u = urlInput.value.trim();
       if (!u) { linkOut.textContent = '请输入 HTTPS 链接。'; return; }
       linkOut.textContent = '正在通过 SSRF 安全通道解析链接…';
       try {
         const res = await api('/link-preview', 'POST', { url: u });
+        if (!root.isConnected) return;
         linkOut.textContent = JSON.stringify(res, null, 2);
-      } catch (e) { linkOut.textContent = '解析失败：' + e.message; }
-    };
+      } catch (e) {
+        if (root.isConnected) linkOut.textContent = '解析失败：' + e.message;
+      }
+    });
 
     host.append(root);
     refreshInsights();

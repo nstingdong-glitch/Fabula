@@ -339,7 +339,7 @@
     state.lastUpdate = Date.now();
   }
   function apply(p, key, errKey) {
-    if (p.status === 'fulfilled') { state[key] = p.value; if (errKey) state[errKey] = null; }
+    if (p.status === 'fulfilled') { state[key] = p.value; state[errKey || key + 'Err'] = null; }
     else {
       // Historical records remain inspectable with an explicit stale/error
       // banner. Live state and counters must never masquerade as a fresh read.
@@ -528,9 +528,10 @@
   }
   function mockTag() { return node('span', '模拟', 'ah-mock-tag'); }
 
+  /* 顶栏签名：数据未变时跳过 DOM 更新；仅文本变化时就地改写文本节点 */
+  let topbarSig = null, topbarStruct = null, topbarChipRefs = null;
   function renderTopbar() {
     const strip = $('ah-strip');
-    strip.replaceChildren();
     const rt = state.mock ? MOCK.rt : state.rt;
     const uni = state.mock ? MOCK.uni : state.uni;
     const chats = state.mock ? MOCK.chats : state.chats;
@@ -552,44 +553,61 @@
       const mode = rt.mode === 'auto' ? '可自动运行' : rt.mode === 'observe' ? '只观察' : '人工接管';
       aiText = blockerCount ? '受阻（' + blockerCount + ' 项）' : mode; aiDot = blockerCount ? 'err' : 'ok';
     }
-    const aiChip = chip('AI', aiText, aiDot);
-    strip.append(aiChip);
-    if (state.mock) aiChip.append(mockTag());
-
     // QQ 账号状态（契约 2.1 qq.state：online/offline/unknown/revoked；窗口可见性不代表在线）
-    if(!state.mock){const component=state.daily?.component;strip.append(chip('QQ',component?(component.qq_ready?'账号最近校验就绪':'账号尚未真实就绪'):'状态未采集',component?.qq_ready?'ok':'warn'));}
-    else strip.append(chip('QQ','离线（模拟）','warn'));
-
+    const component = state.daily?.component;
+    const qqText = state.mock ? '离线（模拟）' : component ? (component.qq_ready ? '账号最近校验就绪' : '账号尚未真实就绪') : '状态未采集';
+    const qqDot = state.mock ? 'warn' : component?.qq_ready ? 'ok' : 'warn';
     // 事件接收器（QQ 消息通道的真实可观测状态；与 qq.state 口径不同，均如实显示）
     const receiver = activeReceiver(), rc = receiver && (receiver.state || receiver.status) || '未知';
-    strip.append(chip('事件接收', state.mock ? '离线（模拟）' : (chats ? (rc === 'connected' ? '已连接' : rc) : '待联调'),
-      state.mock ? 'warn' : chats ? (rc === 'connected' ? 'ok' : 'warn') : ''));
-
     // 关键组件（MCP 服务）
     const mcp = state.mock ? MOCK.perm.mcp : (state.perm && state.perm.mcp);
-    strip.append(chip('MCP', state.mock ? '未运行（模拟）' : (mcp ? (mcp.running ? '运行中' : '未运行') : '未知'),
-      state.mock ? 'warn' : mcp && mcp.running ? 'ok' : 'warn'));
-
+    const chips = [
+      { label: 'AI', text: aiText, dot: aiDot, tag: state.mock },
+      { label: 'QQ', text: qqText, dot: qqDot },
+      { label: '事件接收', text: state.mock ? '离线（模拟）' : (chats ? (rc === 'connected' ? '已连接' : rc) : '待联调'),
+        dot: state.mock ? 'warn' : chats ? (rc === 'connected' ? 'ok' : 'warn') : '' },
+      { label: 'MCP', text: state.mock ? '未运行（模拟）' : (mcp ? (mcp.running ? '运行中' : '未运行') : '未知'),
+        dot: state.mock ? 'warn' : mcp && mcp.running ? 'ok' : 'warn' },
+    ];
     // 在途动作（契约 2.1 inflight；UNKNOWN 是真实状态，不掩盖）
     if (uni && uni.inflight && !state.mock) {
       const inf = uni.inflight;
       const total = (inf.actions || 0) + (inf.operations || 0) + (inf.sessions || 0) + (inf.plans || 0);
-      strip.append(chip('在途', total ? total + ' 项' + (inf.unknown ? '（回执未知 ' + inf.unknown + '）' : '') : '无', total ? 'warn' : ''));
+      chips.push({ label: '在途', text: total ? total + ' 项' + (inf.unknown ? '（回执未知 ' + inf.unknown + '）' : '') : '无', dot: total ? 'warn' : '' });
     } else if (state.mock) {
-      const ic = chip('在途', '1 项（回执未知 1，模拟）', 'warn'); strip.append(ic);
+      chips.push({ label: '在途', text: '1 项（回执未知 1，模拟）', dot: 'warn' });
     }
-
     // 当前模型
-    const model=state.daily?.model;
-    strip.append(chip('模型',state.mock?'演示模型':model?(model.configured?(model.name||'当前模型')+' · 已配置':'未配置'):'状态未采集'));
-
+    const model = state.daily?.model;
+    chips.push({ label: '模型', text: state.mock ? '演示模型' : model ? (model.configured ? (model.name || '当前模型') + ' · 已配置' : '未配置') : '状态未采集', dot: '' });
     // 今日用量摘要
-    const usageChip = chip('今日', today
+    chips.push({ label: '今日', text: today
       ? fmtNum(today.requests) + ' 请求 · ' + fmtNum(today.total_tokens) + ' tok'
       + (today.estimated_cost !== null && today.estimated_cost !== undefined ? ' · ≈' + Number(today.estimated_cost).toFixed(2) + (today.currency || 'CNY') : '')
-      : (state.mock ? '模拟数据' : (state.usageErr ? '加载失败' : '未知')));
-    strip.append(usageChip);
-    if (state.mock) usageChip.append(mockTag());
+      : (state.mock ? '模拟数据' : (state.usageErr ? '加载失败' : '未知')), dot: '', tag: state.mock });
+
+    const sig = JSON.stringify(chips);
+    if (sig !== topbarSig) {
+      const struct = chips.map(c => c.label + (c.tag ? '*' : '')).join('|');
+      if (struct === topbarStruct && topbarChipRefs && topbarChipRefs.length === chips.length) {
+        chips.forEach((c, i) => {
+          const ref = topbarChipRefs[i];
+          const dotCls = 'ah-dot ' + (c.dot || '');
+          if (ref.dot.className !== dotCls) ref.dot.className = dotCls;
+          if (ref.text.nodeValue !== c.text) ref.text.nodeValue = c.text;
+        });
+      } else {
+        strip.replaceChildren();
+        topbarChipRefs = chips.map(c => {
+          const el = chip(c.label, c.text, c.dot);
+          if (c.tag) el.append(mockTag());
+          strip.append(el);
+          return { dot: el.firstChild, text: el.childNodes[2] };
+        });
+        topbarStruct = struct;
+      }
+      topbarSig = sig;
+    }
 
     // 急停按钮形态（锁存时顶栏出现“解除急停”独立入口；普通刷新不改变任何状态）
     const estop = $('ah-estop');
@@ -882,7 +900,8 @@
       await apiRt('/pause', 'POST', {scope_type:'global',scope_id:'',reason:'用户在右侧运行状态点击全局暂停',operator:'daily-status',idempotency_key:uuid()});
       toastHint('已全局暂停，QQ连接保持；恢复需明确操作，旧消息不会重发。');
     } catch(e) { toastHint('暂停结果未确认：'+e.message+'；请查看当前阻断状态。'); }
-    finally { await loadAll(); renderAll(); }
+    // 渲染改为局部更新后按钮不会重建，先恢复可点击，再由本轮状态渲染决定是否禁用
+    finally { btn.disabled = false; await loadAll(); renderAll(); }
   }
 
   /* 头部：模型与记忆（只接既有入口，不建新编辑器/存储）+ 模型搭载重置（FE-03 §4.2） */
@@ -1822,154 +1841,368 @@
     page.append(card);
   }
 
-  /* ---------- 右侧活动摘要（合并真实动作与请求；断线/失败如实显示；不自动轮询） ---------- */
+  /* ---------- 右侧活动摘要（合并真实动作与请求；断线/失败如实显示；不自动轮询）
+     渲染策略：先比对数据签名，数据未变化时直接跳过；变化时优先改写已有节点的 textContent，
+     只有结构变化才重建对应卡片，避免每 3 秒 aside.replaceChildren() 打断选择文字或点击按钮。 ---------- */
   const asideExpanded = new Map();
+  const asideRenderCache = { mode: null, refSig: null, refs: null, cards: {} };
+
+  function syncProgress(track, fill, percent) {
+    if (percent !== null) {
+      track.setAttribute('role', 'progressbar');
+      track.setAttribute('aria-label', '今日已用额度');
+      track.setAttribute('aria-valuemin', '0');
+      track.setAttribute('aria-valuemax', '100');
+      track.setAttribute('aria-valuenow', String(percent));
+      fill.style.width = percent + '%';
+    } else {
+      for (const name of ['role', 'aria-label', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow']) track.removeAttribute(name);
+      fill.style.width = '0%';
+    }
+  }
+
+  function referenceActivityRow(item) {
+    const b = node('button', null, 'reference-activity-row'); b.type = 'button';
+    const text = node('span', null, 'reference-activity-copy');
+    const summary = node('strong', item.summary || '活动记录');
+    const result = node('small', ACT_RESULT[item.result] || item.result || '结果待确认');
+    text.append(summary, result);
+    const clock = item.at ? new Date(item.at * 1000).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '—';
+    const time = node('time', clock);
+    b.append(node('span', item.source === 'runtime' ? '◷' : '◌', 'reference-activity-icon'), text, time, node('span', '›', 'reference-chevron'));
+    b.onclick = () => navigate(/chat|message/.test(item.source || '') ? 'messages' : 'errors');
+    return { button: b, summary, result, time };
+  }
+
+  function fillReferenceActivity(card, items, activityErr) {
+    for (const child of [...card.children]) if (child.tagName !== 'H4') child.remove();
+    if (activityErr) card.append(node('p', '记录读取失败，以下为上次记录', 'reference-empty'));
+    if (!items.length) card.append(node('p', activityErr ? '活动暂时无法读取' : '暂无消息活动', 'reference-empty'));
+    const shown = items.slice(0, 2);
+    const rows = shown.map(item => referenceActivityRow(item));
+    rows.forEach(row => card.append(row.button));
+    return { ids: shown.map(item => item.id), err: activityErr, rows };
+  }
+
   function renderReferenceAside(aside) {
-    aside.replaceChildren();aside.classList.add('reference-home-aside');
     const d=state.mock?null:state.daily,rt=state.rt,uni=state.uni;
     const emergency=Boolean(uni?.emergency?.engaged||rt?.emergency);
     const paused=Boolean(rt?.pauses?.some(p=>p.scope_type==='global'&&p.active!==false));
     const stopped=Boolean(d?.intent?.stopped),ready=d?.reply_ready===true&&!state.dailyErr&&!emergency&&!paused;
+    const tone=ready?'ready':emergency?'danger':d?'warning':'unknown';
+    const label=emergency?'已紧急停止':paused||stopped?'已暂停':ready?'正在运行':d?'需要检查':'状态待采集';
+    const reason=state.dailyErr?'状态读取失败，请重新检查':emergency?'需要明确解除急停':paused||stopped?'按你的要求暂停中':ready?'QQ 连接正常':d?.blockers?.[0]?.label||'请检查 QQ 与模型连接';
+    const today=state.usage?.summary?.today;
+    const tokens=today?.total_tokens,known=typeof tokens==='number'&&Number.isFinite(tokens);
+    const limit=state.budget?.topups?.effective_daily_tokens??state.budget?.policy?.daily_tokens;
+    const finite=typeof limit==='number'&&limit>0,percent=known&&finite?Math.min(100,Math.max(0,tokens/limit*100)):null;
+    const items=state.activity?.items||[];
+    const activityErr=Boolean(state.activityErr);
+    const canPause=ready&&!emergency&&!paused,canResume=paused&&!emergency;
+    const controlLabel=emergency?'检查急停':canResume?'恢复群聊':canPause?'暂停群聊':stopped?'恢复设置':'连接设置';
+    const sig=JSON.stringify([state.mock,label,reason,tone,known?tokens:null,limit,percent,activityErr,
+      items.slice(0,2).map(i=>[i.id,i.at,i.source,i.result,i.summary]),canPause,canResume,controlLabel,state.dailyErr]);
+
+    if (asideRenderCache.mode==='reference' && aside.dataset.asideMode==='reference' && asideRenderCache.refs && asideRenderCache.refs.statusButton.isConnected) {
+      if (asideRenderCache.refSig === sig) return;
+      // 局部更新：只改文本与状态，不移动节点
+      const refs = asideRenderCache.refs;
+      if (refs.statusButton.dataset.tone !== tone) refs.statusButton.dataset.tone = tone;
+      if (refs.statusStrong.textContent !== label) refs.statusStrong.textContent = label;
+      if (refs.statusSmall.textContent !== reason) refs.statusSmall.textContent = reason;
+      refs.statusButton.onclick = () => navigate(emergency||paused||stopped?'runtime':'components');
+      const usageText = known ? fmtNum(tokens) : '待采集';
+      const unitText = known ? 'tokens' : '';
+      if (refs.usageStrong.textContent !== usageText) refs.usageStrong.textContent = usageText;
+      if (refs.usageUnit.textContent !== unitText) refs.usageUnit.textContent = unitText;
+      const percentText = percent !== null ? percent.toFixed(1) + '%' : limit === 0 ? '未设上限' : '用量待确认';
+      if (refs.percent.textContent !== percentText) refs.percent.textContent = percentText;
+      syncProgress(refs.track, refs.fill, percent);
+      const shown = items.slice(0, 2);
+      const ids = shown.map(item => item.id);
+      if (refs.activityState.err !== activityErr || ids.length !== refs.activityState.ids.length || ids.some((id, i) => id !== refs.activityState.ids[i])) {
+        refs.activityState = fillReferenceActivity(refs.activity, items, activityErr);
+      } else {
+        shown.forEach((item, i) => {
+          const row = refs.activityState.rows[i];
+          const summaryText = item.summary || '活动记录';
+          const resultText = ACT_RESULT[item.result] || item.result || '结果待确认';
+          const clock = item.at ? new Date(item.at * 1000).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '—';
+          if (row.summary.textContent !== summaryText) row.summary.textContent = summaryText;
+          if (row.result.textContent !== resultText) row.result.textContent = resultText;
+          if (row.time.textContent !== clock) row.time.textContent = clock;
+          row.button.onclick = () => navigate(/chat|message/.test(item.source || '') ? 'messages' : 'errors');
+        });
+      }
+      if (refs.controlIcon.textContent !== (canPause ? 'Ⅱ' : '▷')) refs.controlIcon.textContent = canPause ? 'Ⅱ' : '▷';
+      if (refs.controlLabel.textContent !== controlLabel) refs.controlLabel.textContent = controlLabel;
+      refs.control.onclick = () => canPause ? pauseGlobal(refs.control) : canResume ? resumePause({ scope_type: 'global', scope_id: '' }, refs.control) : navigate(emergency ? 'runtime' : 'onboarding');
+      asideRenderCache.refSig = sig;
+      return;
+    }
+
+    aside.replaceChildren();
+    aside.classList.add('reference-home-aside');
+    aside.dataset.asideMode = 'reference';
+    asideRenderCache.mode = 'reference';
+    asideRenderCache.cards = {};
+    const refs = {};
     const card=(title,id)=>{const s=node('section',null,'reference-card');s.id=id;const heading=node('h4');heading.innerHTML='<svg aria-hidden="true"><use href="#'+(id==='reference-status'?'i-chat':id==='reference-usage'?'i-data':id==='reference-activity'?'i-chat':'i-sliders')+'"/></svg>';heading.append(document.createTextNode(title));s.append(heading);aside.append(s);return s;};
     const status=card('群聊状态','reference-status');
     const statusButton=node('button',null,'reference-status-button');statusButton.type='button';
-    const tone=ready?'ready':emergency?'danger':d?'warning':'unknown';statusButton.dataset.tone=tone;
-    const dot=node('span','','reference-status-dot'),copy=node('span',null,'reference-status-copy');
-    const label=emergency?'已紧急停止':paused||stopped?'已暂停':ready?'正在运行':d?'需要检查':'状态待采集';
-    const reason=state.dailyErr?'状态读取失败，请重新检查':emergency?'需要明确解除急停':paused||stopped?'按你的要求暂停中':ready?'QQ 连接正常':d?.blockers?.[0]?.label||'请检查 QQ 与模型连接';
-    copy.append(node('strong',label),node('small',reason));statusButton.append(dot,copy,node('span','›','reference-chevron'));
+    statusButton.dataset.tone=tone;
+    const statusStrong=node('strong',label),statusSmall=node('small',reason);
+    const copy=node('span',null,'reference-status-copy');copy.append(statusStrong,statusSmall);
+    statusButton.append(node('span','','reference-status-dot'),copy,node('span','›','reference-chevron'));
     statusButton.onclick=()=>navigate(emergency||paused||stopped?'runtime':'components');status.append(statusButton);
-    const usage=card('今日用量','reference-usage'),today=state.usage?.summary?.today;
-    const tokens=today?.total_tokens,known=typeof tokens==='number'&&Number.isFinite(tokens);
+    const usage=card('今日用量','reference-usage');
     const usageButton=node('button',null,'reference-usage-button');usageButton.type='button';usageButton.onclick=()=>navigate('usage');
-    const number=node('div',null,'reference-token-number');number.append(node('strong',known?fmtNum(tokens):'待采集'),node('span',known?'tokens':''),node('span','›','reference-chevron'));usageButton.append(number);
-    const limit=state.budget?.topups?.effective_daily_tokens??state.budget?.policy?.daily_tokens;
-    const finite=typeof limit==='number'&&limit>0,percent=known&&finite?Math.min(100,Math.max(0,tokens/limit*100)):null;
+    const usageStrong=node('strong',known?fmtNum(tokens):'待采集'),usageUnit=node('span',known?'tokens':'');
+    const number=node('div',null,'reference-token-number');
+    number.append(usageStrong,usageUnit,node('span','›','reference-chevron'));usageButton.append(number);
     const progress=node('div',null,'reference-progress'),track=node('span',null,'reference-progress-track'),fill=node('span',null,'reference-progress-fill');
-    if(percent!==null){track.setAttribute('role','progressbar');track.setAttribute('aria-label','今日已用额度');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(percent));fill.style.width=percent+'%';}else fill.style.width='0%';
-    track.append(fill);progress.append(track,node('span',percent!==null?percent.toFixed(1)+'%':limit===0?'未设上限':'用量待确认'));usageButton.append(progress);usage.append(usageButton);
+    syncProgress(track,fill,percent);
+    const percentEl=node('span',percent!==null?percent.toFixed(1)+'%':limit===0?'未设上限':'用量待确认');
+    track.append(fill);progress.append(track,percentEl);usageButton.append(progress);usage.append(usageButton);
     const activity=card('活动与回复','reference-activity');
-    const items=state.activity?.items||[];
-    if(state.activityErr)activity.append(node('p','记录读取失败，以下为上次记录','reference-empty'));
-    if(!items.length)activity.append(node('p',state.activityErr?'活动暂时无法读取':'暂无消息活动','reference-empty'));
-    for(const item of items.slice(0,2)){
-      const b=node('button',null,'reference-activity-row');b.type='button';
-      const text=node('span',null,'reference-activity-copy');text.append(node('strong',item.summary||'活动记录'),node('small',ACT_RESULT[item.result]||item.result||'结果待确认'));
-      const clock=item.at?new Date(item.at*1000).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):'—';
-      b.append(node('span',item.source==='runtime'?'◷':'◌','reference-activity-icon'),text,node('time',clock),node('span','›','reference-chevron'));
-      b.onclick=()=>navigate(/chat|message/.test(item.source||'')?'messages':'errors');activity.append(b);
-    }
+    const activityState=fillReferenceActivity(activity,items,activityErr);
     const quick=card('快捷操作','reference-quick'),actions=node('div',null,'reference-quick-actions');
     const control=node('button',null,'reference-quick-button');control.type='button';
-    const canPause=ready&&!emergency&&!paused,canResume=paused&&!emergency;
-    const controlLabel=emergency?'检查急停':canResume?'恢复群聊':canPause?'暂停群聊':stopped?'恢复设置':'连接设置';
-    control.append(node('span',canPause?'Ⅱ':'▷','reference-quick-icon'),node('span',controlLabel));
+    const controlIcon=node('span',canPause?'Ⅱ':'▷','reference-quick-icon'),controlLabelEl=node('span',controlLabel);
+    control.append(controlIcon,controlLabelEl);
     control.onclick=()=>canPause?pauseGlobal(control):canResume?resumePause({scope_type:'global',scope_id:''},control):navigate(emergency?'runtime':'onboarding');
     const logs=node('button',null,'reference-quick-button');logs.type='button';logs.append(node('span','▤','reference-quick-icon'),node('span','查看日志'));logs.onclick=()=>navigate('errors');actions.append(control,logs);quick.append(actions);
+    refs.statusButton=statusButton;refs.statusStrong=statusStrong;refs.statusSmall=statusSmall;
+    refs.usageStrong=usageStrong;refs.usageUnit=usageUnit;refs.percent=percentEl;refs.track=track;refs.fill=fill;
+    refs.activity=activity;refs.activityState=activityState;
+    refs.control=control;refs.controlIcon=controlIcon;refs.controlLabel=controlLabelEl;
+    asideRenderCache.refs=refs;
+    asideRenderCache.refSig=sig;
   }
 
-  function renderAside() {
-    const aside = $('ah-aside');
-    if(document.documentElement.dataset.themeId==='deepseek-life'&&state.page==='overview'&&!state.detail){renderReferenceAside(aside);return;}
-    aside.classList.remove('reference-home-aside');
-    for(const detail of aside.querySelectorAll('details[data-aside-section]'))asideExpanded.set(detail.dataset.asideSection,detail.open);
-    const scrollTop=aside.scrollTop;
-    aside.replaceChildren();
-    const keepExpanded=(detail,key)=>{detail.dataset.asideSection=key;detail.open=asideExpanded.get(key)||false;detail.addEventListener('toggle',()=>{if(detail.isConnected)asideExpanded.set(key,detail.open);});};
+  /* 默认（非参考主题）右栏：按卡片比对签名，只更新文本，结构变化才重建该卡片 */
+  function asideDetails(key, summary, lines) {
+    const d = node('details');
+    d.dataset.asideSection = key;
+    d.open = asideExpanded.get(key) || false;
+    d.addEventListener('toggle', () => { if (d.isConnected) asideExpanded.set(key, d.open); });
+    const summaryEl = node('summary', summary);
+    d.append(summaryEl);
+    const lineEls = lines.map(text => node('p', text));
+    lineEls.forEach(p => p.className = 'ah-muted');
+    d.append(...lineEls);
+    return { el: d, summaryEl, lines, lineEls };
+  }
+
+  function buildAsideItem(item) {
+    if (item.t === 'p' || item.t === 'div') return { el: node(item.t, item.text, item.cls) };
+    if (item.t === 'row') {
+      const line = node('div', null, 'ah-summary-row');
+      line.append(node('span', item.label, 'ah-muted'), node('strong', item.value));
+      return { el: line };
+    }
+    if (item.t === 'button') {
+      const b = node('button', item.text, 'ah-btn');
+      b.type = 'button';
+      if (item.id) b.id = item.id;
+      b.disabled = Boolean(item.disabled);
+      b.onclick = () => item.action(b);
+      return { el: b };
+    }
+    if (item.t === 'details') {
+      const d = asideDetails(item.keep || item.k, item.summary, item.lines);
+      return { el: d.el, details: d };
+    }
+    if (item.t === 'act') {
+      const row = node('div', null, 'ah-act');
+      if (item.kindTag) row.append(node('span', item.kindTag, 'ah-badge'));
+      const main = node('div', null, 'ah-act-main');
+      const title = node('div', item.title, 'ah-act-title');
+      const meta = node('div', item.meta, 'ah-act-meta');
+      main.append(title, meta);
+      const badge = node('span', item.badgeText, 'ah-badge ' + (item.badgeCls || ''));
+      row.append(main, badge);
+      return { el: row, title, meta, badge };
+    }
+    return { el: node('div') };
+  }
+
+  function patchAsideItem(rec, item) {
+    const el = rec.el;
+    if (item.t === 'p' || item.t === 'div') {
+      if (el.textContent !== item.text) el.textContent = item.text;
+      const cls = item.cls || '';
+      if (el.className !== cls) el.className = cls;
+    } else if (item.t === 'row') {
+      const strong = el.lastElementChild;
+      if (strong.textContent !== item.value) strong.textContent = item.value;
+    } else if (item.t === 'button') {
+      if (el.textContent !== item.text) el.textContent = item.text;
+      if (item.id && el.id !== item.id) el.id = item.id;
+      if (el.disabled !== Boolean(item.disabled)) el.disabled = Boolean(item.disabled);
+      el.onclick = () => item.action(el);
+    } else if (item.t === 'details') {
+      const d = rec.details;
+      if (d.summaryEl.textContent !== item.summary) d.summaryEl.textContent = item.summary;
+      if (JSON.stringify(d.lines) !== JSON.stringify(item.lines)) {
+        d.lineEls.forEach(n => n.remove());
+        d.lines = item.lines;
+        d.lineEls = item.lines.map(text => { const p = node('p', text, 'ah-muted'); d.el.append(p); return p; });
+      }
+    } else if (item.t === 'act') {
+      if (rec.title.textContent !== item.title) rec.title.textContent = item.title;
+      if (rec.meta.textContent !== item.meta) rec.meta.textContent = item.meta;
+      if (rec.badge.textContent !== item.badgeText) rec.badge.textContent = item.badgeText;
+      const badgeCls = 'ah-badge ' + (item.badgeCls || '');
+      if (rec.badge.className !== badgeCls) rec.badge.className = badgeCls;
+    }
+  }
+
+  function syncAsideCard(aside, id, title, items) {
+    const sig = JSON.stringify(items);
+    const struct = items.map(i => i.t + ':' + i.k).join('|');
+    const cache = asideRenderCache.cards[id];
+    if (cache && cache.el.isConnected) {
+      for (const detail of cache.el.querySelectorAll('details[data-aside-section]')) asideExpanded.set(detail.dataset.asideSection, detail.open);
+      if (cache.sig === sig) return;
+      if (cache.struct === struct) {
+        items.forEach(item => patchAsideItem(cache.refs[item.k], item));
+        cache.sig = sig;
+        return;
+      }
+    }
+    const el = node('section', null, 'ah-card ah-summary');
+    el.id = id;
+    el.append(node('h4', title));
+    const refs = {};
+    items.forEach(item => {
+      const rec = buildAsideItem(item);
+      refs[item.k] = rec;
+      el.append(rec.el);
+    });
+    if (cache && cache.el.isConnected) cache.el.replaceWith(el);
+    else aside.append(el);
+    asideRenderCache.cards[id] = { el, sig, struct, refs };
+  }
+
+  function renderDefaultAside(aside) {
+    if (asideRenderCache.mode !== 'default' || aside.dataset.asideMode !== 'default') {
+      aside.replaceChildren();
+      aside.dataset.asideMode = 'default';
+      asideRenderCache.mode = 'default';
+      asideRenderCache.cards = {};
+    }
     const uni = state.mock ? MOCK.uni : state.uni;
     const rt = state.mock ? MOCK.rt : state.rt;
-    const card = (title, id) => { const box = node('section', null, 'ah-card ah-summary'); box.id = id; box.append(node('h4', title)); aside.append(box); return box; };
-    const row = (parent, label, value) => { const line = node('div', null, 'ah-summary-row'); line.append(node('span', label, 'ah-muted'), node('strong', value)); parent.append(line); };
     const budget = state.mock ? MOCK.budget : state.budget;
     const data = state.mock ? MOCK.usage : state.usage;
     const today = data && data.summary && data.summary.today;
     const account = budget && budget.provider_account;
-    const usage = card('账户余额与今日用量', 'ah-usage-summary');
+
+    const usageItems = [];
     if (state.mock) {
-      usage.append(node('p', '模拟模式：余额不查询后端', 'ah-stale'));
+      usageItems.push({ k: 'mock', t: 'p', text: '模拟模式：余额不查询后端', cls: 'ah-stale' });
     } else if (account && account.total !== null && account.total !== undefined) {
       const cur = account.currency || '';
-      usage.append(node('div', '账户余额', 'ah-balance-label'));
-      usage.append(node('div', fmtMoney(account.total, cur), 'ah-balance-total'));
+      usageItems.push({ k: 'balanceLabel', t: 'div', text: '账户余额', cls: 'ah-balance-label' });
+      usageItems.push({ k: 'balanceTotal', t: 'div', text: fmtMoney(account.total, cur), cls: 'ah-balance-total' });
       const parts = [];
       if (account.granted !== null && account.granted !== undefined) parts.push('赠送 ' + fmtMoney(account.granted, cur));
       if (account.topped_up !== null && account.topped_up !== undefined) parts.push('充值 ' + fmtMoney(account.topped_up, cur));
-      usage.append(node('p', (account.provider_label || '供应商') + (parts.length ? ' · ' + parts.join(' · ') : ''), 'ah-balance-sub'));
-      if (account.low) usage.append(node('p', '余额偏低（阈值 ' + fmtMoney(account.low_threshold, cur) + '）：仅提示，不阻断模型调用。', 'ah-balance-warn'));
-      else if (account.stale) usage.append(node('p', '余额读数可能已过期；点“刷新余额”获取最新值。', 'ah-stale'));
-      if (account.error) usage.append(node('p', '最近一次余额查询失败：' + account.error + '；显示的是上次成功读数。', 'ah-stale'));
-      row(usage, '平台侧今日已用', account.today_spent === null || account.today_spent === undefined ? '今天尚未采样' : fmtMoney(account.today_spent, cur));
+      usageItems.push({ k: 'balanceSub', t: 'p', text: (account.provider_label || '供应商') + (parts.length ? ' · ' + parts.join(' · ') : ''), cls: 'ah-balance-sub' });
+      if (account.low) usageItems.push({ k: 'balanceWarn', t: 'p', text: '余额偏低（阈值 ' + fmtMoney(account.low_threshold, cur) + '）：仅提示，不阻断模型调用。', cls: 'ah-balance-warn' });
+      else if (account.stale) usageItems.push({ k: 'balanceStale', t: 'p', text: '余额读数可能已过期；点“刷新余额”获取最新值。', cls: 'ah-stale' });
+      if (account.error) usageItems.push({ k: 'balanceErr', t: 'p', text: '最近一次余额查询失败：' + account.error + '；显示的是上次成功读数。', cls: 'ah-stale' });
+      usageItems.push({ k: 'rowSpent', t: 'row', label: '平台侧今日已用', value: account.today_spent === null || account.today_spent === undefined ? '今天尚未采样' : fmtMoney(account.today_spent, cur) });
     } else if (account && account.state === 'never_sampled') {
-      usage.append(node('p', '余额尚未采样；点“刷新余额”查询一次。', 'ah-muted'));
+      usageItems.push({ k: 'neverSampled', t: 'p', text: '余额尚未采样；点“刷新余额”查询一次。', cls: 'ah-muted' });
     } else if (account && account.error) {
-      usage.append(node('p', '余额查询失败：' + account.error + '；未把失败读数当作 0。', 'ah-stale'));
+      usageItems.push({ k: 'balanceError', t: 'p', text: '余额查询失败：' + account.error + '；未把失败读数当作 0。', cls: 'ah-stale' });
     } else if (account && account.supported === false) {
-      usage.append(node('p', '当前 API 地址不提供余额接口（支持 DeepSeek / OpenRouter）。', 'ah-muted'));
+      usageItems.push({ k: 'balanceUnsupported', t: 'p', text: '当前 API 地址不提供余额接口（支持 DeepSeek / OpenRouter）。', cls: 'ah-muted' });
     } else if (account && account.configured === false) {
-      usage.append(node('p', '未配置 API Key，无法查询供应商余额。', 'ah-muted'));
+      usageItems.push({ k: 'balanceNoKey', t: 'p', text: '未配置 API Key，无法查询供应商余额。', cls: 'ah-muted' });
     } else {
-      usage.append(node('p', '余额状态暂不可用；不把失败读数当作 0。', 'ah-stale'));
+      usageItems.push({ k: 'balanceUnknown', t: 'p', text: '余额状态暂不可用；不把失败读数当作 0。', cls: 'ah-stale' });
     }
-    usage.append(node('div', '今日已用 Token', 'ah-balance-label'));
-    usage.append(node('div', today ? fmtNum(today.total_tokens) : '读取失败 / 未采集', 'ah-token-total'));
-    usage.append(node('p', 'Tokens · 本机记录' + (today && today.tokens_partial ? '（部分统计）' : ''), 'ah-muted'));
-    row(usage, '当日额度', budget && budget.policy ? fmtNum((budget.topups && budget.topups.effective_daily_tokens) ?? budget.policy.daily_tokens) : '未知');
-    row(usage, '预算剩余', budget && budget.remaining_tokens != null ? fmtNum(budget.remaining_tokens) : '未知 / 未设限额');
+    usageItems.push({ k: 'tokenLabel', t: 'div', text: '今日已用 Token', cls: 'ah-balance-label' });
+    usageItems.push({ k: 'tokenTotal', t: 'div', text: today ? fmtNum(today.total_tokens) : '读取失败 / 未采集', cls: 'ah-token-total' });
+    usageItems.push({ k: 'tokenNote', t: 'p', text: 'Tokens · 本机记录' + (today && today.tokens_partial ? '（部分统计）' : ''), cls: 'ah-muted' });
+    usageItems.push({ k: 'rowLimit', t: 'row', label: '当日额度', value: budget && budget.policy ? fmtNum((budget.topups && budget.topups.effective_daily_tokens) ?? budget.policy.daily_tokens) : '未知' });
+    usageItems.push({ k: 'rowRemain', t: 'row', label: '预算剩余', value: budget && budget.remaining_tokens != null ? fmtNum(budget.remaining_tokens) : '未知 / 未设限额' });
     if (data && data.coverage) {
-      row(usage, '当前群聊预留', fmtNum(data.coverage.reserved_tokens ?? 0));
-      row(usage, '群聊待确认用量', fmtNum(data.coverage.pending_unknown_tokens ?? 0));
+      usageItems.push({ k: 'rowReserved', t: 'row', label: '当前群聊预留', value: fmtNum(data.coverage.reserved_tokens ?? 0) });
+      usageItems.push({ k: 'rowPending', t: 'row', label: '群聊待确认用量', value: fmtNum(data.coverage.pending_unknown_tokens ?? 0) });
     }
-    row(usage, '估算费用', today ? fmtCost(today.estimated_cost, today.currency) : '未知');
+    usageItems.push({ k: 'rowCost', t: 'row', label: '估算费用', value: today ? fmtCost(today.estimated_cost, today.currency) : '未知' });
     if (!state.mock && (!account || (account.supported && account.configured))) {
-      const providerRefresh = node('button', '刷新余额', 'ah-btn');
-      providerRefresh.onclick = () => refreshProviderBalance(providerRefresh);
-      usage.append(providerRefresh);
+      usageItems.push({ k: 'refreshButton', t: 'button', text: '刷新余额', action: button => refreshProviderBalance(button) });
     }
-    const more = node('button', '用量明细与预算状态', 'ah-btn'); more.onclick = () => navigate('usage'); usage.append(more);
-    const running = card('运行状态', 'ah-running-summary');
-    if (state.mock) running.append(node('p', '模拟数据 · 不调用后端', 'ah-stale'));
-    row(running, 'AI', uni && uni.ai ? (AI_STATE[uni.ai.state] || '未知') : '读取失败 / 未采集');
-    row(running,'QQ账号',state.daily?.component?(state.daily.component.qq_ready?'最近校验就绪':'尚未真实就绪'):'状态未采集');
+    usageItems.push({ k: 'moreButton', t: 'button', text: '用量明细与预算状态', action: () => navigate('usage') });
+    syncAsideCard(aside, 'ah-usage-summary', '账户余额与今日用量', usageItems);
+
+    const runningItems = [];
+    if (state.mock) runningItems.push({ k: 'mock', t: 'p', text: '模拟数据 · 不调用后端', cls: 'ah-stale' });
+    runningItems.push({ k: 'rowAi', t: 'row', label: 'AI', value: uni && uni.ai ? (AI_STATE[uni.ai.state] || '未知') : '读取失败 / 未采集' });
+    runningItems.push({ k: 'rowQq', t: 'row', label: 'QQ账号', value: state.daily?.component ? (state.daily.component.qq_ready ? '最近校验就绪' : '尚未真实就绪') : '状态未采集' });
     const c = state.mock ? null : state.controller;
     const cfg = c && c.settings;
     const receiver = c && (c.receiver || (c.details && c.details.receiver));
     const rc = receiver && (receiver.state || receiver.status);
     let reply = state.controllerErr ? '读取失败' : !cfg ? '未知 / 未采集' : !cfg.enabled ? '未启用' : cfg.mode === 'observe' ? '仅观察（不发送）' : !c.running ? '已启用，未运行' : c.thread_alive !== true ? '已启用，线程未运行或未知' : !cfg.groups || !cfg.groups.length ? '未设置群范围' : !rc ? '已启用，接收状态未知' : !['connected', 'running', 'online'].includes(rc) ? '已启用，接收异常' : '已启用（当前驱动）';
     if (uni && uni.ai && ['stopped', 'paused', 'restricted'].includes(uni.ai.state) && cfg && cfg.enabled) reply += ' · AI受阻';
-    row(running, '自动回复',typeof state.daily?.reply_ready==='boolean'?(state.daily.reply_ready?'可处理新消息':state.daily.intent?.stopped?'用户已停止':'受阻／暂停'):reply);
-    if (c && c.phase && c.phase !== 'running') row(running, '群聊阶段', ({stopped:'已停止',running:'运行中',waiting:'等待连接',starting:'正在启动'}[c.phase] || c.phase));
-    row(running,'模型',state.daily?.model?(state.daily.model.configured?(state.daily.model.name||'当前模型')+' · 已配置':'未配置'):'状态未采集');
-    if (uni && uni.emergency && uni.emergency.engaged && uni.emergency.persistence_confirmed === false) running.append(node('p', '急停落盘未确认', 'ah-stale warn'));
-    const control = node('button', '查看全部连接与阻断原因', 'ah-btn'); control.onclick = () => navigate('components'); running.append(control);
-    const globallyPaused=!!rt?.pauses?.some(p=>p.scope_type==='global'&&p.active!==false);
-    const pause=node('button','全局暂停','ah-btn');pause.id='ah-global-pause';pause.disabled=globallyPaused;pause.onclick=()=>pauseGlobal(pause);
-    const resume=node('button','恢复全局暂停','ah-btn');resume.id='ah-global-resume';resume.disabled=!globallyPaused;resume.onclick=()=>resumePause({scope_type:'global',scope_id:''},resume);
-    running.append(pause,resume);
-    if (rt && Array.isArray(rt.pauses)) rt.pauses.forEach(p => {
-      if(p.scope_type==='global')return;
-      const button = node('button', '恢复' + (p.scope_type === 'global' ? '全局暂停' : '此范围暂停'), 'ah-btn');
-      button.onclick = () => resumePause(p, button); running.append(button);
+    runningItems.push({ k: 'rowReply', t: 'row', label: '自动回复', value: typeof state.daily?.reply_ready === 'boolean' ? (state.daily.reply_ready ? '可处理新消息' : state.daily.intent?.stopped ? '用户已停止' : '受阻／暂停') : reply });
+    if (c && c.phase && c.phase !== 'running') runningItems.push({ k: 'rowPhase', t: 'row', label: '群聊阶段', value: ({ stopped: '已停止', running: '运行中', waiting: '等待连接', starting: '正在启动' }[c.phase] || c.phase) });
+    runningItems.push({ k: 'rowModel', t: 'row', label: '模型', value: state.daily?.model ? (state.daily.model.configured ? (state.daily.model.name || '当前模型') + ' · 已配置' : '未配置') : '状态未采集' });
+    if (uni && uni.emergency && uni.emergency.engaged && uni.emergency.persistence_confirmed === false) runningItems.push({ k: 'warnEstop', t: 'p', text: '急停落盘未确认', cls: 'ah-stale warn' });
+    runningItems.push({ k: 'detailButton', t: 'button', text: '查看全部连接与阻断原因', action: () => navigate('components') });
+    const globallyPaused = !!rt?.pauses?.some(p => p.scope_type === 'global' && p.active !== false);
+    runningItems.push({ k: 'pauseButton', t: 'button', id: 'ah-global-pause', text: '全局暂停', disabled: globallyPaused, action: button => pauseGlobal(button) });
+    runningItems.push({ k: 'resumeButton', t: 'button', id: 'ah-global-resume', text: '恢复全局暂停', disabled: !globallyPaused, action: button => resumePause({ scope_type: 'global', scope_id: '' }, button) });
+    if (rt && Array.isArray(rt.pauses)) rt.pauses.forEach((p, i) => {
+      if (p.scope_type === 'global') return;
+      const scopeKey = p.scope_type + ':' + (p.scope_id || '') + ':' + i;
+      runningItems.push({ k: 'scopePause:' + scopeKey, t: 'button', scope: scopeKey, text: '恢复此范围暂停', action: button => resumePause(p, button) });
     });
     const blocks = blockReasons();
-    if (blocks.length) { const detail = node('details');keepExpanded(detail,'blockers'); detail.append(node('summary', '查看 ' + blocks.length + ' 项阻塞原因')); blocks.forEach(b => detail.append(node('p', b.title + '：' + b.detail, 'ah-muted'))); running.append(detail); }
+    if (blocks.length) runningItems.push({ k: 'detailsBlockers', t: 'details', keep: 'blockers', summary: '查看 ' + blocks.length + ' 项阻塞原因', lines: blocks.map(b => b.title + '：' + b.detail) });
     if (uni && Array.isArray(uni.unmanaged) && uni.unmanaged.length) {
-      const coverage = node('details'); coverage.append(node('summary', '未纳管能力'));
-      keepExpanded(coverage,'unmanaged');
-      uni.unmanaged.forEach(item => coverage.append(node('p', (UNMANAGED_NAME[item.id] || item.id) + '：' + (item.reason || '未纳管'), 'ah-muted')));
-      running.append(coverage);
+      runningItems.push({ k: 'detailsUnmanaged', t: 'details', keep: 'unmanaged', summary: '未纳管能力', lines: uni.unmanaged.map(item => (UNMANAGED_NAME[item.id] || item.id) + '：' + (item.reason || '未纳管')) });
     }
-    if (uni && uni.inflight) running.append(node('p', '在途回执未知 ' + (uni.inflight.unknown ?? '未知') + ' 项；不自动重试', 'ah-muted'));
-    const activity = card('最近动态', 'ah-activity-summary');
-    if (state.actionsErr || state.requestsErr) activity.append(node('p', '部分记录读取失败；以下为最近一次已获取内容', 'ah-stale'));
+    if (uni && uni.inflight) runningItems.push({ k: 'inflight', t: 'p', text: '在途回执未知 ' + (uni.inflight.unknown ?? '未知') + ' 项；不自动重试', cls: 'ah-muted' });
+    syncAsideCard(aside, 'ah-running-summary', '运行状态', runningItems);
+
+    const activityItems = [];
+    if (state.actionsErr || state.requestsErr) activityItems.push({ k: 'stale', t: 'p', text: '部分记录读取失败；以下为最近一次已获取内容', cls: 'ah-stale' });
     const actions = state.mock ? MOCK.actions : state.actions;
     const requests = state.mock ? MOCK.requests : state.requests;
-    const entries = [];
-    if (actions && Array.isArray(actions.actions)) actions.actions.slice(0, 3).forEach(a => entries.push(actRow(a)));
-    if (requests && Array.isArray(requests.items)) requests.items.slice(0, 2).forEach(a => entries.push(reqRow(a)));
-    if (entries.length) activity.append(...entries);
-    else activity.append(node('p', actions && requests ? '暂无记录' : '未知 / 未采集', 'ah-muted'));
-    const logs = node('button', '完整动态与日志', 'ah-btn'); logs.onclick = () => navigate('body'); activity.append(logs);
-    aside.scrollTop=scrollTop;
+    const ACT_STATE = { RUNNING: '', PENDING: 'warn', QUEUED: 'warn', CANCEL_REQUESTED: 'warn', SUCCEEDED: 'ok', FAILED: 'err', CANCELLED: '', UNKNOWN: 'warn' };
+    const ACT_LABEL = { RUNNING: '执行中', PENDING: '待执行', QUEUED: '排队中', CANCEL_REQUESTED: '已请求取消', SUCCEEDED: '已成功', FAILED: '已失败', CANCELLED: '已取消', UNKNOWN: '未知' };
+    let activityIndex = 0;
+    if (actions && Array.isArray(actions.actions)) actions.actions.slice(0, 3).forEach(a => activityItems.push({
+      k: 'act' + (activityIndex++), t: 'act',
+      title: (a.category || '动作') + (a.conversation_id ? ' · ' + a.conversation_id : ''),
+      meta: fmtTime(a.updated || a.created),
+      badgeText: ACT_LABEL[a.state] || a.state || '未知',
+      badgeCls: ACT_STATE[a.state] || 'warn',
+    }));
+    if (requests && Array.isArray(requests.items)) requests.items.slice(0, 2).forEach(a => activityItems.push({
+      k: 'act' + (activityIndex++), t: 'act',
+      title: (a.component || '请求') + (a.model ? ' · ' + a.model : ''),
+      meta: fmtTime(a.at) + ' · ' + fmtNum(a.total_tokens) + ' tok · ' + fmtCost(a.estimated_cost, a.currency),
+      badgeText: a.usage_state === 'confirmed' ? '已确认' : (a.usage_state || '未知'),
+      badgeCls: a.failed ? 'err' : a.usage_state === 'confirmed' ? 'ok' : 'warn',
+    }));
+    if (!activityItems.length) activityItems.push({ k: 'empty', t: 'p', text: actions && requests ? '暂无记录' : '未知 / 未采集', cls: 'ah-muted' });
+    activityItems.push({ k: 'logsButton', t: 'button', text: '完整动态与日志', action: () => navigate('body') });
+    syncAsideCard(aside, 'ah-activity-summary', '最近动态', activityItems);
+  }
+
+  function renderAside() {
+    const aside = $('ah-aside');
+    if(document.documentElement.dataset.themeId==='deepseek-life'&&state.page==='overview'&&!state.detail){renderReferenceAside(aside);return;}
+    aside.classList.remove('reference-home-aside');
+    renderDefaultAside(aside);
   }
 
   async function refreshProviderBalance(button) {
@@ -1979,6 +2212,8 @@
       await loadAll();
     } catch (e) {
       toastHint('余额查询失败：' + e.message);
+    } finally {
+      // 右栏改为签名渲染后不会每次都重建按钮，这里显式恢复可点击状态
       if (button) { button.disabled = false; button.textContent = '刷新余额'; }
     }
   }
